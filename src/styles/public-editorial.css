@@ -939,3 +939,43 @@
 @media(max-width:520px) {
  .public-editorial .contact-editorial .public-contact-form { grid-template-columns:minmax(0,1fr); padding:1.25rem; }
 }
+
+
+/* Homepage only — immersive agricultural photography, clean editorial composition. */
+.public-editorial .sh-immersive-hero {
+ position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end;
+ min-height:clamp(35rem, calc(100svh - 5rem), 58rem); background:var(--brand-forest-deep); color:#fff;
+}
+.sh-immersive-image { position:absolute; inset:0; z-index:-2; background:url("/site-images/digital-agriculture.jpg") center / cover no-repeat; }
+.sh-immersive-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:rgba(8,25,15,.49); pointer-events:none; }
+.sh-immersive-content { width:min(1320px,calc(100% - 2 * clamp(1.5rem,6vw,7rem))); margin-inline:auto; padding-block:clamp(5rem,14vh,11rem) clamp(2.5rem,6vh,5rem); }
+.public-editorial .sh-immersive-hero h1 { font-family:var(--font-satoshi); font-size:clamp(3.6rem,7.2vw,8rem); font-weight:500; letter-spacing:-.065em; line-height:.98; margin:0 0 clamp(2rem,4vw,3.5rem); max-width:13ch; color:#fff; }
+.sh-immersive-hero h1 span { display:block; }
+.sh-immersive-bottom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto; align-items:end; gap:clamp(1.5rem,4vw,4rem); }
+.sh-immersive-bottom p { margin:0; max-width:30ch; font-size:clamp(1rem,1.5vw,1.25rem); line-height:1.55; color:#fff; }
+.sh-immersive-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem 1.25rem; }
+.sh-immersive-primary { display:inline-flex; align-items:center; gap:1rem; border-radius:100px; padding:.65rem .7rem .65rem 1.2rem; background:var(--brand-gold); color:var(--brand-forest-deep); font-weight:700; text-decoration:none; min-height:48px; transition:transform .25s,background-color .25s; }
+.sh-immersive-primary span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--brand-forest-deep); color:white; }
+.sh-immersive-secondary,.sh-immersive-scroll { color:#fff; text-decoration:none; font-size:.9rem; font-weight:600; display:inline-flex; align-items:center; gap:.65rem; min-height:44px; }
+.sh-immersive-scroll { white-space:nowrap; }
+.sh-immersive-primary:hover { transform:translateY(-3px); background:var(--brand-ivory); }
+.sh-immersive-secondary:hover,.sh-immersive-scroll:hover { text-decoration:underline; }
+.sh-immersive-hero a:focus-visible { outline:3px solid white; outline-offset:5px; }
+@keyframes sh-hero-rise { from {opacity:0;transform:translateY(32px);clip-path:inset(0 0 100% 0)} to {opacity:1;transform:none;clip-path:inset(-10% -3% -10% -3%)} }
+@keyframes sh-hero-photo { from {transform:scale(1.065)} to {transform:scale(1)} }
+@keyframes sh-hero-bottom { from {opacity:0;transform:translateY(18px)} to {opacity:1;transform:none} }
+@media(prefers-reduced-motion:no-preference) {
+ .sh-immersive-image { animation:sh-hero-photo 1800ms cubic-bezier(.22,1,.36,1) both; }
+ .sh-immersive-hero h1 span { animation:sh-hero-rise 900ms cubic-bezier(.22,1,.36,1) both; }
+ .sh-immersive-hero h1 span+span { animation-delay:160ms; }
+ .sh-immersive-bottom>* { animation:sh-hero-bottom 800ms 420ms cubic-bezier(.22,1,.36,1) both; }
+ .sh-immersive-bottom>*:nth-child(2) { animation-delay:540ms; }
+ .sh-immersive-bottom>*:nth-child(3) { animation-delay:660ms; }
+}
+@media(max-width:850px) {
+ .sh-immersive-bottom { grid-template-columns:1fr; gap:1.3rem; align-items:start; }
+ .sh-immersive-scroll { justify-self:start; }
+ .public-editorial .sh-immersive-hero { min-height:calc(100svh - 4.25rem); }
+ .public-editorial .sh-immersive-hero h1 { font-size:clamp(3rem,10vw,5.5rem); }
+}
+@media(max-width:400px) { .sh-immersive-content { width:calc(100% - 2rem); } .public-editorial .sh-immersive-hero h1 { font-size:clamp(2.7rem,10vw,3.8rem); } }

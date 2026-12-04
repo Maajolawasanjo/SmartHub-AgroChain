@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,EditorialPhoto,SectionLead,Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
+import {EditorialPhoto,SectionLead,Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
 
 export const metadata:Metadata={
  title:"SmartHub AgroChain | Agricultural Technology & Sourcing in Nigeria",
@@ -25,17 +25,21 @@ const commodityGroups=[
 ];
 export default function Home(){
  return <PublicShell><div className="editorial-home">
-  <EditorialHero eyebrow="BUILDING A BETTER AGRICULTURAL SUPPLY CHAIN"
-   title={<>Connecting Agricultural Supply With <em>Real Market Demand</em></>}
-   description="SmartHub AgroChain is a Nigerian agricultural technology platform designed to connect farmers, buyers and agricultural businesses through better sourcing, market access and supply-chain coordination."
-   primary={{label:"Start a Buyer Request",href:"/signup?role=buyer"}} secondary={{label:"Join as a Farmer",href:"/signup?role=farmer"}}
-   note="Better information. Better connections. A more organised agricultural supply chain."
-   visual="land" theme="dark" cinematic>
-   <span className="editorial-overlay-kicker">How it connects</span>
-   <div className="editorial-overlay-chain"><span>Buyer requirement</span><span aria-hidden="true">→</span><span>SmartHub review</span><span aria-hidden="true">→</span><span>Suitable supply</span></div>
-   <span className="editorial-overlay-meta">Illustrative process · No live order data</span>
-  </EditorialHero>
-  <section className="editorial-principle"><div className="container editorial-principle-inner">
+  <section className="sh-immersive-hero" aria-labelledby="home-hero-title">
+   <div className="sh-immersive-image" aria-hidden="true"/>
+   <div className="container sh-immersive-content">
+    <h1 id="home-hero-title"><span>Connecting Farms</span><span>to Markets.</span></h1>
+    <div className="sh-immersive-bottom">
+     <p>Building a smarter, more connected agricultural supply chain across Nigeria.</p>
+     <div className="sh-immersive-actions">
+      <Link className="sh-immersive-primary" href="/signup?role=buyer">Start a Buyer Request <span aria-hidden="true">↗</span></Link>
+      <Link className="sh-immersive-secondary" href="/signup?role=farmer">Join as a Farmer <span aria-hidden="true">↗</span></Link>
+     </div>
+     <a className="sh-immersive-scroll" href="#smarter-connection"><span aria-hidden="true">↓</span> Explore more</a>
+    </div>
+   </div>
+  </section>
+  <section id="smarter-connection" className="editorial-principle"><div className="container editorial-principle-inner">
    <p>THE SMARTER CONNECTION</p><strong>Demand, supply and execution, <span>finally considered together.</span></strong>
    <Link href="/how-it-works">See how our model works <span aria-hidden="true">↗</span></Link>
   </div></section>
