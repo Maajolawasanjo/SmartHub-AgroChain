@@ -11,7 +11,7 @@ const opportunities=[
  {n:"04",title:"Technology and ecosystem collaborators",copy:"Discuss integrations, digital recordkeeping, operational research and service improvements that support actual sourcing processes."}
 ];
 export default function Partnerships(){return <PublicShell><div className="editorial-information editorial-info-partnerships">
- <PageIntroduction variant={"partners"} kicker={"Partnerships"} first={"Better agriculture."} second={"Built together."} description={"Explore collaboration across field services, quality, logistics, technology and procurement."} primary={{"label":"Discuss a partnership","href":"/contact?interest=partner"}} secondary={{"label":"About SmartHub","href":"/about"}} note={"Discussions are exploratory and do not imply existing partnerships."}/>
+ <PageIntroduction variant={"partners"} kicker={"Partnerships"} first={"Better agriculture."} second={"Built together."} description={"Explore collaboration across field services, quality, logistics, technology and procurement."} primary={{"label":"Discuss a partnership","href":"/contact?interest=partner"}} secondary={{"label":"About SmartHub","href":"/about"}}/>
  <section className="container editorial-section editorial-content-grid"><div className="editorial-prose">
   <SectionLead eyebrow="Why collaboration matters" title="No one organization can make every handoff work alone."/>
   <p>Farmers understand their crops. Field networks understand agricultural realities. Buyers understand demand. Logistics providers understand movement. Effective sourcing depends on how that knowledge meets verified information and clearly assigned responsibilities.</p>
@@ -28,7 +28,6 @@ export default function Partnerships(){return <PublicShell><div className="edito
   <div className="editorial-prose"><SectionLead eyebrow="How to approach us" title="A productive introduction is specific."/>
    <p>Tell us who you are, where you operate, the service you provide, any relevant operational credentials and the type of collaboration you propose.</p>
    <p>We review proposals in context. No public page can guarantee that a partner application, geographic rollout or vendor integration will be approved.</p>
-   <div className="editorial-metric-free">We do not publish fabricated partner logos, testimonials, customer counts or impact statistics.</div>
   </div>
  </section>
  <section className="editorial-dark-section"><div className="container editorial-section editorial-content-grid">

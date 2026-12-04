@@ -16,7 +16,7 @@ const stages=[
 ];
 const buyerTypes=["Food processors & manufacturers","Restaurants, hotels & caterers","Retail and wholesale distributors","Institutions and organized procurement teams"];
 export default function Buyers(){return <PublicShell><div className="editorial-information editorial-info-for-buyers">
- <PageIntroduction variant={"buyers"} kicker={"For buyers & procurement teams"} first={"Source with clarity."} second={"Buy with confidence."} description={"From a precise requirement to an agreed delivery, SmartHub helps businesses coordinate agricultural sourcing."} primary={{"label":"Discuss sourcing","href":"/contact?interest=buyer"}} secondary={{"label":"Browse commodities","href":"/products"}} image={"/site-images/Farmers%20Market%20Vegetable%20Stand.jpg"} note={"Availability, pricing and delivery are reviewed case by case."}/>
+ <PageIntroduction variant={"buyers"} kicker={"For buyers & procurement teams"} first={"Source with clarity."} second={"Buy with confidence."} description={"From a precise requirement to an agreed delivery, SmartHub helps businesses coordinate agricultural sourcing."} primary={{"label":"Discuss sourcing","href":"/contact?interest=buyer"}} secondary={{"label":"Browse commodities","href":"/products"}} image={"/site-images/Farmers%20Market%20Vegetable%20Stand.jpg"}/>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="A more considered buying process" title="Start with what your business actually needs."/>
    <p>Agricultural procurement is rarely just about a product name. The variety, moisture or grade, packaging, availability, delivery windows and inspection conditions can change whether an offer is suitable.</p>
@@ -47,7 +47,6 @@ export default function Buyers(){return <PublicShell><div className="editorial-i
    <div className="editorial-orbit-row"><span>02</span><div><strong>Quotation review</strong><p>Commercial terms before commitment</p></div></div>
    <div className="editorial-orbit-row"><span>03</span><div><strong>Fulfilment evidence</strong><p>Actual operations, not assumed success</p></div></div>
    <div className="editorial-orbit-row"><span>04</span><div><strong>Buyer receipt</strong><p>What arrived, confirmed and recorded</p></div></div>
-   <p className="editorial-stateless">Illustrative workflow only. These are not live transactions or fabricated customer results.</p>
   </div>
  </div></section>
  <section className="container editorial-section editorial-questions"><div><SectionLead eyebrow="Before you request" title="What buyers should know."/>

@@ -29,7 +29,6 @@ export default function Platform(){return <PublicShell><div className="editorial
   <figure className="sh-platform-intro-visual">
    <Image src={platformPhoto} alt="Illustrative agricultural drone spraying crops in a cultivated field" fill priority sizes="(max-width: 800px) 94vw, 92vw" className="sh-platform-intro-image"/>
   </figure>
-  <p className="sh-platform-intro-caption">Platform access is subject to staged release validation.</p>
  </section>
  <section className="container sh-platform-system"><div className="sh-platform-system-copy"><Eyebrow>The product idea</Eyebrow><h2>Everything<br/><em>works together.</em></h2><p>SmartHub connects buyer demand, reviewed supply, commercial decisions and fulfilment in one coordinated process. Each participant has a defined role and each decision has its own record.</p><Link href="/for-buyers" className="editorial-inline-link">Explore the buyer experience <span aria-hidden="true">↗</span></Link></div>
  <div className="sh-system-map" aria-label="SmartHub connected workflow"><svg className="sh-system-lines" viewBox="0 0 600 440" preserveAspectRatio="none" aria-hidden="true"><path d="M150 100V220H300 M450 100V220H300 M150 340V220H300 M450 340V220H300" fill="none" stroke="#aec4ad" strokeWidth="2" vectorEffect="non-scaling-stroke"/><path className="sh-system-flow" d="M150 100V220H300 M450 100V220H300 M150 340V220H300 M450 340V220H300" fill="none" stroke="#398453" strokeWidth="2" strokeDasharray="7 13" vectorEffect="non-scaling-stroke"/></svg>
