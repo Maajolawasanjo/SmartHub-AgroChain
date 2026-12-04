@@ -1,8 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
+import {BuyerJourney} from "@/components/public/buyer-journey";
 import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
+import {Eyebrow,EditorialCTA} from "@/components/public/editorial";
 export const metadata:Metadata={
  title:"For Buyers | Agricultural Sourcing with SmartHub",
  description:"Source grains, legumes, roots and agricultural products through a structured SmartHub sourcing request, independently reviewed supply and an approved quotation."
@@ -17,46 +19,20 @@ const stages=[
 const buyerTypes=["Food processors & manufacturers","Restaurants, hotels & caterers","Retail and wholesale distributors","Institutions and organized procurement teams"];
 export default function Buyers(){return <PublicShell><div className="editorial-information editorial-info-for-buyers">
  <PageIntroduction variant={"buyers"} kicker={"For buyers & procurement teams"} first={"Source with clarity."} second={"Buy with confidence."} description={"From a precise requirement to an agreed delivery, SmartHub helps businesses coordinate agricultural sourcing."} primary={{"label":"Discuss sourcing","href":"/contact?interest=buyer"}} secondary={{"label":"Browse commodities","href":"/products"}} image={"/site-images/Farmers%20Market%20Vegetable%20Stand.jpg"}/>
- <section className="container editorial-section editorial-content-grid">
-  <div className="editorial-prose"><SectionLead eyebrow="A more considered buying process" title="Start with what your business actually needs."/>
-   <p>Agricultural procurement is rarely just about a product name. The variety, moisture or grade, packaging, availability, delivery windows and inspection conditions can change whether an offer is suitable.</p>
-   <p>SmartHub's managed model puts your requirement into a structured workflow so an operations team can evaluate it, consider possible supply and coordinate approved next steps.</p>
-   <div className="editorial-metric-free">A request is not a promise of availability. A quotation is not a confirmed payment. A delivery arrival is not a buyer's acceptance of every unit.</div>
-  </div><EditorialPhoto visual="produce" caption/>
- </section>
- <section className="editorial-tinted"><div className="container editorial-section">
-  <SectionLead eyebrow="Step by step" title="From sourcing brief to recorded receipt."
-   description="A practical sequence that keeps commercial decisions, stock and physical delivery evidence distinct."/>
-  <div className="editorial-step-grid">{stages.map(s=><article className="editorial-step" key={s.n}><span>{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></article>)}</div>
- </div></section>
- <section className="container editorial-section editorial-content-grid is-reversed">
-  <EditorialPhoto visual="land" caption/>
-  <div className="editorial-prose"><SectionLead eyebrow="Who the platform is designed for" title="Built around business demand, not impulse checkout."/>
-   <p>Whether you buy inputs for processing, plan menus, distribute to retailers or manage institutional procurement, effective sourcing begins with accurate needs.</p>
-   <ul>{buyerTypes.map(x=><li key={x}>{x}</li>)}</ul>
-   <p>Every request is assessed on its own merits. Geographic coverage, commodity suitability and operational capacity must be confirmed before commitments are made.</p>
-  </div>
- </section>
- <section className="editorial-dark-section"><div className="container editorial-dark-grid">
-  <div className="editorial-dark-copy"><Eyebrow>More visibility at each milestone</Eyebrow>
-   <h2>Know what has been <em>requested, reviewed and received.</em></h2>
-   <p>SmartHub records sourcing requests, official quotation decisions, independently verified payment, shipment events and buyer-attested receipts. These are distinct milestones—not interchangeable success labels.</p>
-   <div className="editorial-tick-list"><span>Requirements stay attached to the sourcing case</span><span>Approved terms are reviewed before payment</span><span>Physical delivery needs evidence and your confirmation</span><span>Reported issues create a review trail</span></div>
-   <Link href="/how-it-works" className="editorial-button editorial-button-primary">See the operating process <span aria-hidden="true">↗</span></Link>
-  </div><div className="editorial-orbit"><div className="editorial-orbit-row"><span>01</span><div><strong>Buyer request</strong><p>What you want, in a structured record</p></div></div>
-   <div className="editorial-orbit-row"><span>02</span><div><strong>Quotation review</strong><p>Commercial terms before commitment</p></div></div>
-   <div className="editorial-orbit-row"><span>03</span><div><strong>Fulfilment evidence</strong><p>Actual operations, not assumed success</p></div></div>
-   <div className="editorial-orbit-row"><span>04</span><div><strong>Buyer receipt</strong><p>What arrived, confirmed and recorded</p></div></div>
-  </div>
- </div></section>
- <section className="container editorial-section editorial-questions"><div><SectionLead eyebrow="Before you request" title="What buyers should know."/>
-  <p>SmartHub does not advertise unverified stock, guaranteed price locks or automatic fulfilment. Every sourcing arrangement depends on the actual approved offer and operating conditions.</p>
-  <Link href="/faq" className="editorial-inline-link">Read all buyer questions <span aria-hidden="true">↗</span></Link></div>
-  <div className="editorial-faq-preview"><details><summary>Can my business request a product not yet in the catalogue?</summary><p>Yes. A structured sourcing request may include commodities outside the published catalogue, subject to review.</p></details>
-   <details><summary>When will I know the price?</summary><p>An official reviewed quotation sets out applicable commercial terms. Published category information is not a binding quote.</p></details>
-   <details><summary>Who coordinates delivery?</summary><p>Delivery or collection arrangements are specified for the individual sourcing case. SmartHub's operations workflow records agreed milestones.</p></details>
-  </div>
- </section>
+ <section className="container sh-buy-procurement"><figure className="sh-buy-procurement-photo"><Image src="/site-images/Source%20smarter.jpg" alt="Agricultural procurement and produce sourcing" fill sizes="(max-width:800px) 92vw, 48vw" style={{objectFit:"cover"}}/></figure><div className="sh-buy-copy"><Eyebrow>Smarter procurement</Eyebrow><h2>Source smarter.<br/><em>Buy better.</em></h2><p>Start with what your business actually needs. SmartHub helps structure your sourcing requirements, assess suitable supply and coordinate approved next steps.</p><ul className="sh-buy-specs">{["Product variety and specifications","Quality, quantity and packaging","Delivery location and timing","Commercial terms and inspection"].map(x=><li key={x}><span aria-hidden="true">✓</span>{x}</li>)}</ul><Link href="/contact?interest=buyer" className="sh-journey-cta">Discuss your requirements <span aria-hidden="true">↗</span></Link></div></section>
+ <section className="sh-buy-journey"><div className="container"><div className="sh-buy-head"><div><Eyebrow>Step by step</Eyebrow><h2>Your sourcing<br/><em>journey.</em></h2></div><p>Five practical stages, from defining your requirements to confirming what actually arrives.</p></div><BuyerJourney stages={stages}/></div></section>
+ <section className="container sh-buy-industries"><div className="sh-buy-head"><div><Eyebrow>Who we serve</Eyebrow><h2>Built for<br/><em>your business.</em></h2></div><p>From food production to organized procurement, every business starts with a different set of sourcing needs.</p></div><div className="sh-buy-industry-grid">{buyerTypes.map((title,i)=><article className="sh-buy-industry" key={title}><Image src={"/site-images/"+encodeURIComponent(["Food processors & manufacturers.jpg","Restaurants, hotels & caterers.jpg","Retail & wholesale distributors.jpg","Institutional buyers.jpg"][i])} alt={title} fill sizes="(max-width:800px) 92vw, 55vw" style={{objectFit:"cover"}}/><div className="sh-buy-industry-label"><h3>{title}</h3></div></article>)}</div></section>
+ <section className="sh-buy-visibility"><div className="container sh-buy-visibility-grid"><div className="sh-buy-copy"><Eyebrow>Buyer visibility</Eyebrow><h2>Visibility at<br/><em>every stage.</em></h2><p>Keep requirements, approved quotations, verified payments and physical delivery evidence connected to the sourcing case. Reported issues retain their own review trail.</p><Link href="/how-it-works" className="sh-model-cta">See the operating process <span aria-hidden="true">↗</span></Link></div><div className="sh-buy-workspace"><div className="sh-buy-workspace-head"><span className="sh-buy-workspace-brand">SmartHub <small>AGROCHAIN</small></span><span>Buyer workspace</span></div><div className="sh-buy-workspace-body"><h3>Know where your sourcing stands.</h3><div className="sh-buy-feature-grid">{[
+ ["Sourcing requests","Requirements and specifications","M6 3h9l3 3v15H6z M14 3v5h4 M9 12h6 M9 16h6"],
+ ["Quotation review","Commercial terms before commitment","M5 3h14v18H5z M8 8h8 M8 12h8 M9 16l2 2 4-4"],
+ ["Delivery tracking","Shipment arrangements and evidence","M2 6h13v12H2z M15 10h4l3 4v4h-7 M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4"],
+ ["Receipt confirmation","Actual quantities and discrepancies","M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M8 12l3 3 5-6"]
+ ].map(([title,desc,icon])=><article key={title}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon}/></svg><h4>{title}</h4><p>{desc}</p></article>)}</div></div></div></div></section>
+ <section className="container sh-home-faq sh-buy-faq"><div><Eyebrow>Buyer questions</Eyebrow><h2>Before<br/><em>you buy.</em></h2><p>Understand the essentials before starting a sourcing request.</p><Link href="/faq" className="editorial-inline-link">Read all buyer questions <span aria-hidden="true">↗</span></Link></div><div className="sh-faq-list">{[
+ ["Can my business request a product not yet in the catalogue?","Yes. A structured sourcing request may include commodities outside the published catalogue, subject to review."],
+ ["When will I know the price?","An official reviewed quotation sets out applicable commercial terms. Published category information is not a binding quote."],
+ ["Who coordinates delivery?","Delivery or collection arrangements are specified for the individual sourcing case. SmartHub's operations workflow records agreed milestones."]
+ ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true"/></summary><div className="sh-faq-answer"><p>{a}</p></div></details>)}</div></section>
  <EditorialCTA eyebrow="For procurement teams" title="Tell us what you need to source."
  description="Start with the product, quantity, location and timing. We'll explain how the SmartHub sourcing process applies to your requirement."
  primary={{label:"Discuss your requirement",href:"/contact?interest=buyer"}} secondary={{label:"Explore commodities",href:"/products"}}/>
