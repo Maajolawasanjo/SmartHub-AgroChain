@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
+import platformPhoto from "../../../public/site-images/precision-crop-spraying-drone-at-sunrise.png";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,EditorialCTA,Eyebrow} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,EditorialCTA,Eyebrow} from "@/components/public/editorial";
 export const metadata:Metadata={title:"The SmartHub Platform | Coordinated Agricultural Procurement",description:"Explore SmartHub AgroChain's five operational workspaces for buyers, farmers, field agents, operations and governance, built around real supply, sourcing, fulfilment and settlement."};
 const views=[
  {n:"01",role:"Buyers",text:"Structure requirements, review quotations, track confirmed orders, inspect shipment evidence and attest the produce physically received."},
@@ -17,13 +19,17 @@ const rules=[
  {title:"A shipment marked arrived is not necessarily received",copy:"Buyer confirmation and discrepancies have their own workflow. Farmer transfer approval follows still more controls."}
 ];
 export default function Platform(){return <PublicShell><div className="editorial-information editorial-info-product">
- <EditorialHero eyebrow="The SmartHub platform" title={<>One coordinated system. <em>Five clear workspaces.</em></>}
-  description="Agricultural procurement becomes easier to understand when every participant has the right information and responsibilities. SmartHub is being developed as a connected workflow—not five isolated dashboards."
-  primary={{label:"See the complete journey",href:"/how-it-works"}} secondary={{label:"Discuss participation",href:"/contact"}}
-  note="The authenticated platform is undergoing integration and staged release validation. The illustration does not show actual customer data."
-  visual="operations" theme="dark"><span className="editorial-overlay-kicker">A managed operating model</span>
-   <strong>Farmer → SmartHub → Buyer</strong><p className="editorial-overlay-meta">Different access rights · Shared accountable records</p>
- </EditorialHero>
+ <section className="sh-platform-intro" aria-labelledby="platform-intro-title">
+  <div className="sh-platform-intro-grid">
+   <div className="sh-platform-intro-copy"><p>One connected agricultural supply chain, designed around the responsibilities of every participant.</p><Link href="/contact" className="sh-platform-contact">Discuss participation <span aria-hidden="true">↗</span></Link></div>
+   <h1 id="platform-intro-title"><span>One system.</span><span>Five workspaces.</span></h1>
+   <Link href="/how-it-works" className="sh-platform-intro-cta">How it works <span aria-hidden="true">↗</span></Link>
+  </div>
+  <figure className="sh-platform-intro-visual">
+   <Image src={platformPhoto} alt="Illustrative agricultural drone spraying crops in a cultivated field" fill priority sizes="(max-width: 800px) 94vw, 92vw" className="sh-platform-intro-image"/>
+  </figure>
+  <p className="sh-platform-intro-caption">Illustrative agricultural technology image. Platform access is subject to staged release validation.</p>
+ </section>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="The product idea" title="Make the handoffs visible, not just the screens."/>
    <p>A buyer's request starts a commercial conversation. A farmer's declaration describes possible supply. A Field Agent can gather evidence. Operations decides which sourcing steps are appropriate. Super Admin provides independent oversight where required.</p>
