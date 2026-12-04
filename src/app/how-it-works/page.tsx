@@ -11,7 +11,7 @@ const gates=[
  {title:"Payment to SmartHub is not payment to a farmer",copy:"The buyer charge, approved supplier purchase terms and externally verified farmer payout are separately governed financial events."}
 ];
 export default function How(){return <PublicShell><div className="editorial-information editorial-info-how-it-works">
- <PageIntroduction variant={"process"} kicker={"How managed sourcing works"} first={"A clearer process."} second={"From farm to market."} description={"SmartHub coordinates buyer requirements, supply review, quotations, delivery and settlement."} primary={{"label":"Start a sourcing enquiry","href":"/contact?interest=buyer"}} secondary={{"label":"Explore the platform","href":"/product"}} note={"Each stage depends on approved records."}/>>
+ <PageIntroduction variant={"process"} kicker={"How managed sourcing works"} first={"A clearer process."} second={"From farm to market."} description={"SmartHub coordinates buyer requirements, supply review, quotations, delivery and settlement."} primary={{"label":"Start a sourcing enquiry","href":"/contact?interest=buyer"}} secondary={{"label":"Explore the platform","href":"/product"}} note={"Each stage depends on approved records."}/>
  <section className="container editorial-section">
   <SectionLead eyebrow="The end-to-end journey" title="Six stages from need to outcome."
    description="The same case should carry its requirements, approved decisions and operational evidence as it progresses."/>
