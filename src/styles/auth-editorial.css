@@ -137,3 +137,9 @@
  .auth-editorial .auth-card { padding:1.25rem; }
  .auth-editorial .auth-heading h1 { font-size:2.75rem; }
 }
+
+/* Minimal authentication navigation. */
+.auth-editorial .auth-editorial-header {border-bottom:0;min-height:76px;}
+.auth-editorial .auth-editorial-header .auth-home-link {display:inline-flex;gap:.6rem;align-items:center;text-decoration:none;font-weight:600;}
+.auth-editorial .auth-editorial-header .auth-home-link:hover {text-decoration:underline;}
+.auth-editorial .auth-editorial-header .auth-home-link:focus-visible {outline:2px solid var(--brand-forest);outline-offset:4px;}

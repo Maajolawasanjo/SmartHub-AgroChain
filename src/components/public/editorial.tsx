@@ -11,7 +11,7 @@ const photos:Record<VisualKey,{src:string;alt:string;credit:string}>={
  fields:{src:"https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&fit=crop&w=1600&q=82",alt:"Cultivated farmland extending across the landscape",credit:"Illustrative agricultural photograph"},
  operations:{src:"https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1400&q=82",alt:"Agricultural working landscape in a rural setting",credit:"Illustrative agricultural photograph"}
 };
-export function EditorialPhoto({visual,className="",priority=false,caption=false,fullBleed=false}:{
+export function EditorialPhoto({visual,className="",priority=false,fullBleed=false}:{
  visual:VisualKey;className?:string;priority?:boolean;caption?:boolean;fullBleed?:boolean
 }){
  const item=photos[visual];
@@ -20,7 +20,6 @@ export function EditorialPhoto({visual,className="",priority=false,caption=false
     sizes="(max-width: 640px) 100vw, (max-width: 900px) 90vw, 50vw"
     {...(fullBleed?{sizes:"100vw"}:{})}
     quality={75} priority={priority} referrerPolicy="no-referrer"/>
-  {caption&&<figcaption>{item.credit} · Not a photograph of SmartHub operations</figcaption>}
  </figure>;
 }
 export function Eyebrow({children}:{children:ReactNode}){return <span className="editorial-eyebrow">{children}</span>;}

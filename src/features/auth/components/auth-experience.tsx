@@ -78,13 +78,13 @@ export function AuthExperience({route,previewEnabled,authenticated=false}:{route
  const titleInfo = headline[route] ?? {eyebrow:scenarios[0]?.module??"Account journey",title:route.split("/").filter(Boolean).at(-1)?.replaceAll("-"," ")??"Account access",description:"This account lifecycle step needs authenticated, server-authorized state before it can change records."};
  const reviewPaths = related[route] ?? [{href:"/account/help",label:"Account help"},{href:"/login",label:"Sign in"}];
  const locked=(privateRoute(route)&&!authenticated || ["/invite/complete","/account/delete/complete"].includes(route))&&!previewEnabled;
- return <div className="auth-layout auth-editorial"><header className="auth-editorial-header"><Link href="/" className="auth-editorial-brand">SmartHub <span>AgroChain</span></Link><nav aria-label="Account navigation"><Link href="/contact">Contact</Link><Link href="/account/help">Help</Link><Link href="/">Back to website</Link></nav></header>
+ return <div className="auth-layout auth-editorial"><header className="auth-editorial-header"><Link href="/" className="auth-editorial-brand">SmartHub <span>AgroChain</span></Link><nav aria-label="Account navigation"><Link href="/" className="auth-home-link"><span aria-hidden="true">←</span> Back to home</Link></nav></header>
   <aside className="auth-aside">
    <span className="auth-logo">SmartHub <span>AgroChain</span></span>
    <div className="auth-aside-main"><p className="auth-aside-kicker">Where agriculture meets innovation</p><h2>One trusted connection.<br/><em>Many possibilities.</em></h2><p>Secure accounts for farmers, buyers and the teams coordinating verified agricultural supply.</p><div className="auth-step-list"><span>01 <b>Identity</b></span><span>02 <b>Verification</b></span><span>03 <b>Authorized access</b></span></div></div>
    <div className="auth-aside-bottom">SMART AGRICULTURE · NIGERIA FIRST</div>
   </aside>
-  <main className="auth-main" id="main"><div className="auth-topline"><Link href="/" className="auth-back">← Back to website</Link><span className="auth-environment">{previewEnabled?"DESIGN REVIEW / NOT CONNECTED":"ACCOUNT SERVICES NOT ENABLED"}</span></div>
+  <main className="auth-main" id="main"><div className="auth-topline"><Link href="/" className="auth-back">← Back to home</Link><span className="auth-environment">{previewEnabled?"DESIGN REVIEW / NOT CONNECTED":"ACCOUNT SERVICES NOT ENABLED"}</span></div>
    <section className="auth-content" aria-labelledby="auth-heading"><div className="auth-heading"><p className="auth-kicker">{titleInfo.eyebrow}</p><h1 id="auth-heading">{titleInfo.title}</h1><p>{titleInfo.description}</p></div>
     {locked ? <><ActionNotice kind="error">This account or staff area requires real authenticated authorization. It cannot be accessed as a public preview in production.</ActionNotice><Link className="auth-submit auth-cta-link" href="/login">Return to sign in →</Link></>:
     <><div className="auth-card">

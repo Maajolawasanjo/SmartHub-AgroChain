@@ -1130,3 +1130,10 @@
 }
 @media(prefers-reduced-motion:reduce) {.sh-value-chain-card,.sh-value-chain-photo img,.sh-value-chain-link span {transition:none;}}
 @media(max-width:800px) {.sh-value-chain-intro {grid-template-columns:1fr;gap:1.3rem;} .sh-value-chain-grid {grid-template-columns:1fr;gap:1.5rem;} .sh-value-chain-card:nth-child(2) {margin:0;} .sh-value-chain-photo {aspect-ratio:1.6;} .sh-value-chain-disclaimer {margin-top:2rem;}}
+
+/* Restore the established tactile background on the new value-chain section. */
+.public-editorial .sh-value-chain {background-image:var(--paper-grain-dark);background-blend-mode:overlay;background-size:160px 160px;background-repeat:repeat;}
+.public-editorial .sh-value-chain::before {background:radial-gradient(ellipse at 50% 0%,rgba(77,125,90,.22),transparent 70%);}
+.public-editorial .sh-value-chain-card {background-image:var(--paper-grain-dark),linear-gradient(155deg,#315b43,#1a4532 45%,#153a29);background-blend-mode:soft-light,normal;background-size:160px 160px,100% 100%;}
+.public-editorial .sh-value-chain-grid {padding-bottom:2rem;}
+@media (forced-colors:active), print {.public-editorial .sh-value-chain,.public-editorial .sh-value-chain-card {background-image:none!important;}}

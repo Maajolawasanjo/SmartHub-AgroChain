@@ -28,7 +28,7 @@ export default function Platform(){return <PublicShell><div className="editorial
   <figure className="sh-platform-intro-visual">
    <Image src={platformPhoto} alt="Illustrative agricultural drone spraying crops in a cultivated field" fill priority sizes="(max-width: 800px) 94vw, 92vw" className="sh-platform-intro-image"/>
   </figure>
-  <p className="sh-platform-intro-caption">Illustrative agricultural technology image. Platform access is subject to staged release validation.</p>
+  <p className="sh-platform-intro-caption">Platform access is subject to staged release validation.</p>
  </section>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="The product idea" title="Make the handoffs visible, not just the screens."/>

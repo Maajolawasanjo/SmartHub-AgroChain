@@ -56,7 +56,6 @@ export default function Home(){
    <Link className="sh-value-chain-photo" href={a.href} aria-label={a.link}><Image src={["/site-images/Farmers Market Vegetable Stand.jpg","/site-images/Download Farmer With Produce Image - Farmer, Agriculture, Field _ StockCake.jpg","/site-images/Taiwanese Trade Delegation Tours Minnesota Soybean Farm Ahead of Harvest.jpg"][i]} alt={["Illustrative vegetable market display","Illustrative farmer with produce","Illustrative agricultural delegation visiting a farm"][i]} fill sizes="(max-width: 760px) 92vw, 32vw" style={{objectFit:"cover"}}/><span className="sh-value-chain-number">0{i+1}</span></Link>
    <div className="sh-value-chain-copy"><span className="sh-value-chain-label">{a.label}</span><h3>{["Buy with clarity.","Grow with purpose.","Build together."][i]}</h3><p>{a.copy}</p><Link className="sh-value-chain-link" href={a.href}>{a.link}<span aria-hidden="true">↗</span></Link></div>
   </article>)}</div>
-  <p className="sh-value-chain-disclaimer">Illustrative photographs, not depictions of SmartHub suppliers or confirmed operations.</p>
  </div>
  </section>
   <section className="container editorial-section editorial-process-home">
