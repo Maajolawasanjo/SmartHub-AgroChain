@@ -1099,3 +1099,34 @@
  .public-editorial .editorial-home .editorial-problem {grid-template-columns:minmax(0,1fr);align-content:center;gap:2rem;}
  .public-editorial .editorial-problem-heading h2 {font-size:clamp(2.6rem,8vw,4.5rem);}
 }
+
+/* Homepage value chain — layered photographic cards on deep forest green. */
+.public-editorial .sh-value-chain {background:#103524;color:#f8f7f1;padding-block:clamp(4rem,8vw,8rem);isolation:isolate;position:relative;}
+.public-editorial .sh-value-chain::before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#285941 0%,transparent 70%);pointer-events:none;}
+.sh-value-chain-intro {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:end;gap:clamp(2rem,6vw,6rem);margin-bottom:clamp(2.5rem,5vw,5rem);}
+.sh-value-chain-intro .editorial-eyebrow {color:#c4d7bb;}
+.public-editorial .sh-value-chain-intro h2 {font-size:clamp(3rem,5.5vw,6rem);font-weight:700;letter-spacing:-.065em;line-height:1.02;margin:1.2rem 0 0;color:#f8f7f1;}
+.sh-value-chain-intro h2 span {color:#b0c9af;}
+.sh-value-chain-intro>p {color:#d8e6d7;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.7;max-width:34ch;margin:0;}
+.sh-value-chain-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.1rem,2.4vw,2.5rem);align-items:stretch;perspective:1200px;}
+.sh-value-chain-card {position:relative;display:flex;flex-direction:column;min-width:0;background:linear-gradient(155deg,#315b43,#1a4532 45%,#153a29);border:1px solid rgba(223,240,220,.14);border-radius:20px;overflow:hidden;box-shadow:0 2px 1px rgba(255,255,255,.035) inset,0 8px 16px rgba(0,0,0,.16),0 24px 48px -12px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s;}
+.sh-value-chain-card:nth-child(2) {margin-top:2rem;margin-bottom:-2rem;}
+.sh-value-chain-photo {display:block;position:relative;aspect-ratio:1.25;overflow:hidden;margin:12px 12px 0;border-radius:12px;isolation:isolate;background:#315b43;}
+.sh-value-chain-photo::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%);pointer-events:none;}
+.sh-value-chain-photo img {transition:transform .65s cubic-bezier(.22,1,.36,1);}
+.sh-value-chain-number {position:absolute;z-index:1;top:12px;left:12px;color:white;background:rgba(16,53,36,.88);padding:.4rem .65rem;border-radius:100px;font-size:.75rem;}
+.sh-value-chain-copy {display:flex;flex-direction:column;flex:1;padding:clamp(1.25rem,2.2vw,2rem);}
+.sh-value-chain-label {color:#c7dbbd;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;}
+.public-editorial .sh-value-chain-copy h3 {font-size:clamp(1.65rem,2.5vw,2.7rem);line-height:1.06;letter-spacing:-.05em;color:#f8f7f1;margin:.85rem 0;}
+.sh-value-chain-copy p {color:#d4e3d3;font-size:1rem;line-height:1.65;margin:0 0 1.6rem;}
+.sh-value-chain-link {display:flex;align-items:center;justify-content:space-between;gap:.7rem;color:#f8f7f1;text-decoration:none;font-size:.9rem;font-weight:600;margin-top:auto;}
+.sh-value-chain-link span {display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#d5a649;color:#103524;transition:transform .3s;}
+.sh-value-chain-disclaimer {font-size:.75rem;color:#c4d7bb;margin:3.5rem 0 0;}
+.sh-value-chain-card:focus-within {outline:2px solid #d5a649;outline-offset:4px;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .sh-value-chain-card:hover {transform:translateY(-9px);box-shadow:0 2px 1px rgba(255,255,255,.06) inset,0 30px 60px -12px rgba(0,0,0,.65);}
+ .sh-value-chain-card:hover .sh-value-chain-photo img {transform:scale(1.045);}
+ .sh-value-chain-link:hover span {transform:rotate(10deg);}
+}
+@media(prefers-reduced-motion:reduce) {.sh-value-chain-card,.sh-value-chain-photo img,.sh-value-chain-link span {transition:none;}}
+@media(max-width:800px) {.sh-value-chain-intro {grid-template-columns:1fr;gap:1.3rem;} .sh-value-chain-grid {grid-template-columns:1fr;gap:1.5rem;} .sh-value-chain-card:nth-child(2) {margin:0;} .sh-value-chain-photo {aspect-ratio:1.6;} .sh-value-chain-disclaimer {margin-top:2rem;}}

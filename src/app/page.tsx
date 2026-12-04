@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
 import {EditorialPhoto,SectionLead,Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
@@ -48,15 +49,16 @@ export default function Home(){
     <Link className="editorial-inline-link" href="/about">Why we're building SmartHub <span aria-hidden="true">↗</span></Link>
    </div>
   </section>
-  <section className="editorial-tinted editorial-home-audiences"><div className="container editorial-section">
-   <SectionLead eyebrow="THE AGRICULTURAL VALUE CHAIN" title="Connecting the People Who Move Agriculture Forward"
-    description="SmartHub's relationships are managed through the platform and its operations team, rather than unrestricted direct buyer-to-farmer trading."/>
-   <div className="editorial-audience-grid">{audiences.map((a,i)=><article className="editorial-audience-card" key={a.href}>
-    <EditorialPhoto visual={a.visual}/>
-    <div className="editorial-audience-copy"><span className="editorial-audience-label">0{i+1} / {a.label}</span><h3>{a.heading}</h3><p>{a.copy}</p><Link className="editorial-inline-link" href={a.href}>{a.link} <span aria-hidden="true">↗</span></Link></div>
-   </article>)}</div>
-   <p className="editorial-image-disclaimer">Photographs are illustrative agricultural imagery, not depictions of SmartHub suppliers or confirmed operations.</p>
-  </div></section>
+  <section className="sh-value-chain" aria-labelledby="value-chain-title">
+ <div className="container sh-value-chain-inner">
+  <div className="sh-value-chain-intro"><div><Eyebrow>The agricultural value chain</Eyebrow><h2 id="value-chain-title">Different roles.<br/><span>One connected chain.</span></h2></div><p>SmartHub brings buyers, farmers and collaborators together through a managed sourcing process, with clear responsibilities at every stage.</p></div>
+  <div className="sh-value-chain-grid">{audiences.map((a,i)=><article className="sh-value-chain-card" key={a.href}>
+   <Link className="sh-value-chain-photo" href={a.href} aria-label={a.link}><Image src={["/site-images/Farmers Market Vegetable Stand.jpg","/site-images/Download Farmer With Produce Image - Farmer, Agriculture, Field _ StockCake.jpg","/site-images/Taiwanese Trade Delegation Tours Minnesota Soybean Farm Ahead of Harvest.jpg"][i]} alt={["Illustrative vegetable market display","Illustrative farmer with produce","Illustrative agricultural delegation visiting a farm"][i]} fill sizes="(max-width: 760px) 92vw, 32vw" style={{objectFit:"cover"}}/><span className="sh-value-chain-number">0{i+1}</span></Link>
+   <div className="sh-value-chain-copy"><span className="sh-value-chain-label">{a.label}</span><h3>{["Buy with clarity.","Grow with purpose.","Build together."][i]}</h3><p>{a.copy}</p><Link className="sh-value-chain-link" href={a.href}>{a.link}<span aria-hidden="true">↗</span></Link></div>
+  </article>)}</div>
+  <p className="sh-value-chain-disclaimer">Illustrative photographs, not depictions of SmartHub suppliers or confirmed operations.</p>
+ </div>
+ </section>
   <section className="container editorial-section editorial-process-home">
    <div className="editorial-process-heading"><SectionLead eyebrow="THE SMART HUB PROCESS" title="A clear process beats a vague promise."
     description="From the first requirement to the receipt record, each milestone has a purpose and an accountable next step."/>
