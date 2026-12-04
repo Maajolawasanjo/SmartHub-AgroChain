@@ -35,15 +35,12 @@ export default function Home(){
       <Link className="sh-immersive-primary" href="/signup?role=buyer">Start a Buyer Request <span aria-hidden="true">↗</span></Link>
       <Link className="sh-immersive-secondary" href="/signup?role=farmer">Join as a Farmer <span aria-hidden="true">↗</span></Link>
      </div>
-     <a className="sh-immersive-scroll" href="#smarter-connection"><span aria-hidden="true">↓</span> Explore more</a>
+     <a className="sh-immersive-scroll" href="#why-smarthub"><span aria-hidden="true">↓</span> Explore more</a>
     </div>
    </div>
   </section>
-  <section id="smarter-connection" className="editorial-principle"><div className="container editorial-principle-inner">
-   <p>THE SMARTER CONNECTION</p><strong>Demand, supply and execution, <span>finally considered together.</span></strong>
-   <Link href="/how-it-works">See how our model works <span aria-hidden="true">↗</span></Link>
-  </div></section>
-  <section className="container editorial-section editorial-problem">
+
+  <section id="why-smarthub" className="container editorial-section editorial-problem">
    <div className="editorial-problem-heading"><Eyebrow>Why the connection matters</Eyebrow>
     <h2>Good harvests deserve more than uncertain markets. Real buyers deserve more than guesswork.</h2></div>
    <div className="editorial-problem-body"><p>Farmers may have produce without clear visibility into demand. Buyers may know exactly what they require but struggle to confirm source, specification, quantities or delivery arrangements.</p>
