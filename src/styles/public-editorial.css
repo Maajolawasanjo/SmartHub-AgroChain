@@ -1079,3 +1079,23 @@
 .sh-process-track {grid-template-columns:repeat(2,minmax(0,1fr));}
 .sh-footer-wordmark {font-size:21vw;}
 }
+
+/* Homepage — quiet full-viewport editorial statement. */
+.public-editorial .editorial-home .editorial-problem {
+ min-height:100vh; min-height:100svh; display:grid;
+ grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+ align-items:center; gap:clamp(3rem,9vw,9rem);
+ padding-block:clamp(4rem,8vh,7rem); box-sizing:border-box;
+}
+.public-editorial .editorial-problem-heading h2 {
+ font-size:clamp(3rem,5.5vw,6.4rem); line-height:1.03;
+ letter-spacing:-.065em; font-weight:700; margin:1.25rem 0 0;
+ max-width:none;
+}
+.public-editorial .editorial-problem-heading h2 span {display:block;}
+.public-editorial .editorial-problem-body {align-self:center;max-width:36ch;}
+.public-editorial .editorial-problem-body p {line-height:1.75;margin:0 0 1.3rem;}
+@media(max-width:800px){
+ .public-editorial .editorial-home .editorial-problem {grid-template-columns:minmax(0,1fr);align-content:center;gap:2rem;}
+ .public-editorial .editorial-problem-heading h2 {font-size:clamp(2.6rem,8vw,4.5rem);}
+}

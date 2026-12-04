@@ -42,9 +42,9 @@ export default function Home(){
 
   <section id="why-smarthub" className="container editorial-section editorial-problem">
    <div className="editorial-problem-heading"><Eyebrow>Why the connection matters</Eyebrow>
-    <h2>Good harvests deserve more than uncertain markets. Real buyers deserve more than guesswork.</h2></div>
-   <div className="editorial-problem-body"><p>Farmers may have produce without clear visibility into demand. Buyers may know exactly what they require but struggle to confirm source, specification, quantities or delivery arrangements.</p>
-    <p>SmartHub is designed to work in that middle space: organizing reliable information, coordinating review and helping participants move through a defined sourcing process.</p>
+    <h2><span>Better markets.</span><span>Clearer sourcing.</span><span>Stronger connections.</span></h2></div>
+   <div className="editorial-problem-body"><p>Farmers need reliable markets for their harvests. Buyers need confidence in the quality, quantity and delivery of agricultural produce.</p>
+    <p>SmartHub brings both sides together through clearer information, reviewed supply and coordinated sourcing.</p>
     <Link className="editorial-inline-link" href="/about">Why we're building SmartHub <span aria-hidden="true">↗</span></Link>
    </div>
   </section>
