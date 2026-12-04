@@ -74,28 +74,16 @@ export default function Home(){
   </div>
  </div>
  </section>
-  <section className="container editorial-section editorial-home-assurances"><SectionLead eyebrow="A practical approach to confidence"
-   title="Three principles behind every sourcing decision."
-   description="The system is designed to show what is known, what still needs review and who is responsible for the next step."/>
-   <div className="editorial-assurance-grid">{assurances.map(x=><article className="editorial-assurance" key={x.number}>
-    <span>{x.number}</span><h3>{x.title}</h3><p>{x.copy}</p>
-   </article>)}</div>
-  </section>
-  <section className="editorial-commodities"><div className="container editorial-section editorial-commodities-inner">
-   <div><SectionLead eyebrow="Agricultural product discovery" title="Explore the produce categories that matter to your business."
-    description="Start with the category, then discuss the exact variety, grade, volume and timing. Published catalog entries are informational, not a guarantee of current stock."/>
-    <Link className="editorial-button editorial-button-primary" href="/products">Browse the published catalogue <span aria-hidden="true">↗</span></Link>
-   </div><div className="editorial-commodity-list">{commodityGroups.map((g)=><Link href="/products" className="editorial-commodity" key={g.title}>
-    <span className="editorial-commodity-initial" aria-hidden="true">{g.symbol}</span><span><strong>{g.title}</strong><small>{g.examples}</small></span><span aria-hidden="true">↗</span>
-   </Link>)}</div>
-  </div></section>
-  <section className="container editorial-section editorial-questions"><div>
-   <Eyebrow>Good questions, clear answers</Eyebrow><h2>What makes SmartHub different from a marketplace?</h2><p>SmartHub operates as a sourcing intermediary. Buyers and farmers work through SmartHub's coordinated process instead of an unrestricted direct-trading directory.</p>
-   <Link className="editorial-inline-link" href="/faq">Read frequently asked questions <span aria-hidden="true">↗</span></Link></div>
-   <div className="editorial-faq-preview"><details><summary>Does a product listing mean it is available?</summary><p>No. Availability, quality, quantity and timing need to be checked for a specific requirement.</p></details>
-    <details><summary>When does a request become an order?</summary><p>Only after suitable supply, an approved quotation, acceptance and the required payment conditions have been confirmed.</p></details>
-    <details><summary>Will joining guarantee a farmer a buyer?</summary><p>No. Participation allows supply to be considered for relevant demand; commercial terms and availability remain subject to review.</p></details></div>
-  </section>
+  <section className="container sh-principles"><div className="sh-principles-head"><div><Eyebrow>Our guiding principles</Eyebrow><h2>Built on trust.<br/><em>Driven by clarity.</em></h2></div><p>Know what has been reviewed, what remains uncertain and who is responsible for the next step.</p></div>
+ <div className="sh-principles-grid">{assurances.map((x,i)=><article key={x.number} className="sh-principle"><span className="sh-principle-number" aria-hidden="true">{x.number}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={["M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h4","M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14 M15 15l6 6 M7 10l2 2 4-4","M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M8 12l3 3 5-6"][i]}/></svg><h3>{x.title}</h3><p>{x.copy}</p></article>)}</div></section>
+ <section className="sh-commodity-spread"><div className="container"><div className="sh-commodity-head"><div><Eyebrow>Agricultural product discovery</Eyebrow><h2>From the soil<br/><em>to your business.</em></h2></div><p>Explore commodity categories, then discuss the variety, quality, volume and timing you need. Availability is confirmed separately.</p></div>
+ <div className="sh-commodity-grid">{commodityGroups.map((g,i)=><Link className="sh-commodity-tile" href="/products" key={g.title}><div className="sh-commodity-art" aria-hidden="true">{i===0?<svg viewBox="0 0 160 160" fill="none"><path d="M80 145V30M80 116L45 84M80 96l35-32M80 76L45 44M80 56l26-32" stroke="#e9d7a1" strokeWidth="3"/>{[0,1,2,3].map(n=><g key={n} transform={"translate(0 "+(n*20)+")"}><ellipse cx="60" cy="48" rx="10" ry="22" fill="#d5a649" transform="rotate(-42 60 48)"/><ellipse cx="100" cy="42" rx="10" ry="22" fill="#e5c676" transform="rotate(42 100 42)"/></g>)}</svg>:i===1?<svg viewBox="0 0 160 160">{[0,1,2,3,4].map(n=><ellipse key={n} cx={40+n*19} cy={78+Math.sin(n*1.7)*31} rx="15" ry="25" fill={n%2?"#d5a649":"#a8c49b"} transform={"rotate("+(n*23-45)+" "+(40+n*19)+" "+(78+Math.sin(n*1.7)*31)+")"}/>)}</svg>:<svg viewBox="0 0 160 160"><path d="M78 35c-22 8-46 32-44 60s22 45 40 43c28-3 42-31 42-53 0-23-19-40-38-50z" fill="#d5a649"/><path d="M80 36c-4-21 11-27 31-30-2 22-13 32-31 30M77 35C55 34 43 21 42 8c22 1 37 11 35 27" fill="#a8c49b"/><path d="M49 83l12 5m30 17 11 5M68 119l9 3" stroke="#8b6531" strokeWidth="3" strokeLinecap="round"/></svg>}</div><div className="sh-commodity-tile-copy"><h3>{g.title}</h3><p>{g.examples}</p><span className="sh-commodity-arrow" aria-hidden="true">↗</span></div></Link>)}</div><div className="sh-commodity-bottom"><Link className="sh-journey-cta" href="/products">Explore our products <span aria-hidden="true">↗</span></Link></div></div></section>
+ <section className="container sh-home-faq"><div><Eyebrow>Frequently asked questions</Eyebrow><h2>Good questions.<br/><em>Clear answers.</em></h2><p>Get to know the way SmartHub works.</p><Link className="editorial-inline-link" href="/faq">View all questions <span aria-hidden="true">↗</span></Link></div><div className="sh-faq-list">{[
+ ["What makes SmartHub different from a marketplace?","SmartHub operates as a sourcing intermediary. Buyers and farmers work through a coordinated process rather than an unrestricted direct-trading directory."],
+ ["Does a product listing mean it is available?","No. Availability, quality, quantity and timing need to be checked for a specific requirement."],
+ ["When does a request become an order?","Only after suitable supply, an approved quotation, acceptance and the required payment conditions have been confirmed."],
+ ["Will joining guarantee a farmer a buyer?","No. Participation allows supply to be considered for relevant demand; commercial terms and availability remain subject to review."]
+ ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true"/></summary><div className="sh-faq-answer"><p>{a}</p></div></details>)}</div></section>
   <EditorialCTA eyebrow="Your next step" title="Ready to talk about what agriculture could move next?"
    description="Tell us about your sourcing requirements, farm participation or potential partnership. Our process begins with understanding what you actually need."
    primary={{label:"Talk to SmartHub",href:"/contact"}} secondary={{label:"Learn how it works",href:"/how-it-works"}}/>

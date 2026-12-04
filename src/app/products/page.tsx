@@ -2,7 +2,7 @@ import Link from "next/link";
 import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialPhoto,SectionLead} from "@/components/public/editorial";
+import {EditorialCTA,EditorialPhoto,SectionLead} from "@/components/public/editorial";
 import {publicProducts,safeCatalogSearch} from "@/lib/public/catalog";
 export const metadata:Metadata={title:"Agricultural Products in Nigeria",description:"Explore agricultural product categories and approved SmartHub AgroChain commodity information. Supply availability is verified separately."};
 export const dynamic="force-dynamic";
@@ -23,6 +23,6 @@ export default async function Products({searchParams}:{searchParams:Promise<{q?:
  <div className="public-empty" role="status"><h3>No matching published products</h3><p>{q||category?"Try removing a filter or contact SmartHub about your requirements.":"No commodity records have been published yet. This is not an indication that real farmers have no produce."}</p><Link className="action action-outline" href="/contact?interest=buyer">Discuss a sourcing requirement</Link></div>}
  </section>
  <section className="catalog-guide"><div className="container public-section catalog-guide-grid"><div><SectionLead eyebrow="Category guide" title="Agricultural categories we are developing" description="These are examples of agricultural product families from the platform requirements, not live listings or current stock claims."/><div className="catalog-guide-list">{guidance.map((x,i)=><article key={x.title}><span aria-hidden="true">0{i+1}</span><div><h3>{x.title}</h3><p>Examples: {x.examples}</p></div></article>)}</div></div><EditorialPhoto visual="harvest" caption/></div></section>
- <section className="container public-section"><div className="public-cta-band"><div><h2>Need a specific commodity or variety?</h2><p>Tell SmartHub about the type, quantity, quality, required location and expected timing. A sourcing enquiry does not reserve stock or create an order.</p></div><Link href="/contact?interest=buyer" className="action action-primary">Discuss sourcing</Link></div></section>
+ <EditorialCTA eyebrow="Your next step" title="Need a specific commodity?" description="Tell us the type, quantity, quality, location and timing. An enquiry does not reserve stock or create an order." primary={{label:"Discuss sourcing",href:"/contact?interest=buyer"}} secondary={{label:"How it works",href:"/how-it-works"}}/>
  </div></PublicShell>;
 }
