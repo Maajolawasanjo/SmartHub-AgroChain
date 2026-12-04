@@ -19,7 +19,7 @@ export function ProcessTimeline({steps}:{steps:readonly Step[]}){
   const el=track.current;if(!el)return;
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   let frame=0;
-  const update=()=>{frame=0;const r=el.getBoundingClientRect();const h=window.innerHeight;const range=Math.max(1,r.height);setProgress(motion.matches?1:Math.min(1,Math.max(0,(h*.72-r.top)/range)));};
+  const update=()=>{frame=0;const r=el.getBoundingClientRect();const h=window.innerHeight;const nodes=Array.from(el.querySelectorAll<HTMLElement>(".sh-journey-node"));const first=nodes[0]?.getBoundingClientRect();const last=nodes[nodes.length-1]?.getBoundingClientRect();const a=first?first.top+first.height/2:r.top;const b=last?last.top+last.height/2:r.bottom;const range=Math.max(1,b-a);el.style.setProperty("--journey-rail-end",Math.max(0,r.bottom-b)+"px");setProgress(motion.matches?1:Math.min(1,Math.max(0,(h*.72-a)/range)));};
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
   setEnhanced(true);update();
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);motion.addEventListener("change",schedule);

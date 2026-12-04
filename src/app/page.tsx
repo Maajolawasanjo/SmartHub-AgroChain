@@ -62,17 +62,18 @@ export default function Home(){
   <section className="sh-journey-section" aria-labelledby="sh-journey-title">
    <div className="container"><ProcessTimeline steps={managedSteps}/></div>
   </section>
-  <section className="editorial-dark-section"><div className="container editorial-dark-grid">
-   <div className="editorial-dark-copy"><Eyebrow>The SmartHub operating model</Eyebrow>
-    <h2>Not just connecting people. <em>Coordinating what happens next.</em></h2>
-    <p>A listing alone cannot confirm a harvest, reserve goods, settle a supplier or prove delivery. SmartHub's managed sourcing model separates these decisions and keeps records of who reviewed what.</p>
-    <div className="editorial-tick-list"><span>Structured buyer demand and quotations</span><span>Farmer and physical-supply review</span><span>Shipment, receipt and issue records</span><span>Supplier agreements and independent payment checks</span></div>
-    <Link className="editorial-button editorial-button-primary" href="/product">Inside the platform <span aria-hidden="true">↗</span></Link>
+  <section className="sh-operating-model" aria-labelledby="sh-model-title">
+ <div className="container sh-model-inner">
+  <div className="sh-model-heading"><Eyebrow>The SmartHub operating model</Eyebrow><h2 id="sh-model-title">Beyond connections.<br/><em>Built for coordination.</em></h2></div>
+  <div className="sh-model-spread">
+   <figure className="sh-model-photo"><Image src="/site-images/Corn harvest_ Unloading a bumper crop of corn….jpg" alt="Agricultural equipment unloading a corn harvest" fill sizes="(max-width: 800px) 90vw, 55vw" style={{objectFit:"cover"}}/><div className="sh-model-photo-label"><span>From field to market</span><strong>Every step matters.</strong></div></figure>
+   <div className="sh-model-content"><p>SmartHub coordinates the decisions behind agricultural trade, from reviewed supply and agreed terms to delivery and settlement.</p>
+    <ul className="sh-model-list"><li>Structured demand and quotations</li><li>Farmer and supply review</li><li>Shipment and receipt records</li><li>Supplier agreements and verified payments</li></ul>
+    <Link href="/product" className="sh-model-cta">Inside the platform <span aria-hidden="true">↗</span></Link>
    </div>
-   <div className="editorial-stack-photo"><EditorialPhoto visual="fields"/><div className="editorial-stack-note">
-    <span>Illustrative workflow</span><strong>Request → Review → Quote → Deliver</strong><p>Actual states depend on authorized records. This is not a screenshot or a live transaction.</p>
-   </div></div>
-  </div></section>
+  </div>
+ </div>
+ </section>
   <section className="container editorial-section editorial-home-assurances"><SectionLead eyebrow="A practical approach to confidence"
    title="Three principles behind every sourcing decision."
    description="The system is designed to show what is known, what still needs review and who is responsible for the next step."/>

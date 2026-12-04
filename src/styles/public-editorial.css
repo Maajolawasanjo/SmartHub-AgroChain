@@ -1164,3 +1164,31 @@
 @media(max-width:800px){.sh-journey-layout{grid-template-columns:1fr;gap:2.5rem;}.sh-journey-lead{position:static;}.public-editorial .sh-journey-lead h2{font-size:clamp(2.8rem,9vw,4.5rem);}.sh-journey-step{grid-template-columns:44px minmax(0,1fr);gap:1rem;}.sh-journey-node{width:44px;height:44px;}.sh-journey-node svg{width:21px;height:21px;}.sh-journey-rail{left:21px;top:22px;}}
 @media(prefers-reduced-motion:reduce){.sh-journey-card,.sh-journey-node,.sh-journey-rail>div{transition:none!important;transform:none;}}
 @media print,(forced-colors:active){.public-editorial .sh-journey-section{background-image:none;}}
+
+/* Longer breathing room between lifeline milestones. */
+.sh-journey-track {gap:clamp(3.5rem,7vw,7rem);}
+.sh-journey-step {gap:clamp(1.5rem,3.5vw,3rem);}
+.sh-journey-rail {top:28px;bottom:var(--journey-rail-end,100px);}
+.sh-journey-card {padding:clamp(1.5rem,3vw,2.5rem);}
+@media(max-width:800px){.sh-journey-track{gap:3rem;}.sh-journey-step{gap:1rem;}.sh-journey-rail{top:22px;}}
+/* Operating model — editorial image-led spread. */
+.public-editorial .sh-operating-model {background-color:var(--brand-forest-deep);background-image:var(--paper-grain-dark);background-size:160px 160px;background-blend-mode:overlay;color:var(--brand-ivory);padding-block:clamp(4rem,8vw,8rem);}
+.sh-model-heading {margin-bottom:clamp(2.5rem,5vw,5rem);}
+.sh-model-heading .editorial-eyebrow {color:#d5a649;}
+.public-editorial .sh-model-heading h2 {font-family:var(--font-satoshi);font-size:clamp(3rem,6.2vw,6.8rem);line-height:1.02;letter-spacing:-.065em;font-weight:700;color:#f8f7f1;margin:1.2rem 0 0;}
+.sh-model-heading h2 em {font-style:normal;color:#a9c5a8;}
+.sh-model-spread {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:center;}
+.sh-model-photo {position:relative;isolation:isolate;overflow:hidden;margin:0;min-height:clamp(24rem,37vw,36rem);border-radius:2px 72px 2px 2px;background:#315b43;box-shadow:0 24px 48px -20px rgba(0,0,0,.45);}
+.sh-model-photo::after {content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,rgba(9,32,20,.82),transparent 50%);pointer-events:none;}
+.sh-model-photo-label {position:absolute;z-index:1;left:clamp(1.25rem,3vw,2.5rem);bottom:clamp(1.25rem,3vw,2.5rem);color:#fff;}
+.sh-model-photo-label span {display:block;font-size:.8rem;margin-bottom:.5rem;}
+.sh-model-photo-label strong {font-size:clamp(1.6rem,2.8vw,2.6rem);letter-spacing:-.045em;}
+.sh-model-content>p {font-size:clamp(1.05rem,1.5vw,1.35rem);line-height:1.65;color:#e3eddf;margin:0 0 2rem;}
+.sh-model-list {list-style:none;padding:0;margin:0 0 2rem;display:grid;gap:1rem;}
+.sh-model-list li {display:flex;align-items:center;gap:.8rem;color:#e3eddf;font-size:1rem;line-height:1.5;}
+.sh-model-list li::before {content:"";flex:0 0 7px;height:7px;border-radius:50%;background:#d5a649;}
+.sh-model-cta {display:inline-flex;align-items:center;gap:1.2rem;background:#d5a649;color:#103524;padding:.6rem .6rem .6rem 1.2rem;min-height:48px;border-radius:100px;text-decoration:none;font-weight:700;}
+.sh-model-cta span {display:grid;place-items:center;border-radius:50%;background:#103524;color:white;width:34px;height:34px;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.sh-model-photo img{transition:transform .8s cubic-bezier(.22,1,.36,1);}.sh-model-photo:hover img{transform:scale(1.045);}.sh-model-cta{transition:transform .25s;}.sh-model-cta:hover{transform:translateY(-3px);}}
+@media(max-width:800px){.sh-model-spread{grid-template-columns:1fr;gap:2rem;}.sh-model-photo{min-height:clamp(18rem,75vw,28rem);border-top-right-radius:40px;}.public-editorial .sh-model-heading h2{font-size:clamp(2.7rem,9vw,4.6rem);}}
+@media print,(forced-colors:active){.public-editorial .sh-operating-model{background-image:none;}}
