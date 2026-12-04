@@ -512,3 +512,70 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--focus-accent); 
 .editorial-hero-dark :is(.editorial-eyebrow,.editorial-overlay-kicker),.editorial-dark-section .editorial-eyebrow{
   color:var(--brand-gold-on-dark);
 }
+
+
+/* Site-wide tactile paper grain, painted only into background layers.
+   No overlay, filters on content, or changes to interactive controls. */
+:root {
+  --paper-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.59' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.38'/%3E%3C/svg%3E");
+  --paper-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.48' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.76'/%3E%3C/svg%3E");
+}
+body,
+.public-editorial,
+.public-editorial .editorial-hero,
+.public-editorial .public-hero,
+.public-editorial .editorial-home .editorial-home-audiences,
+.public-editorial .editorial-home .editorial-commodities,
+.public-editorial .editorial-catalog .catalog-guide,
+.public-editorial .public-contact-form,
+.public-editorial .contact-editorial .public-contact-form,
+.hero-grid,
+.auth-layout,
+.auth-layout.auth-editorial,
+.auth-editorial .auth-card,
+.auth-outcome .auth-outcome-panel,
+.agro-dashboard,
+.workspace-layout {
+  background-image: var(--paper-grain-light);
+  background-blend-mode: multiply;
+  background-size: 180px 180px;
+  background-repeat: repeat;
+}
+.public-editorial .editorial-hero-dark,
+.public-editorial .editorial-ending-inner,
+.public-editorial .editorial-home .editorial-hero-cinematic,
+.public-editorial .editorial-home .editorial-hero-cinematic .editorial-hero-copy,
+.public-editorial .editorial-home .editorial-dark-section,
+.public-editorial .editorial-information .editorial-dark-section,
+.public-editorial .editorial-catalog .public-cta-band,
+.public-editorial .public-footer,
+.auth-aside,
+.workspace-layout .workspace-welcome {
+  background-image: var(--paper-grain-dark);
+  background-blend-mode: overlay;
+  background-size: 160px 160px;
+  background-repeat: repeat;
+}
+/* Navigation, data tables, controls and photographic surfaces stay clean. */
+.public-editorial .public-header,
+.public-editorial .public-mobile-menu nav,
+.agro-sidebar,
+.workspace-layout .workspace-sidebar,
+.agro-top {
+  background-image: none;
+}
+.auth-editorial .auth-aside { background-image: none; }
+@media (forced-colors: active), print {
+  body, .public-editorial, .public-editorial .editorial-hero,
+  .public-editorial .public-hero, .public-editorial .editorial-hero-dark,
+  .public-editorial .editorial-ending-inner, .public-editorial .public-footer,
+  .public-editorial .editorial-home :is(.editorial-hero-cinematic,.editorial-hero-copy,.editorial-dark-section,.editorial-home-audiences,.editorial-commodities),
+  .public-editorial .editorial-information .editorial-dark-section,
+  .public-editorial .editorial-catalog :is(.catalog-guide,.public-cta-band),
+  .public-editorial .public-contact-form, .public-editorial .contact-editorial .public-contact-form,
+  .hero-grid, .auth-layout, .auth-layout.auth-editorial, .auth-aside,
+  .auth-editorial .auth-card, .auth-outcome .auth-outcome-panel,
+  .agro-dashboard, .workspace-layout, .workspace-layout .workspace-welcome {
+    background-image: none !important;
+  }
+}
