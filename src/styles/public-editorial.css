@@ -946,7 +946,7 @@
  position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end;
  min-height:clamp(35rem, calc(100svh - 5rem), 58rem); background:var(--brand-forest-deep); color:#fff;
 }
-.sh-immersive-image { position:absolute; inset:0; z-index:-2; background:url("/site-images/precision-crop-spraying-drone-at-sunrise.png") center / cover no-repeat; }
+.sh-immersive-image { position:absolute; inset:0; z-index:-2; background:url("/site-images/digital-agriculture.jpg") center / cover no-repeat; }
 .sh-immersive-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:rgba(8,25,15,.49); pointer-events:none; }
 .sh-immersive-content { width:min(1320px,calc(100% - 2 * clamp(1.5rem,6vw,7rem))); margin-inline:auto; padding-block:clamp(5rem,14vh,11rem) clamp(2.5rem,6vh,5rem); }
 .public-editorial .sh-immersive-hero h1 { font-family:var(--font-satoshi); font-size:clamp(3.6rem,7.2vw,8rem); font-weight:700; letter-spacing:-.065em; line-height:.98; margin:0 0 clamp(3.5rem,6vw,6rem); max-width:15ch; color:#fff; }
