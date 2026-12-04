@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {ProcessTimeline} from "@/components/public/process-timeline";
 import Image from "next/image";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
@@ -58,14 +59,8 @@ export default function Home(){
   </article>)}</div>
  </div>
  </section>
-  <section className="container editorial-section editorial-process-home">
-   <div className="editorial-process-heading"><SectionLead eyebrow="THE SMART HUB PROCESS" title="A clear process beats a vague promise."
-    description="From the first requirement to the receipt record, each milestone has a purpose and an accountable next step."/>
-    <Link className="editorial-inline-link" href="/how-it-works">Explore the complete journey <span aria-hidden="true">↗</span></Link>
-   </div>
-   <div className="editorial-step-grid">{managedSteps.map(step=><article className="editorial-step" key={step.number}>
-    <span>{step.number}</span><h3>{step.title}</h3><p>{step.description}</p>
-   </article>)}</div>
+  <section className="sh-journey-section" aria-labelledby="sh-journey-title">
+   <div className="container"><ProcessTimeline steps={managedSteps}/></div>
   </section>
   <section className="editorial-dark-section"><div className="container editorial-dark-grid">
    <div className="editorial-dark-copy"><Eyebrow>The SmartHub operating model</Eyebrow>
