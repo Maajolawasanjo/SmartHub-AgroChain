@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
 export const metadata:Metadata={title:"About SmartHub AgroChain | Building Better Agricultural Connections",description:"Learn why SmartHub is building a managed agricultural sourcing platform for farmers, buyers and coordinated supply chains in Nigeria."};
 const values=[
  {number:"01",title:"Clarity before commitment",copy:"We believe participants should understand what has been proposed, reviewed and agreed—before they are asked to act."},
@@ -10,14 +11,7 @@ const values=[
  {number:"04",title:"Technology with real-world grounding",copy:"Software can organize a process. Field evidence, logistics coordination and responsible people are still essential to delivery."}
 ];
 export default function About(){return <PublicShell><div className="editorial-information editorial-info-about">
- <EditorialHero eyebrow="The story behind SmartHub" title={<>Agriculture needs more than connections. <em>It needs coordination.</em></>}
-  description="SmartHub AgroChain is building a Nigerian agricultural technology platform around a simple idea: farmers and buyers make better decisions when supply information, market requirements and operational follow-through are organized."
-  primary={{label:"Explore our platform",href:"/product"}} secondary={{label:"Work with us",href:"/partnerships"}}
-  note="We are building and validating the platform in stages. We do not claim unverified network size, impact figures or customer outcomes."
-  visual="fields" theme="dark">
-  <span className="editorial-overlay-kicker">What we are building</span><strong>Better decisions between field and market.</strong>
-  <p className="editorial-overlay-meta">A long-term mission, built through practical steps.</p>
- </EditorialHero>
+ <PageIntroduction variant={"about"} kicker={"About SmartHub"} first={"Beyond connections."} second={"Better coordination."} description={"We are building a Nigerian agricultural technology platform that brings supply information, market demand and operational follow-through together."} primary={{"label":"Explore the platform","href":"/product"}} secondary={{"label":"Work with us","href":"/partnerships"}} image={"/site-images/African%20youth%20are%20pivotal%20in%20transforming%20our%20food%E2%80%A6.jpg"} note={""}/>>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="Our perspective" title="The problem isn't simply a lack of supply or demand."/>
    <p>Farmers can grow produce without knowing where a suitable buyer will emerge. Businesses can have strong demand but insufficient information to assess source, quality, quantity or delivery feasibility.</p>

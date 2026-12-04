@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,EditorialCTA,Eyebrow} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,EditorialCTA,Eyebrow} from "@/components/public/editorial";
 export const metadata:Metadata={title:"Partnerships | Collaborate with SmartHub AgroChain",description:"Explore responsible collaboration with SmartHub AgroChain across field verification, logistics, agricultural quality, technology and Nigerian agribusiness."};
 const opportunities=[
  {n:"01",title:"Field networks and agricultural expertise",copy:"Discuss suitable farm documentation, field-visit practices, locally informed crop information and responsible evidence collection."},
@@ -10,13 +11,7 @@ const opportunities=[
  {n:"04",title:"Technology and ecosystem collaborators",copy:"Discuss integrations, digital recordkeeping, operational research and service improvements that support actual sourcing processes."}
 ];
 export default function Partnerships(){return <PublicShell><div className="editorial-information editorial-info-partnerships">
- <EditorialHero eyebrow="Partnerships & ecosystem collaboration" title={<>Better agricultural systems are <em>built together.</em></>}
- description="The movement of agricultural supply depends on much more than a website. SmartHub welcomes considered conversations with organizations working across field services, quality, logistics, technology and procurement."
- primary={{label:"Discuss a partnership",href:"/contact?interest=partner"}} secondary={{label:"Learn about SmartHub",href:"/about"}} visual="operations" theme="dark"
- note="Partner discussions are exploratory. This page does not imply an existing contract, endorsement or confirmed geographic service coverage.">
- <span className="editorial-overlay-kicker">Working across the value chain</span><strong>Field understanding · Logistics · Information · Trust</strong>
- <p className="editorial-overlay-meta">Opportunities are reviewed against real capacity and operating needs.</p>
- </EditorialHero>
+ <PageIntroduction variant={"partners"} kicker={"Partnerships"} first={"Better agriculture."} second={"Built together."} description={"Explore collaboration across field services, quality, logistics, technology and procurement."} primary={{"label":"Discuss a partnership","href":"/contact?interest=partner"}} secondary={{"label":"About SmartHub","href":"/about"}} note={"Discussions are exploratory and do not imply existing partnerships."}/>>
  <section className="container editorial-section editorial-content-grid"><div className="editorial-prose">
   <SectionLead eyebrow="Why collaboration matters" title="No one organization can make every handoff work alone."/>
   <p>Farmers understand their crops. Field networks understand agricultural realities. Buyers understand demand. Logistics providers understand movement. Effective sourcing depends on how that knowledge meets verified information and clearly assigned responsibilities.</p>

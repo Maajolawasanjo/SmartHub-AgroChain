@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
 export const metadata:Metadata={
  title:"For Buyers | Agricultural Sourcing with SmartHub",
  description:"Source grains, legumes, roots and agricultural products through a structured SmartHub sourcing request, independently reviewed supply and an approved quotation."
@@ -15,15 +16,7 @@ const stages=[
 ];
 const buyerTypes=["Food processors & manufacturers","Restaurants, hotels & caterers","Retail and wholesale distributors","Institutions and organized procurement teams"];
 export default function Buyers(){return <PublicShell><div className="editorial-information editorial-info-for-buyers">
- <EditorialHero eyebrow="For buyers & procurement teams" title={<>Agricultural sourcing, <em>without the guesswork.</em></>}
- description="From a precise requirement to an agreed delivery, SmartHub helps business buyers navigate agricultural sourcing through review, clear terms and accountable coordination—not a list of strangers to call."
- primary={{label:"Discuss a sourcing requirement",href:"/contact?interest=buyer"}}
- secondary={{label:"Browse published commodities",href:"/products"}}
- note="Sourcing requests, prices, availability and delivery are reviewed case by case. No instant stock guarantee."
- visual="harvest">
- <span className="editorial-overlay-kicker">Your brief matters</span><strong>Product · Quality · Quantity · Destination</strong>
- <p className="editorial-overlay-meta">A detailed request is the starting point, not an automatic order.</p>
- </EditorialHero>
+ <PageIntroduction variant={"buyers"} kicker={"For buyers & procurement teams"} first={"Source with clarity."} second={"Buy with confidence."} description={"From a precise requirement to an agreed delivery, SmartHub helps businesses coordinate agricultural sourcing."} primary={{"label":"Discuss sourcing","href":"/contact?interest=buyer"}} secondary={{"label":"Browse commodities","href":"/products"}} image={"/site-images/Farmers%20Market%20Vegetable%20Stand.jpg"} note={"Availability, pricing and delivery are reviewed case by case."}/>>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="A more considered buying process" title="Start with what your business actually needs."/>
    <p>Agricultural procurement is rarely just about a product name. The variety, moisture or grade, packaging, availability, delivery windows and inspection conditions can change whether an offer is suitable.</p>

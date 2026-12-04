@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
 export const metadata:Metadata={
  title:"For Farmers | Structured Market Access with SmartHub",
  description:"Learn how farmers participate in SmartHub AgroChain: farm profile, crop declarations, verification, suitable buyer demand and independently approved commercial terms."
@@ -14,15 +15,7 @@ const farmerJourney=[
  {n:"05",title:"Agree terms and confirm outcomes",copy:"Supplier purchase terms require your consideration and independent approvals. A buyer's payment, delivery completion and farmer settlement are separate, recorded steps."}
 ];
 export default function Farmers(){return <PublicShell><div className="editorial-information editorial-info-for-farmers">
- <EditorialHero eyebrow="For farmers & producers" title={<>Your harvest deserves <em>a clearer route to market.</em></>}
-  description="Growing food is hard enough. Finding suitable demand should begin with organized information and a transparent process. SmartHub is developing a way for farmers to present credible supply and participate in relevant sourcing opportunities."
-  primary={{label:"Explore participation",href:"/contact?interest=farmer"}}
-  secondary={{label:"See how sourcing works",href:"/how-it-works"}}
-  note="Joining does not guarantee a buyer, purchase price or immediate payout. Account registration opens only when the operating service is activated."
-  visual="grower"><span className="editorial-overlay-kicker">Farm information that matters</span>
-   <strong>Crop · Location · Harvest window · Actual quantity</strong>
-   <p className="editorial-overlay-meta">Illustrative checklist; not verified supplier data.</p>
- </EditorialHero>
+ <PageIntroduction variant={"farmers"} kicker={"For farmers & producers"} first={"Your harvest."} second={"A clearer route to market."} description={"Present your farm information and supply for consideration against suitable buyer demand."} primary={{"label":"Explore participation","href":"/contact?interest=farmer"}} secondary={{"label":"How sourcing works","href":"/how-it-works"}} image={"/site-images/Download%20Farmer%20With%20Produce%20Image%20-%20Farmer%2C%20Agriculture%2C%20Field%20_%20StockCake.jpg"} note={"Participation does not guarantee a buyer, price or payout."}/>>
  <section className="container editorial-section editorial-content-grid">
   <div className="editorial-prose"><SectionLead eyebrow="Built around the realities of farming" title="A better path begins with understanding what you grow."/>
    <p>A farm's expected harvest and ready-to-supply produce are not the same thing. Buyers also need confidence in varieties, quantities, quality and the timing of availability.</p>

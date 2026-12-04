@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialHero,SectionLead,EditorialPhoto,Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
+import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
 export const metadata:Metadata={title:"How SmartHub Works | From Sourcing Request to Receipt",description:"Understand the actual managed procurement stages: buyer requirements, supply review, official quotation, provider-verified payment, physical delivery and separate farmer settlement."};
 const gates=[
  {title:"Supply isn't assumed",copy:"Farm declarations, expected harvest and confirmed physical lots are recorded differently. Reviewed availability is considered for each buyer requirement."},
@@ -10,15 +11,7 @@ const gates=[
  {title:"Payment to SmartHub is not payment to a farmer",copy:"The buyer charge, approved supplier purchase terms and externally verified farmer payout are separately governed financial events."}
 ];
 export default function How(){return <PublicShell><div className="editorial-information editorial-info-how-it-works">
- <EditorialHero eyebrow="How managed sourcing works" title={<>A better supply chain starts with <em>clearer steps.</em></>}
- description="SmartHub organizes the work between business demand and agricultural supply. The process moves through independent checks so a discussion, a quotation, a payment and a completed delivery are never confused."
- primary={{label:"Start with your sourcing need",href:"/contact?interest=buyer"}} secondary={{label:"Explore the platform",href:"/product"}}
- note="This describes the intended operating workflow. Availability, payments, physical movements and supplier obligations depend on real approved records."
- visual="fields">
- <span className="editorial-overlay-kicker">The essential handoffs</span>
- <strong>Request → Review → Quote → Deliver → Reconcile</strong>
- <p className="editorial-overlay-meta">Each milestone has its own accountable decision.</p>
- </EditorialHero>
+ <PageIntroduction variant={"process"} kicker={"How managed sourcing works"} first={"A clearer process."} second={"From farm to market."} description={"SmartHub coordinates buyer requirements, supply review, quotations, delivery and settlement."} primary={{"label":"Start a sourcing enquiry","href":"/contact?interest=buyer"}} secondary={{"label":"Explore the platform","href":"/product"}} note={"Each stage depends on approved records."}/>>
  <section className="container editorial-section">
   <SectionLead eyebrow="The end-to-end journey" title="Six stages from need to outcome."
    description="The same case should carry its requirements, approved decisions and operational evidence as it progresses."/>

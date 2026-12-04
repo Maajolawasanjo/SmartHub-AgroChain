@@ -24,4 +24,5 @@ export function SiteFooter(){return <footer className="public-footer">
    <a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a></div>
  </div>
  <div className="container public-footer-base"><span>© {new Date().getFullYear()} SmartHub AgroChain. All rights reserved.</span><span>From the field to real demand.</span></div>
+ <div className="sh-footer-wordmark" aria-hidden="true">SmartHub</div>
  </footer>;}
