@@ -901,3 +901,13 @@ body,
 .sh-related-card{overflow:hidden;background:white;border:1px solid #e5ebe7;border-radius:9px;color:#233c31;text-decoration:none;}
 .sh-related-card strong{display:block;padding:14px;font-size:14px;}
 @media(max-width:850px){.sh-commodity-hero{grid-template-columns:1fr;padding:18px;gap:20px;}.sh-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Compact product cards: consistent image frame and grouped content. */
+.sh-catalog-card .sh-catalog-image{aspect-ratio:16/10;background:#fff;}
+.sh-catalog-card .sh-catalog-image img,.sh-commodity-hero .sh-catalog-image img,.sh-related-card .sh-catalog-image img{object-fit:contain;background:#fff;}
+.sh-catalog-card-body{padding:16px;display:flex;flex-direction:column;gap:6px;}
+.sh-catalog-card-body h2{font-size:18px;line-height:1.3;}
+.sh-catalog-card-body .sh-catalog-summary{min-height:0;line-height:1.5;font-size:13px;margin:0;}
+.sh-catalog-card-body .sh-availability{margin-top:5px;font-size:12px;}
+.sh-catalog-card .sh-catalog-actions{margin-top:auto;padding-top:10px;}
+.sh-catalog-card .sh-catalog-request{width:100%;justify-content:center;min-height:38px;font-weight:600;}
