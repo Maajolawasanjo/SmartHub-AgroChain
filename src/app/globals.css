@@ -867,3 +867,37 @@ body,
 .workspace-light .workspace-profile-trigger{gap:10px;padding:4px 8px;}
 @media(max-width:900px){.sh-settings-layout{grid-template-columns:185px minmax(0,1fr);gap:14px;}}
 @media(max-width:650px){.sh-settings-layout{grid-template-columns:1fr;}.sh-settings-nav{display:flex;overflow-x:auto;}.sh-settings-nav a{white-space:nowrap;}.sh-account-form{padding:18px;}}
+
+.sh-catalog-card{display:flex;flex-direction:column;}
+.sh-catalog-card-body{flex:1;gap:10px;}
+.sh-catalog-summary{min-height:36px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.sh-card-facts{display:grid;gap:10px;margin:6px 0;padding:12px 0;border-top:1px solid #edf0ee;}
+.sh-card-facts div{display:flex;justify-content:space-between;gap:12px;font-size:12px;}
+.sh-card-facts dt{color:#66786f;}.sh-card-facts dd{margin:0;color:#233c31;font-weight:600;text-align:right;}
+.sh-catalog-actions{margin-top:auto;padding-top:8px;}
+.sh-catalog-fallback{gap:6px;align-content:center;}
+.sh-commodity-detail{display:grid;gap:22px;max-width:1200px;margin-top:20px;}
+.sh-commodity-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;padding:26px;background:white;border:1px solid #e5ebe7;border-radius:12px;align-items:start;}
+.sh-commodity-hero .sh-catalog-image{aspect-ratio:4/3;border-radius:9px;}
+.sh-image-caption{font-size:11px;color:#66786f;margin-top:8px;}
+.sh-commodity-info{display:grid;gap:10px;min-width:0;}
+.sh-commodity-info h2{font-size:26px;line-height:1.2;color:#233c31;margin:0;}
+.sh-commodity-info p{font-size:14px;color:#53695c;line-height:1.6;margin:0;}
+.sh-commodity-info small{font-size:12px;color:#66786f;}
+.sh-availability{display:flex;align-items:center;gap:7px;font-size:13px;color:#174c35;}
+.sh-availability i{width:7px;height:7px;border-radius:50%;background:#61936b;}
+.sh-quote-fields{display:grid;gap:14px;border-top:1px solid #e5ebe7;padding-top:20px;margin-top:10px;}
+.sh-quote-fields h3{font-size:16px;font-weight:650;margin:0;}
+.sh-quote-fields label{display:grid;gap:6px;font-size:13px;color:#233c31;}
+.sh-quote-fields :is(input,select){width:100%;min-width:0;min-height:44px;border:1px solid #dce4df;border-radius:7px;background:white;padding:10px;font:inherit;}
+.sh-quote-fields .action{justify-self:start;}
+.sh-commodity-tabs nav{display:flex;gap:20px;padding:0 22px;border-bottom:1px solid #e5ebe7;}
+.sh-commodity-tabs nav button{padding:15px 0;background:none;border:0;border-bottom:2px solid transparent;font:inherit;font-size:13px;color:#66786f;cursor:pointer;}
+.sh-commodity-tabs nav button.is-selected{border-bottom-color:#174c35;color:#174c35;font-weight:700;}
+.sh-commodity-tab-body{padding:22px;font-size:14px;color:#40554a;}
+.sh-commodity-tab-body .sh-card-facts{border:0;padding:0;max-width:620px;}
+.sh-related-heading{font-size:17px;font-weight:650;margin-bottom:14px;}
+.sh-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.sh-related-card{overflow:hidden;background:white;border:1px solid #e5ebe7;border-radius:9px;color:#233c31;text-decoration:none;}
+.sh-related-card strong{display:block;padding:14px;font-size:14px;}
+@media(max-width:850px){.sh-commodity-hero{grid-template-columns:1fr;padding:18px;gap:20px;}.sh-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
