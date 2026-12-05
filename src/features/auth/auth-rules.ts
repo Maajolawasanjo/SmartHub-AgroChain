@@ -20,9 +20,17 @@ export function normalizeNigeriaPhone(value: string): string | null {
   return /^\+234[789]\d{9}$/.test(normalized) ? normalized : null;
 }
 
+export function passwordRequirements(value:string){
+ return [
+ {label:"At least 8 characters",met:value.length>=8},
+ {label:"Uppercase letter (A–Z)",met:/[A-Z]/.test(value)},
+ {label:"Lowercase letter (a–z)",met:/[a-z]/.test(value)},
+ {label:"At least one number",met:/[0-9]/.test(value)},
+ {label:"At least one special character",met:/[^a-zA-Z0-9\s]/.test(value)}
+ ];
+}
 export function validPassword(value: string): boolean {
-  // UX baseline only; final password policy must be approved and enforced by Supabase on the server.
-  return value.length >= 8 && value.length <= 128;
+  return value.length <= 128 && passwordRequirements(value).every(rule=>rule.met);
 }
 
 export interface SignupData {
@@ -42,7 +50,7 @@ export function validateSignup(data: SignupData): FormErrors {
   if (data.fullName.trim().length < 2) errors.fullName = "Enter your full name.";
   if (!validEmail(data.email)) errors.email = "Enter a valid email address.";
   if (!normalizeNigeriaPhone(data.phone)) errors.phone = "Use a Nigerian mobile number, e.g. 08012345678.";
-  if (!validPassword(data.password)) errors.password = "Use at least 8 characters (maximum 128).";
+  if (!validPassword(data.password)) errors.password = "Meet the password requirements below.";
   if (data.password !== data.confirmPassword) errors.confirmPassword = "Passwords do not match.";
   if (!data.agree) errors.agree = "Please read and accept the Terms and Privacy Notice.";
   if (data.role === "farmer") {

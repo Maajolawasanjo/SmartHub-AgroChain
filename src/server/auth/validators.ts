@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const emailSchema=z.string().trim().toLowerCase().email().max(254);
-export const passwordSchema=z.string().min(8).max(128);
+export const passwordSchema=z.string().min(8).max(128).regex(/[A-Z]/,"Include an uppercase letter.").regex(/[a-z]/,"Include a lowercase letter.").regex(/[0-9]/,"Include a number.").regex(/[^a-zA-Z0-9\s]/,"Include a special character.");
 export const phoneSchema=z.string().trim().transform(v=>{
  const compact=v.replace(/[\s()\-]/g,"");
  return compact.startsWith("0") ? `+234${compact.slice(1)}` : compact.startsWith("234")?`+${compact}`:compact;
