@@ -18,7 +18,7 @@ export function ContactForm({enabled,siteKey,interest,product}:{enabled:boolean;
   finally{setBusy(false);}
  }
  return <div className="public-contact-area">
-  <form className="public-contact-form" onSubmit={submit} noValidate={false} aria-label="Contact form">
+  <form className="public-contact-form" onSubmit={submit} noValidate={false} aria-label="Contact form"><div className="public-form-full sh-contact-form-head"><h2>Send a message.</h2><p>Fields marked * are required.</p></div>
     <BrandField htmlFor="contact-name" label="Full name *"><input className="sh-input" id="contact-name" name="fullName" required minLength={2} maxLength={160} autoComplete="name"/></BrandField>
     <BrandField htmlFor="contact-email" label="Email address *"><input className="sh-input" id="contact-email" name="email" type="email" required maxLength={254} autoComplete="email"/></BrandField>
     <BrandField htmlFor="contact-phone" label="Phone number"><input className="sh-input" id="contact-phone" name="phone" type="tel" maxLength={24} autoComplete="tel"/></BrandField>
@@ -27,21 +27,20 @@ export function ContactForm({enabled,siteKey,interest,product}:{enabled:boolean;
       <option value="farmer">Farmer</option><option value="buyer">Buyer</option><option value="agribusiness">Agribusiness</option><option value="logistics">Logistics Provider</option><option value="partner">Potential Partner</option><option value="investor">Investor</option><option value="other">Other</option>
     </select></BrandField>
     <BrandField htmlFor="contact-subject" label="Subject *"><input className="sh-input" id="contact-subject" name="subject" defaultValue={product?`Sourcing enquiry: ${product}`:""} required minLength={3} maxLength={180}/></BrandField>
-    <BrandField className="public-form-full" htmlFor="contact-message" label="Message *"><textarea className="sh-textarea" id="contact-message" name="message" required minLength={20} maxLength={4000} rows={6} placeholder="Tell us the product, specifications, region or nature of your enquiry."/></BrandField>
+    <BrandField className="public-form-full" htmlFor="contact-message" label="Message *"><textarea className="sh-textarea" id="contact-message" name="message" required minLength={20} maxLength={4000} rows={6} placeholder="How can we help?"/></BrandField>
     <input type="hidden" name="productSlug" value={product}/>
     <div className="public-honeypot" aria-hidden="true"><label htmlFor="contact-website">Website<input id="contact-website" name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {enabled&&siteKey&&<div className="public-form-full"><div className="cf-turnstile" data-sitekey={siteKey}/><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" /></div>}
-    {success&&<p role="status" className="public-form-message success">Your enquiry has been recorded. It has not created an order or reserved stock.</p>}
+    {success&&<p role="status" className="public-form-message success">Your enquiry has been received.</p>}
     {error&&<p role="alert" className="public-form-message error">{error}</p>}
-    {!enabled&&<p className="public-form-full public-small-note" role="status">Online submissions are not enabled yet. For now, email your message to <a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a>.</p>}
+    {!enabled&&<p className="public-form-full public-small-note" role="status">Please send your enquiry by email to <a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a>.</p>}
     <BrandButton variant="primary" className="action action-primary" type="submit" disabled={!enabled||busy}>{busy?"Sending…":"Send Message"}</BrandButton>
   </form>
   <aside className="contact-editorial-details" aria-label="Contact details">
-   <p className="eyebrow">Contact details</p>
-   <div><h2>Email</h2><a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a></div>
-   <div><h2>Account assistance</h2><p>For sign-in, verification or account recovery, visit <a href="/account/help">account support</a>.</p></div>
-   <div><h2>Agricultural sourcing</h2><p>Include the commodity, quantity, grade, destination and timing.</p></div>
-   <div><h2>Farmers &amp; partnerships</h2><p>Introduce your farm or business, location and relevant supply or service coverage.</p></div>
+   <div className="sh-contact-email"><span className="eyebrow">Get in touch</span><h2>Email us.</h2><a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online <span aria-hidden="true">↗</span></a></div>
+   <div><h2>What can we help with?</h2><p>Product sourcing, farm participation, logistics or partnership opportunities.</p></div>
+   <div><h2>Account assistance</h2><p>For sign-in or account recovery, visit <a href="/account/help">account support ↗</a>.</p></div>
+   <p className="sh-contact-safety">Keep passwords, OTPs and bank PINs out of your message.</p>
   </aside>
  </div>;
 }

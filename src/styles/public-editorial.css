@@ -1572,3 +1572,27 @@
 .public-editorial :is(.sh-partner-principles,.sh-insight-perspective,.sh-platform-controls,.sh-how-exceptions,.sh-buy-visibility,.sh-farm-commercial,.sh-about-purpose,.sh-catalog-specs,.sh-help-private,.sh-operating-model,.sh-value-chain)+.editorial-ending{margin-top:clamp(3rem,7vw,8rem)!important;}
 @media(prefers-reduced-motion:no-preference){.sh-insight-feature img,.sh-insight-theme-grid img{transition:transform .65s cubic-bezier(.22,1,.36,1);}.sh-insight-feature figure:hover img,.sh-insight-theme-grid figure:hover img{transform:scale(1.05);}@supports(animation-timeline:view()){.sh-insight-feature figure,.sh-insight-theme-grid article{animation:sh-hero-bottom linear both;animation-timeline:view();animation-range:entry 0% entry 45%;}}}
 @media(max-width:800px){.sh-insight-feature,.sh-insight-theme-grid,.sh-insight-articles,.sh-faq-browser,.sh-faq-assistance-grid{grid-template-columns:minmax(0,1fr);gap:1.5rem;}.sh-faq-sidebar{position:static;}.sh-faq-sidebar nav{display:flex;flex-wrap:wrap;}.sh-insight-theme-grid article:nth-child(2) figure{aspect-ratio:4/3;}.sh-insight-feature figure{min-height:22rem;}}
+
+/* Contact — restrained, practical layout. */
+.public-editorial .contact-editorial{width:min(78rem,calc(100% - 2 * var(--public-gutter)));padding-block:clamp(3rem,6vw,6rem);}
+.public-editorial .contact-editorial-intro{grid-template-columns:minmax(0,1fr) minmax(0,.75fr);align-items:end;margin-bottom:clamp(2rem,4vw,3.5rem);}
+.public-editorial .contact-editorial-intro h1{font-size:clamp(3.5rem,7vw,7rem);line-height:1;max-width:none;margin:.8rem 0 0;color:#174c35;}
+.public-editorial .contact-editorial-intro>p{font-size:1.1rem;max-width:38ch;}
+.public-editorial .contact-editorial .public-contact-area{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);}
+.public-editorial .contact-editorial .public-contact-form{background:#fff;border:1px solid #d3dfcf;border-radius:24px;box-shadow:0 20px 48px -34px #174c3570;padding:clamp(1.4rem,3vw,2.5rem);gap:1.25rem;}
+.sh-contact-form-head h2{font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.045em;line-height:1.1;color:#174c35;margin:0 0 .5rem;}
+.sh-contact-form-head p{color:#526c5a;font-size:.85rem;margin:0 0 .5rem;}
+.public-editorial .contact-editorial .public-contact-form :is(.sh-input,.sh-select,.sh-textarea){background:#f8f7f1;border:1px solid #c7d8c4;border-radius:10px;padding:.8rem 1rem;color:#174c35;min-height:48px;}
+.public-editorial .contact-editorial .public-contact-form .sh-textarea{min-height:8rem;resize:vertical;}
+.public-editorial .contact-editorial .public-contact-form .action{border-radius:100px;justify-self:start;padding-inline:1.6rem;}
+.public-editorial .contact-editorial-details{background:#e7efe6;background-image:var(--paper-grain-light);background-blend-mode:multiply;background-size:180px;border:0;border-radius:24px;padding:clamp(1.4rem,3vw,2.5rem);}
+.public-editorial .contact-editorial-details>div{padding-block:1rem;border:0;}
+.public-editorial .contact-editorial-details>div:first-child{padding-top:0;}
+.public-editorial .contact-editorial-details .sh-contact-email h2{font-size:2.25rem;letter-spacing:-.05em;margin:.7rem 0;}
+.public-editorial .contact-editorial-details h2{color:#174c35;font-size:1.15rem;}
+.public-editorial .contact-editorial-details a{text-decoration:none;font-weight:600;overflow-wrap:anywhere;}
+.public-editorial .contact-editorial-details a:hover,.contact-editorial-note a:hover{text-decoration:underline;}
+.sh-contact-safety{margin:1rem 0 0;font-size:.85rem!important;}
+.public-editorial .contact-editorial-note{border:0;justify-content:center;margin-top:2.5rem;padding:0;font-size:.9rem;color:#526c5a;gap:.7rem 1.5rem;}
+.public-editorial .contact-editorial-note a{color:#174c35;font-weight:600;}
+@media(max-width:800px){.public-editorial .contact-editorial-intro,.public-editorial .contact-editorial .public-contact-area{grid-template-columns:minmax(0,1fr);gap:1.5rem;}.public-editorial .contact-editorial-intro h1{font-size:clamp(3.2rem,10vw,5rem);}.public-editorial .contact-editorial .public-contact-form{grid-template-columns:minmax(0,1fr);}.public-editorial .contact-editorial-note{justify-content:flex-start;}}

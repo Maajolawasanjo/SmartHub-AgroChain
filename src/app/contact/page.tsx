@@ -11,9 +11,9 @@ export default async function Contact({searchParams}:{searchParams:Promise<{inte
  const enabled=process.env.PUBLIC_CONTACT_ENABLED==="true"&&!!process.env.DATABASE_URL&&!!process.env.TURNSTILE_SECRET_KEY&&!!process.env.CONTACT_HASH_SECRET&&!!siteKey;
  return <PublicShell><div className="editorial-service editorial-service-contact">
   <section className="container contact-editorial">
-   <div className="contact-editorial-intro"><div><Eyebrow>Contact SmartHub</Eyebrow><h1>Let's start with <em>a real conversation.</em></h1></div><p>Whether you buy, grow or move agricultural produce, tell us what you need. Choose the relevant enquiry type and share the details of your requirement.</p></div>
+   <div className="contact-editorial-intro"><div><Eyebrow>Contact SmartHub</Eyebrow><h1>Let's <em>talk.</em></h1></div><p>Tell us what you need. We're here to discuss sourcing, farm participation and collaboration.</p></div>
    <section id="contact-form" aria-label="Send a message"><ContactForm enabled={enabled} siteKey={siteKey} interest={p.interest??"other"} product={product}/></section>
-   <div className="contact-editorial-note"><p>We assess enquiries based on supply, location and operational capacity. An enquiry is not a confirmed order or supplier agreement. Avoid sharing passwords, OTPs or bank PINs.</p><Link href="/faq" className="editorial-inline-link">Frequently asked questions</Link><Link href="/how-it-works" className="editorial-inline-link">How SmartHub works</Link></div>
+   <div className="contact-editorial-note"><span>Looking for a quick answer?</span><Link href="/faq">Frequently asked questions ↗</Link><Link href="/help">Help centre ↗</Link></div>
   </section>
  </div></PublicShell>;
 }
