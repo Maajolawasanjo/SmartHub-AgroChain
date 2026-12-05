@@ -1,8 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {SectionLead,EditorialPhoto,Eyebrow,EditorialCTA} from "@/components/public/editorial";
+import {Eyebrow,EditorialCTA} from "@/components/public/editorial";
 export const metadata:Metadata={title:"About SmartHub AgroChain | Building Better Agricultural Connections",description:"Learn why SmartHub is building a managed agricultural sourcing platform for farmers, buyers and coordinated supply chains in Nigeria."};
 const values=[
  {number:"01",title:"Clarity before commitment",copy:"We believe participants should understand what has been proposed, reviewed and agreed—before they are asked to act."},
@@ -12,41 +13,11 @@ const values=[
 ];
 export default function About(){return <PublicShell><div className="editorial-information editorial-info-about">
  <PageIntroduction variant={"about"} kicker={"About SmartHub"} first={"Beyond connections."} second={"Better coordination."} description={"We are building a Nigerian agricultural technology platform that brings supply information, market demand and operational follow-through together."} primary={{"label":"Explore the platform","href":"/product"}} secondary={{"label":"Work with us","href":"/partnerships"}} image={"/site-images/African%20youth%20are%20pivotal%20in%20transforming%20our%20food%E2%80%A6.jpg"}/>
- <section className="container editorial-section editorial-content-grid">
-  <div className="editorial-prose"><SectionLead eyebrow="Our perspective" title="The problem isn't simply a lack of supply or demand."/>
-   <p>Farmers can grow produce without knowing where a suitable buyer will emerge. Businesses can have strong demand but insufficient information to assess source, quality, quantity or delivery feasibility.</p>
-   <p>Those gaps are not solved by posting more products on a screen. They call for a process that can translate real requirements into reviewed supply, workable commercial terms and documented fulfilment.</p>
-   <p>SmartHub is being built to support that process, acting as the managed intermediary between producers and business buyers.</p>
-  </div><EditorialPhoto visual="produce" caption/>
- </section>
- <section className="editorial-tinted"><div className="container editorial-section editorial-content-grid">
-  <div className="editorial-highlight"><Eyebrow>Our mission</Eyebrow>
-   <h3>Make agricultural sourcing more transparent, organized and accountable.</h3>
-   <p>Use technology and operational coordination to reduce uncertainty between what buyers need and what producers can genuinely supply.</p></div>
-  <div className="editorial-highlight"><Eyebrow>Our direction</Eyebrow>
-   <h3>Build a trusted digital foundation for the agricultural value chain.</h3>
-   <p>Develop systems that help participants exchange accurate information and make informed commercial decisions—without confusing ambition with verified achievement.</p>
-  </div>
- </div></section>
- <section className="container editorial-section"><SectionLead eyebrow="What shapes our decisions" title="Four principles we want to hold ourselves to."
-  description="Credibility depends on how the platform operates when a record is uncertain, a delivery is disputed or a payment needs independent review."/>
-  <div className="editorial-assurance-grid">{values.map(v=><article className="editorial-assurance" key={v.number}>
-   <span>{v.number}</span><h3>{v.title}</h3><p>{v.copy}</p></article>)}</div>
- </section>
- <section className="editorial-dark-section"><div className="container editorial-dark-grid">
-  <div className="editorial-dark-copy"><Eyebrow>Why the middle matters</Eyebrow><h2>Farmers grow. Buyers need. <em>Someone must coordinate the handoff.</em></h2>
-   <p>We are intentionally not building an unrestricted marketplace where parties are simply sent each other's details. SmartHub manages the sourcing path, records the relevant decisions and helps coordinate approved fulfilment.</p>
-   <div className="editorial-tick-list"><span>Farmer-supply understanding and review</span><span>Buyer demand defined in usable detail</span><span>Independent commercial and payment controls</span><span>Delivery and receipt accountability</span></div>
-   <Link className="editorial-button editorial-button-primary" href="/how-it-works">Follow the process <span aria-hidden="true">↗</span></Link></div>
-  <EditorialPhoto visual="land" caption/>
- </div></section>
- <section className="container editorial-section editorial-content-grid is-reversed">
-  <EditorialPhoto visual="grower" caption/>
-  <div className="editorial-prose"><SectionLead eyebrow="Where we stand today" title="Building deliberately is part of the promise."/>
-   <p>Our technology is being developed through staged implementation and integration testing. Real supplier participation, financial providers, storage, legal documentation and location-based service capacity require operational confirmation before public launch.</p>
-   <p>We would rather communicate those limits clearly than invent traction, guarantees, partnerships or field results that cannot yet be supported.</p>
-   <Link className="editorial-inline-link" href="/partnerships">Discuss collaboration <span aria-hidden="true">↗</span></Link></div>
- </section>
+ <section className="container sh-about-perspective"><div className="sh-about-head"><div><Eyebrow>Our perspective</Eyebrow><h2>Agriculture needs<br/><em>a better connection.</em></h2></div><p>Farmers need suitable markets. Businesses need dependable supply information. We are building a managed sourcing process to bring them together through reviewed supply, agreed terms and documented fulfilment.</p></div><div className="sh-about-photo-spread"><figure className="sh-about-photo-main"><Image src="/site-images/Agriculture%20needs%20a%20better%20connection%201.jpg" alt="Agricultural production" fill sizes="(max-width:800px) 92vw, 50vw" style={{objectFit:"cover"}}/></figure><figure className="sh-about-photo-side"><Image src="/site-images/Agriculture%20needs%20a%20better%20connection%202.jpg" alt="Agricultural market activity" fill sizes="(max-width:800px) 92vw, 50vw" style={{objectFit:"cover"}}/></figure></div></section>
+ <section className="sh-about-purpose"><div className="container"><Eyebrow>Why we exist</Eyebrow><h2>A better-connected<br/><em>agricultural future.</em></h2><div className="sh-about-mission-grid"><article><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><h3>Our mission.</h3><p>Make agricultural sourcing more transparent, organized and accountable.</p><small>Use technology and operational coordination to reduce uncertainty between buyer demand and genuine supply.</small></article><article><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg><h3>Our vision.</h3><p>Build a trusted digital foundation for the agricultural value chain.</p><small>Help participants exchange accurate information and make informed commercial decisions.</small></article></div></div></section>
+ <section className="container sh-about-values"><div className="sh-about-head"><div><Eyebrow>What shapes our decisions</Eyebrow><h2>What we<br/><em>stand for.</em></h2></div><p>Our principles guide how we design technology and coordinate agricultural sourcing.</p></div><div className="sh-about-value-list">{values.map((v,i)=><article key={v.number}><span>{v.number}</span><h3>{["Clarity.","Respect.","Accountability.","Real-world grounding."][i]}</h3><div><strong>{v.title}</strong><p>{v.copy}</p></div></article>)}</div></section>
+ <section className="sh-about-connection"><div className="container"><div className="sh-about-head"><div><Eyebrow>Why the middle matters</Eyebrow><h2>Farmers grow.<br/>Buyers need.<br/><em>We connect.</em></h2></div><p>SmartHub acts as a managed sourcing intermediary, coordinating reviewed supply, buyer requirements, commercial decisions and fulfilment rather than simply exchanging contact details.</p></div><div className="sh-about-network"><div className="sh-about-network-end"><figure className="sh-about-network-photo"><Image src="/site-images/Our%20perspective.jpg" alt="Agricultural producer" fill sizes="(max-width:800px) 92vw, 50vw" style={{objectFit:"cover"}}/></figure><h3>Farmers</h3><p>Reviewed agricultural supply</p></div><div className="sh-about-network-link" aria-hidden="true"/><div className="sh-about-network-core"><strong>SmartHub</strong><small>AGROCHAIN</small><span>Managed sourcing</span></div><div className="sh-about-network-link" aria-hidden="true"/><div className="sh-about-network-end"><figure className="sh-about-network-photo"><Image src="/site-images/Market%20connections.jpg" alt="Agricultural market" fill sizes="(max-width:800px) 92vw, 50vw" style={{objectFit:"cover"}}/></figure><h3>Buyers</h3><p>Defined business demand</p></div></div><Link href="/how-it-works" className="sh-journey-cta">Follow the process <span aria-hidden="true">↗</span></Link></div></section>
+ <section className="container sh-buy-procurement sh-about-building"><figure className="sh-buy-procurement-photo"><Image src="/site-images/Building%20with%20purpose.jpg" alt="Agricultural collaboration" fill sizes="(max-width:800px) 92vw, 50vw" style={{objectFit:"cover"}}/></figure><div className="sh-buy-copy"><Eyebrow>Where we stand today</Eyebrow><h2>Building<br/><em>with purpose.</em></h2><p>We are developing SmartHub with a focus on responsible growth, meaningful collaboration and practical agricultural solutions. Services are introduced as operational readiness is confirmed.</p><Link href="/partnerships" className="sh-journey-cta">Discuss collaboration <span aria-hidden="true">↗</span></Link></div></section>
  <EditorialCTA eyebrow="Let's build responsibly" title="Better agriculture takes more than one participant."
   description="We welcome conversations with growers, procuring businesses, field networks and responsible partners working to improve how agricultural supply moves."
   primary={{label:"Talk with SmartHub",href:"/contact"}} secondary={{label:"Explore partnerships",href:"/partnerships"}}/>
