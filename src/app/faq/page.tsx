@@ -1,7 +1,8 @@
 import Link from "next/link";
+import {FAQBrowser} from "@/components/public/faq-browser";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
-import {EditorialCTA,Eyebrow,SectionLead} from "@/components/public/editorial";
+import {EditorialCTA,Eyebrow} from "@/components/public/editorial";
 export const metadata:Metadata={title:"Frequently Asked Questions | SmartHub AgroChain",description:"Answers about managed agricultural sourcing, buyers, farmers, quotations, supply verification, delivery, pricing, settlement and SmartHub participation."};
 const sections=[
  {title:"About the platform",items:[
@@ -38,13 +39,8 @@ export default function FAQ(){return <PublicShell><div className="editorial-serv
   <div className="editorial-actions"><Link href="/how-it-works" className="editorial-button editorial-button-primary">Explore the process <span aria-hidden="true">↗</span></Link>
    <Link href="/help" className="editorial-button editorial-button-secondary">Help center</Link></div>
  </div></section>
- <div className="container editorial-section">
-  {sections.map(group=><section className="editorial-faq-group" key={group.title}>
-   <SectionLead eyebrow="Frequently asked questions" title={group.title}/>
-   <div className="editorial-faq-preview">{group.items.map(item=><details key={item.q}>
-    <summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
-  </section>)}
- </div>
+ <section className="container sh-faq-library"><div className="sh-buy-head"><div><Eyebrow>Frequently asked questions</Eyebrow><h2>Find the answers<br/><em>you need.</em></h2></div><p>Search by keyword or explore a topic.</p></div><FAQBrowser sections={sections}/></section>
+ <section className="sh-faq-assistance"><div className="container"><div className="sh-buy-head"><div><Eyebrow>Additional assistance</Eyebrow><h2>Still have questions?</h2></div><p>Find the right support for your situation.</p></div><div className="sh-faq-assistance-grid"><Link href="/help"><span aria-hidden="true">01</span><h3>Help centre</h3><p>Explore support topics and private support.</p><strong>Get help ↗</strong></Link><Link href="/contact"><span aria-hidden="true">02</span><h3>Contact SmartHub</h3><p>Discuss your specific enquiry with our team.</p><strong>Contact us ↗</strong></Link></div></div></section>
  <EditorialCTA eyebrow="Need more detail?" title="Ask about your particular sourcing or participation question."
   description="Different products, locations and operating conditions need different answers. Send a specific enquiry or open a private support case if you already have a SmartHub account."
   primary={{label:"Contact the SmartHub team",href:"/contact"}} secondary={{label:"Find help",href:"/help"}}/>

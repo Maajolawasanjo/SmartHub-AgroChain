@@ -1530,3 +1530,45 @@
 @media(max-width:800px){.sh-partner-gallery,.sh-partner-approach,.sh-help-private-grid{grid-template-columns:minmax(0,1fr);gap:2rem;}.sh-partner-tile,.sh-partner-tile:nth-child(n){grid-column:1;min-height:25rem;}.sh-partner-principle-grid,.sh-support-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.sh-partner-principles{min-height:0;}.sh-partner-portrait{min-height:clamp(20rem,72vw,32rem);}}
 @media(max-width:480px){.sh-support-grid,.sh-partner-principle-grid{grid-template-columns:1fr;}.sh-partner-tile{min-height:28rem;}}
 @media print,(forced-colors:active){.sh-partner-areas,.sh-partner-principles,.sh-help-private,.sh-help-security{background-image:none!important;}}
+
+/* Editorial insights and searchable FAQ library. */
+.sh-insight-feature,.sh-insight-library,.sh-faq-library{padding-block:clamp(4rem,8vw,8rem);}
+.sh-insight-feature{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,5rem);}
+.sh-insight-feature figure,.sh-insight-theme-grid figure{position:relative;overflow:hidden;margin:0;background:#e7efe6;}
+.sh-insight-feature figure{min-height:clamp(22rem,38vw,36rem);border-radius:4px 64px 4px 4px;box-shadow:0 20px 40px -26px #174c3570;}
+.sh-insight-feature .sh-buy-copy h2{font-size:clamp(2.6rem,4.5vw,5rem);}
+.sh-library-search{display:grid;gap:.5rem;max-width:100%;font-size:.85rem;color:#174c35;font-weight:600;}
+.sh-library-search input{min-height:52px;width:100%;border:1px solid #b9ceba;border-radius:14px;background:#fff;padding:1rem;font:inherit;font-size:1rem;color:#174c35;}
+.sh-library-search input:focus-visible,.sh-library-tabs button:focus-visible,.sh-faq-sidebar button:focus-visible{outline:2px solid #398453;outline-offset:3px;}
+.sh-library-tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0 2rem;}
+.sh-library-tabs button,.sh-faq-sidebar button,.sh-library-empty button{font:inherit;cursor:pointer;border:1px solid #c7d8c4;color:#174c35;background:#e7efe6;padding:.8rem 1.2rem;border-radius:100px;min-height:44px;}
+.sh-library-tabs button[aria-pressed=true],.sh-faq-sidebar button[aria-pressed=true]{background:#174c35;color:#fff;border-color:#174c35;}
+.sh-library-empty{padding:clamp(1.5rem,4vw,3rem);background:#e7efe6;border:1px solid #c7d8c4;border-radius:18px;}
+.sh-library-empty h3{font-size:1.7rem;margin:0 0 .5rem;color:#174c35;}.sh-library-empty p{color:#526c5a;margin:0 0 .5rem;}
+.sh-insight-articles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;}
+.sh-insight-articles article{padding:1.5rem 0;border-top:1px solid #b9ceba;}
+.sh-insight-articles article>span{color:#58775f;font-size:.8rem;}
+.sh-insight-articles h3,.sh-insight-theme-head h3{font-size:clamp(1.7rem,3vw,3rem);letter-spacing:-.045em;line-height:1.1;color:#174c35;margin:.8rem 0;}
+.sh-insight-articles p,.sh-insight-theme-grid p{color:#526c5a;line-height:1.65;}
+.sh-insight-theme-head{margin:clamp(3rem,6vw,6rem) 0 2rem;}
+.sh-insight-theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(1rem,2.5vw,2.5rem);}
+.sh-insight-theme-grid figure{aspect-ratio:4/3;border-radius:16px;box-shadow:0 15px 35px -25px #174c3570;}
+.sh-insight-theme-grid article:nth-child(2) figure{aspect-ratio:1/1.1;}
+.sh-insight-theme-grid h3{font-size:clamp(1.5rem,2.5vw,2.5rem);letter-spacing:-.04em;color:#174c35;margin:1.2rem 0 .5rem;}
+.sh-insight-perspective{background-color:#103524;background-image:var(--paper-grain-dark);background-blend-mode:overlay;background-size:160px;padding-block:clamp(4rem,9vw,9rem);color:#f8f7f1;}
+.sh-insight-perspective .editorial-eyebrow{color:#d5a649;}
+.public-editorial .sh-insight-perspective h2{font-family:var(--font-satoshi);font-size:clamp(3rem,7vw,8rem);line-height:1.02;letter-spacing:-.065em;color:#f8f7f1;margin:1.2rem 0 2rem;}
+.sh-insight-perspective h2 em{font-style:normal;color:#a9c5a8;}.sh-insight-perspective p{color:#d9e7d5;font-size:1.15rem;line-height:1.65;max-width:45ch;}
+.sh-faq-browser{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,2fr);gap:clamp(2rem,5vw,5rem);align-items:start;}
+.sh-faq-sidebar{position:sticky;top:110px;}.sh-faq-sidebar h3{font-size:1.3rem;margin:0 0 1rem;color:#174c35;}
+.sh-faq-sidebar nav{display:grid;gap:.6rem;}.sh-faq-sidebar button{text-align:left;border-radius:12px;}
+.sh-faq-count{font-size:.85rem;color:#58775f;margin:1rem 0 2rem;}
+.sh-faq-topic{margin-bottom:2.5rem;}.sh-faq-topic>h3{font-size:clamp(1.5rem,2.5vw,2.4rem);letter-spacing:-.04em;color:#174c35;margin:0 0 1rem;}
+.sh-faq-assistance{background-color:#e7efe6;background-image:var(--paper-grain-light);background-blend-mode:multiply;background-size:180px;padding-block:clamp(3rem,6vw,6rem);}
+.sh-faq-assistance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;}
+.sh-faq-assistance-grid>a{display:block;background:#f8f7f1;border:1px solid #c7d8c4;border-radius:18px;padding:clamp(1.5rem,3vw,2.5rem);color:#174c35;text-decoration:none;box-shadow:0 15px 30px -24px #174c3570;}
+.sh-faq-assistance-grid h3{font-size:1.8rem;letter-spacing:-.04em;margin:.8rem 0;}.sh-faq-assistance-grid p{color:#526c5a;line-height:1.6;}.sh-faq-assistance-grid>a>span{color:#58775f;}
+/* Keep ivory breathing room above the rounded CTA after full-bleed dark sections. */
+.public-editorial :is(.sh-partner-principles,.sh-insight-perspective,.sh-platform-controls,.sh-how-exceptions,.sh-buy-visibility,.sh-farm-commercial,.sh-about-purpose,.sh-catalog-specs,.sh-help-private,.sh-operating-model,.sh-value-chain)+.editorial-ending{margin-top:clamp(3rem,7vw,8rem)!important;}
+@media(prefers-reduced-motion:no-preference){.sh-insight-feature img,.sh-insight-theme-grid img{transition:transform .65s cubic-bezier(.22,1,.36,1);}.sh-insight-feature figure:hover img,.sh-insight-theme-grid figure:hover img{transform:scale(1.05);}@supports(animation-timeline:view()){.sh-insight-feature figure,.sh-insight-theme-grid article{animation:sh-hero-bottom linear both;animation-timeline:view();animation-range:entry 0% entry 45%;}}}
+@media(max-width:800px){.sh-insight-feature,.sh-insight-theme-grid,.sh-insight-articles,.sh-faq-browser,.sh-faq-assistance-grid{grid-template-columns:minmax(0,1fr);gap:1.5rem;}.sh-faq-sidebar{position:static;}.sh-faq-sidebar nav{display:flex;flex-wrap:wrap;}.sh-insight-theme-grid article:nth-child(2) figure{aspect-ratio:4/3;}.sh-insight-feature figure{min-height:22rem;}}
