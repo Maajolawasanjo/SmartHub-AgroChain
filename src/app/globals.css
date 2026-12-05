@@ -592,3 +592,26 @@ body,
 .sh-account-help .sh-account-brand .sh-brand-name{font-size:inherit;letter-spacing:inherit;}
 .sh-account-help .sh-account-brand .sh-brand-name>span{font-size:.7em;}
 @media(max-width:480px){.public-editorial .public-logo .sh-brand-icon{width:30px;height:30px;}.public-editorial .public-logo{gap:.4rem;}}
+
+/* Compact workspace navigation — consistent brand, spacing and hierarchy. */
+.workspace-layout .workspace-sidebar{overflow:hidden;min-height:0;gap:0;}
+.workspace-layout .workspace-sidebar-brand{padding:24px 20px 18px;border:0;flex:none;}
+.workspace-layout .workspace-brand-mark{gap:12px;font-size:17px;line-height:1.15;letter-spacing:-.025em;}
+.workspace-layout .workspace-brand-symbol{width:46px;height:46px;padding:0;border:0;background:transparent;border-radius:9px;overflow:hidden;}
+.workspace-layout .workspace-brand-symbol .sh-brand-icon{width:100%;height:100%;padding:0;object-fit:contain;}
+.workspace-brand-wordmark{display:flex;flex-direction:column;gap:3px;}
+.workspace-brand-wordmark .workspace-brand-accent{font-size:12px;letter-spacing:.06em;font-weight:500;}
+.workspace-layout .workspace-role-summary{flex:none;margin:0 20px 16px;padding:8px 0 14px;border:0;gap:8px;}
+.workspace-layout .workspace-role-summary strong{font-size:12px;color:#dce9df;font-weight:500;}
+.workspace-layout .workspace-menu-compact{display:flex;flex-direction:column;gap:6px;padding:4px 14px 16px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;}
+.workspace-layout .workspace-menu-compact .workspace-nav-item{width:100%;min-height:44px;padding:10px 13px;gap:12px;border-radius:8px;font-size:14px;line-height:1.35;text-align:left;font-weight:500;}
+.workspace-layout .workspace-group-trigger{border:0;background:transparent;cursor:pointer;font:inherit;}
+.workspace-layout .workspace-menu-compact .workspace-nav-item.is-active{background:#e7efe6;color:#174c35;box-shadow:none;}
+.workspace-layout .workspace-menu-compact .workspace-nav-item.is-active svg{color:#174c35;}
+.workspace-layout .workspace-menu-compact .workspace-nav-current{display:none;}
+.workspace-group-chevron{margin-left:auto;flex:none;}
+.workspace-subnav{display:grid;gap:2px;padding:4px 0 5px 24px;}
+.workspace-layout .workspace-subnav .workspace-nav-item{min-height:40px;padding:8px 10px;gap:8px;font-size:12px;}
+.workspace-layout .workspace-subnav .workspace-nav-item svg{width:15px;height:15px;}
+.workspace-layout .workspace-sidebar-footer{flex:none;margin-top:auto;padding:14px 14px 18px;border-top:1px solid #ffffff15;}
+.workspace-layout .workspace-signout{font-size:14px;font-weight:500;min-height:44px;gap:12px;padding:10px 13px;border-radius:8px;}

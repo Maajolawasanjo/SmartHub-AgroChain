@@ -48,3 +48,23 @@ export function matchesWorkspacePath(path:string,href:string){
  return path.startsWith(href+"/")&&href!=="/dashboard"&&href!=="/farmer"&&href!=="/operations"&&href!=="/admin"&&href!=="/field-agent";
 }
 export function isWorkspaceRouteAllowedInNavigation(role:WorkspaceRole,href:string){return workspaceNavigation[role].some(section=>section.items.some(item=>item.href===href && item.availability==="active"));}
+
+/** Compact visual grouping; original route registry and permissions remain unchanged. */
+export type SidebarGroup={label:string;items:NavigationItem[]};
+export function compactWorkspaceNavigation(role:WorkspaceRole):SidebarGroup[]{
+ const all=[...workspaceNavigation[role],accountNavigation].flatMap(s=>s.items);
+ const seen=new Set<string>();
+ const group=(label:string,hrefs:string[]):SidebarGroup=>({label,items:hrefs.flatMap(h=>{const item=all.find(x=>x.href===h);if(!item||seen.has(h))return [];seen.add(h);return [item];})});
+ const settings=["/account/profile","/account/security/password","/settings/notifications","/activity"];
+ const common=[group("Notifications",["/inbox"]),group("Settings",[...(role==="BUYER"?["/dashboard/settings"]:role==="FARMER"?["/farmer/settings","/farmer/kyc"]:role==="OPERATIONS"?["/account/security/operations-mfa"]:role==="SUPER_ADMIN"?["/admin/settings"]:[]),...settings]),group("Help & support",["/support"])];
+ const config:Record<WorkspaceRole,[string,string[]][]>={
+ BUYER:[["Dashboard",["/dashboard"]],["Products",["/dashboard/products"]],["Requests",["/dashboard/requests","/dashboard/quotes"]],["Orders",["/dashboard/orders","/dashboard/shipments"]],["Payments",["/dashboard/payments"]]],
+ FARMER:[["Dashboard",["/farmer"]],["My supply",["/farmer/my-supply"]],["Opportunities",["/farmer/opportunities"]],["Orders",["/farmer/orders"]],["Settlements",["/farmer/settlements"]]],
+ FIELD_AGENT:[["Dashboard",["/field-agent"]],["Farmers",["/field-agent/farmers"]],["Field visits",["/field-agent/visits","/field-agent/reports"]]],
+ OPERATIONS:[["Dashboard",["/operations"]],["Reviews",["/operations/verification","/operations/supply","/operations/field-visits"]],["Procurement",["/operations/requests","/operations/matching","/operations/catalog","/operations/enquiries"]],["Orders & delivery",["/operations/orders","/operations/fulfilment","/operations/inventory","/operations/disputes"]],["Finance",["/operations/payments","/operations/settlements"]]],
+ SUPER_ADMIN:[["Dashboard",["/admin"]],["Staff & users",["/admin/staff","/admin/staff/invite","/admin/staff/invites","/admin/users"]],["Governance",["/admin/permissions","/admin/access-review","/admin/audit","/admin/governance","/admin/reports"]],["Operations",["/operations/field-visits","/operations/requests","/admin/quotes","/operations/orders","/operations/fulfilment","/operations/inventory","/operations/disputes"]],["Finance",["/operations/payments","/admin/payments/refunds","/admin/settlements","/operations/settlements"]]]
+ };
+ const groups=[...config[role].map(([label,hrefs])=>group(label,hrefs)),...common];
+ const rest=all.filter(item=>!seen.has(item.href));if(rest.length)groups.push(group("More",rest.map(x=>x.href)));
+ return groups.filter(g=>g.items.length);
+}
