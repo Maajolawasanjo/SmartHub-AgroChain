@@ -1,21 +1,17 @@
 import Link from "next/link";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
-import {requireWorkspaceAccount,accountInbox} from "@/server/communications/inbox";
-import {InboxAction,InboxReadAll,InboxRefresh} from "@/features/communications/communication-actions";
+import {requireWorkspaceAccount} from "@/server/communications/inbox";
+import {InboxAction,InboxReadAll,InboxRefresh,InboxOpenRecord} from "@/features/communications/communication-actions";
+import {WorkspaceEmpty} from "@/components/dashboard/dashboard-ui";
+import type {Prisma} from "@/generated/prisma/client";
 export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false}};
-export default async function InboxPage(){
- const {account,db}=await requireWorkspaceAccount();
- const [rows,unread]=await Promise.all([
-  accountInbox(account.id,60),db.notification.count({where:{accountId:account.id,readAt:null}})
- ]);
- return <DashboardFrame role={account.role} name={account.fullName} title="SmartHub Inbox" description="Private, account-scoped in-app business updates. Read receipts reflect inbox state, not email or SMS delivery.">
- <div className="agro-toolbar"><Link className="action action-outline" href="/settings/notifications">Notification preferences</Link><Link className="action action-outline" href="/support">Support cases</Link><InboxRefresh/><InboxReadAll/></div>
- <section className="agro-panel"><h2>Notifications · {unread} unread</h2>
- {rows.length?<div className="agro-data-list">{rows.map(n=><article key={n.id} className="agro-record">
- <div><strong>{n.readAt?"":"● "}{n.title}</strong><p>{n.body}</p><p>{n.category.replaceAll("_"," ")} · {n.createdAt.toLocaleString("en-NG")} · {n.readAt?"Read":"Unread"}</p></div>
- <div className="agro-actions"><Link href={n.actionPath} className="action action-primary">Open record</Link><InboxAction id={n.id} read={n.readAt!==null}/></div></article>)}</div>:<p>No notifications received yet. Only real actions that target your account can create inbox entries.</p>}
- </section>
- <p className="agro-hint">The inbox refreshes about every 20 seconds while this page is open. Browser notifications, email, SMS and push delivery are not claimed.</p>
- </DashboardFrame>;
+const categories=["PROCUREMENT","FINANCE","LOGISTICS","SUPPORT","SECURITY"] as const;
+export default async function InboxPage({searchParams}:{searchParams:Promise<{filter?:string;category?:string;page?:string}>}){
+ const {account,db}=await requireWorkspaceAccount();const p=await searchParams;
+ const category=categories.find(x=>x===p.category);const filter=p.filter==="unread"?"unread":"";const page=Math.min(500,Math.max(1,parseInt(p.page??"1",10)||1));
+ const where:Prisma.NotificationWhereInput={accountId:account.id,...(filter?{readAt:null}:{}),...(category?{category}:{})};
+ const [rows,total,unread]=await Promise.all([db.notification.findMany({where,orderBy:{createdAt:"desc"},skip:(page-1)*20,take:20}),db.notification.count({where}),db.notification.count({where:{accountId:account.id,readAt:null}})]);
+ const href=(n:number)=>"/inbox?"+new URLSearchParams({filter,category:category??"",page:String(n)});
+ return <DashboardFrame role={account.role} name={account.fullName} title="Notifications"><div className="sh-overview-panel-head sh-request-toolbar"><form className="sh-buyer-toolbar" method="get" action="/inbox"><select name="filter" aria-label="Read status" defaultValue={filter}><option value="">All notifications</option><option value="unread">Unread</option></select><select name="category" aria-label="Category" defaultValue={category??""}><option value="">All categories</option>{categories.map(c=><option key={c} value={c}>{c.toLowerCase()}</option>)}</select><button className="action action-outline" type="submit">Apply</button></form><div className="sh-request-actions"><InboxRefresh/><InboxReadAll/></div></div><section className="sh-overview-panel sh-inbox-list"><div className="sh-overview-panel-head"><h2>{unread} unread</h2><Link href="/settings/notifications" className="sh-overview-link">Preferences</Link></div>{rows.length?rows.map(n=><article key={n.id} className={"sh-inbox-row"+(!n.readAt?" is-unread":"")}><div className="sh-inbox-copy"><strong>{n.title}</strong><p>{n.body}</p><small>{n.category.toLowerCase()} · {n.createdAt.toLocaleString("en-NG")}</small></div><div className="sh-request-actions"><InboxOpenRecord id={n.id} href={n.actionPath} read={!!n.readAt}/><InboxAction id={n.id} read={!!n.readAt}/></div></article>):<WorkspaceEmpty title="No notifications" description="Updates matching these filters will appear here." href="/inbox" action="View all notifications"/>}</section>{total>20&&<nav className="request-pagination" aria-label="Notification pagination"><span>Page {page} of {Math.ceil(total/20)}</span>{page>1&&<Link href={href(page-1)}>Previous</Link>}{page*20<total&&<Link href={href(page+1)}>Next</Link>}</nav>}</DashboardFrame>;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
+import {StatusPill} from "@/components/dashboard/dashboard-ui";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
 import {requireWorkspaceAccount} from "@/server/communications/inbox";
 import {supportCaseDetail} from "@/server/communications/support";
@@ -16,15 +17,15 @@ export default async function SupportDetail({params}:{params:Promise<{id:string}
  const mfaPath=account.role==="OPERATIONS"?"/account/security/operations-mfa":"/account/security/mfa";
  const owner=record.openedById===account.id;
  const canRespond=owner||staff&&(account.role==="SUPER_ADMIN"||record.assignedToId===account.id);
- return <DashboardFrame role={account.role} name={account.fullName} title={"Support "+record.reference} description={record.subject}>
+ return <DashboardFrame role={account.role} name={account.fullName} title={record.subject}>
  <div className="agro-toolbar"><Link href="/support">← All support cases</Link><Link href="/inbox">Inbox</Link></div>
  {staffRole&&!staff&&<p className="agro-alert">Other customers' cases and private notes require an authenticator challenge. You can still read and respond to your own case. <Link href={mfaPath}>Open authenticator security</Link></p>}
- <section className="agro-panel"><h2>{record.category.replaceAll("_"," ")} · {record.status.replaceAll("_"," ")}</h2>
+ <section className="agro-panel"><div className="buyer-heading-row"><h2>{record.reference}</h2><StatusPill status={record.status}/></div><p>{record.category.replaceAll("_"," ")}</p>
  <p>Opened by: {record.openedBy.fullName} · Assigned: {record.assignedTo?.fullName??"Not assigned"}</p>
  <p>Updated: {record.updatedAt.toLocaleString("en-NG")}</p>
- <p>Only authorized staff can access internal notes; the case owner only sees public replies.</p></section>
- <section className="agro-panel"><h2>Conversation · {record.messages.length} messages</h2>
- {record.messages.map(m=><article className="agro-record" key={m.id}><div>
+ </section>
+ <section className="agro-panel sh-conversation"><h2>Conversation · {record.messages.length} messages</h2>
+ {[...record.messages].reverse().map(m=><article className={"sh-message"+(m.authorId===account.id?" is-own":"")+(m.internal?" is-internal":"")} key={m.id}><div>
  <strong>{m.author.fullName}{m.internal?" · Internal staff note":""}</strong>
  <p>{m.body}</p><p>{m.createdAt.toLocaleString("en-NG")}</p></div></article>)}</section>
  <SupportStateActions caseId={record.id} actorId={account.id} staff={staff} owner={owner}

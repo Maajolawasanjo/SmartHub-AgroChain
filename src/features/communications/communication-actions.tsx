@@ -46,11 +46,11 @@ export function NotificationPreferences({initial}:{initial:Preference}){
  {success&&<p role="status">{success}</p>}{error&&<p className="agro-error" role="alert">{error}</p>}
  </form>;
 }
-export function SupportOpenForm(){
- const router=useRouter();const[category,setCategory]=useState("OTHER"),[subject,setSubject]=useState(""),
+export function SupportOpenForm({initialCategory="",initialSubject=""}:{initialCategory?:string;initialSubject?:string}={}){
+ const router=useRouter();const[category,setCategory]=useState(["SOURCING","PAYMENTS","DELIVERY","SUPPLIER_SETTLEMENT","ACCOUNT","OTHER"].includes(initialCategory)?initialCategory:"OTHER"),[subject,setSubject]=useState(initialSubject),
  [message,setMessage]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const key=useRef<string|null>(null);
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setError("");
   key.current??=crypto.randomUUID();
   try{const data=await send("/api/support/cases",{clientKey:key.current,category,subject,message});
    if(!data.id)throw new Error("Case reference unavailable.");
@@ -59,7 +59,7 @@ export function SupportOpenForm(){
  }
  const reset=()=>{key.current=null;};
  return <form className="agro-panel agro-field" onSubmit={submit}><h2>Create a support case</h2>
- <p>Send a real message to SmartHub Operations. Do not submit card numbers, account PINs, passwords, OTPs or sensitive third-party personal data.</p>
+ <p>Never include passwords, OTPs, card details or account PINs.</p>
  <label htmlFor="case-category">Issue category</label><select id="case-category" value={category} onChange={e=>{setCategory(e.target.value);reset();}}>
  {["SOURCING","PAYMENTS","DELIVERY","SUPPLIER_SETTLEMENT","ACCOUNT","OTHER"].map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select>
  <label htmlFor="case-subject">Subject *</label><input id="case-subject" minLength={6} maxLength={160} required value={subject} onChange={e=>{setSubject(e.target.value);reset();}}/>
@@ -103,3 +103,5 @@ export function SupportStateActions({caseId,staff,owner,status,assigned,actorId}
  <div className="agro-actions">{[...new Set(actions)].map(action=><button key={action} type="button" className="action action-outline" disabled={busy||note.trim().length<10} onClick={()=>void submit(action)}>{action.replaceAll("_"," ")}</button>)}</div>
  {error&&<p role="alert" className="agro-error">{error}</p>}</section>;
 }
+
+export function InboxOpenRecord({id,href,read}:{id:string;href:string;read:boolean}){const router=useRouter();const[busy,setBusy]=useState(false),[error,setError]=useState("");async function open(){if(busy)return;setBusy(true);setError("");try{if(!read)await send("/api/inbox/"+id+"/read",{read:true});router.push(href);router.refresh();}catch(e){setError(e instanceof Error?e.message:"Could not open notification.");setBusy(false);}}return <div><button className="action action-primary" type="button" disabled={busy} onClick={()=>void open()}>{busy?"Opening…":"Open"}</button>{error&&<p role="alert" className="agro-error">{error}</p>}</div>;}

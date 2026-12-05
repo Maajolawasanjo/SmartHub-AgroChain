@@ -4,6 +4,7 @@ import {PublicError} from "@/server/auth/http";
 import {requireActor} from "@/server/agriculture/policies";
 import {requireBuyerApi} from "@/server/buyer/guard";
 import {hasPermission} from "@/server/admin/permissions";
+import {publishInboxEvent} from "@/server/communications/inbox";
 import {getPrisma} from "@/server/db/prisma";
 import {proposeMatch,farmerRespond,prepareQuotation,transitionQuotation,decideQuotation,uid} from "./validation";
 
@@ -190,6 +191,7 @@ export async function transitionQuote(id:string,input:unknown){
   if(value.action==="issue")await tx.quoteRevision.update({where:{id:revision.id},data:{issuedAt:new Date()}});
   await tx.quoteApprovalEvent.create({data:{revisionId:revision.id,actorId:account.id,kind:kind[value.action],note:value.note||null}});
   await audit(tx,account.id,id,"QUOTE_"+kind[value.action],{revision:revision.number});
+  if(value.action==="issue"||value.action==="expire"){const members=await tx.buyerMembership.findMany({where:{organizationId:quote.request.organizationId},select:{accountId:true}});await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":"+value.action,eventType:"QUOTE_"+kind[value.action],actorId:account.id,subjectId:id,recipients:members.map(m=>({accountId:m.accountId,category:"PROCUREMENT",title:value.action==="issue"?"New quotation issued":"Quotation expired",body:quote.request.reference+" · Review your quotation.",actionPath:"/dashboard/quotes/"+id}))});}
   return {id,status:to[value.action]};
  });
 }
@@ -210,6 +212,7 @@ export async function decideQuote(id:string,input:unknown){
   if(changed.count!==1)conflict("Another buyer action changed the quotation.");
   await tx.quoteApprovalEvent.create({data:{revisionId:revision.id,actorId:account.id,kind:decision,note:value.note||null}});
   await audit(tx,account.id,id,"QUOTE_BUYER_"+decision,{revision:revision.number});
+  const reviewer=await tx.buyerRequestAssignment.findUnique({where:{requestId:quote.requestId},select:{assignedToId:true}});if(reviewer)await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":"+decision,eventType:"QUOTE_BUYER_"+decision,actorId:account.id,subjectId:id,recipients:[{accountId:reviewer.assignedToId,category:"PROCUREMENT",title:"Buyer "+decision.toLowerCase()+" quotation",body:quote.request.reference+" · Buyer decision recorded.",actionPath:"/operations/quotes/"+id}]});
   return {id,status:decision};
  });
 }
