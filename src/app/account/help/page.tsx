@@ -1,6 +1,4 @@
-export const metadata = { robots: { index: false, follow: false } };
-import { AuthPage } from "@/features/auth/components/auth-page";
-
-export default function Page() {
-  return <AuthPage route="/account/help" />;
-}
+import Link from "next/link";
+export const metadata={title:"Account assistance | SmartHub AgroChain",robots:{index:false,follow:false}};
+const options=[["Reset your password","Request a password reset link.","/forgot-password"],["Verify your email","Follow the email verification process.","/verify-email"],["Sign in","Return to your secure account.","/login"],["Phone verification","Open the phone verification process.","/verify-phone"]];
+export default function Page(){return <div className="sh-account-help"><header><Link href="/" className="sh-account-brand">SmartHub <span>AgroChain</span></Link><Link href="/">← Back to home</Link></header><main><p className="editorial-eyebrow">Account assistance</p><h1>Can't access your account?</h1><p>Choose the recovery option that matches your situation.</p><div className="sh-account-options">{options.map(([title,copy,href],i)=><Link href={href} key={href}><span aria-hidden="true">0{i+1}</span><div><h2>{title}</h2><p>{copy}</p></div><span aria-hidden="true">↗</span></Link>)}</div><aside><h2>Need additional assistance?</h2><p>Never share passwords, one-time codes or bank PINs with support.</p><a href="mailto:info@smarthubagrochain.online">Email SmartHub support ↗</a></aside><footer><Link href="/privacy">Privacy notice</Link><Link href="/terms">Terms</Link><Link href="/help">Help centre</Link></footer></main></div>;}
