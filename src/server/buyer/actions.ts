@@ -48,13 +48,15 @@ export async function saveBuyerProfile(input:unknown){
   return {id:organizationId};
  },{timeout:30000,maxWait:10000});
 }
-export async function saveBuyerDestination(input:unknown){
+export async function saveBuyerDestination(input:unknown,id?:string){
  const {account}=await requireBuyerApi();const {db,organization}=await requireEditableOrganization(account.id);
  const value=buyerDestinationInput.parse(input);
  return db.$transaction(async tx=>{
   await lockEditableBuyer(tx,account.id,organization.id);
-  if(await tx.buyerDeliveryDestination.count({where:{organizationId:organization.id}})>=20)throw new PublicError(409,"A business may save up to 20 delivery destinations.");
-  const destination=await tx.buyerDeliveryDestination.create({data:{organizationId:organization.id,label:value.label,state:value.state,city:value.city,addressLine:value.addressLine,contactName:clean(value.contactName),contactPhone:clean(value.contactPhone)}});
+  if(!id&&await tx.buyerDeliveryDestination.count({where:{organizationId:organization.id}})>=20)throw new PublicError(409,"A business may save up to 20 delivery destinations.");
+  const data={label:value.label,state:value.state,city:value.city,addressLine:value.addressLine,contactName:clean(value.contactName),contactPhone:clean(value.contactPhone)};
+  if(id){const changed=await tx.buyerDeliveryDestination.updateMany({where:{id,organizationId:organization.id},data});if(changed.count!==1)throw new PublicError(404,"Destination not found.");await tx.auditEvent.create({data:{actorId:account.id,action:"BUYER_DESTINATION_UPDATED",subjectId:id,details:{organizationId:organization.id}}});return {id};}
+  const destination=await tx.buyerDeliveryDestination.create({data:{organizationId:organization.id,...data}});
   await tx.auditEvent.create({data:{actorId:account.id,action:"BUYER_DESTINATION_ADDED",subjectId:destination.id,details:{organizationId:organization.id}}});
   return {id:destination.id};
  });
@@ -69,17 +71,19 @@ export async function removeBuyerDestination(id:string){
   return {id};
  });
 }
-export async function saveBuyerSpecification(input:unknown){
+export async function saveBuyerSpecification(input:unknown,id?:string){
  const {account}=await requireBuyerApi();const {db,organization}=await requireEditableOrganization(account.id);
  const value=buyerSpecificationInput.parse(input);
  return db.$transaction(async tx=>{
   await lockEditableBuyer(tx,account.id,organization.id);
-  if(await tx.buyerSavedSpecification.count({where:{organizationId:organization.id}})>=50)throw new PublicError(409,"A business may save up to 50 sourcing templates.");
+  if(!id&&await tx.buyerSavedSpecification.count({where:{organizationId:organization.id}})>=50)throw new PublicError(409,"A business may save up to 50 sourcing templates.");
   const commodity=await tx.commodity.findFirst({where:{id:value.commodityId,active:true,publicPublished:true,category:{is:{active:true}}},select:{id:true}});
   if(!commodity)throw new PublicError(400,"Select a published commodity.");
   if(value.typeId&&!await tx.commodityType.findFirst({where:{id:value.typeId,commodityId:commodity.id,publicPublished:true}}))throw new PublicError(400,"The selected commodity type is not available.");
   if(value.specificationId&&!await tx.commoditySpecification.findFirst({where:{id:value.specificationId,commodityId:commodity.id,publicPublished:true}}))throw new PublicError(400,"The selected specification is not available.");
-  const saved=await tx.buyerSavedSpecification.create({data:{organizationId:organization.id,createdById:account.id,commodityId:commodity.id,typeId:value.typeId||null,specificationId:value.specificationId||null,label:value.label,quantity:value.quantity,unit:value.unit,deliveryState:clean(value.deliveryState),notes:clean(value.notes)}});
+  const data={commodityId:commodity.id,typeId:value.typeId||null,specificationId:value.specificationId||null,label:value.label,quantity:value.quantity,unit:value.unit,deliveryState:clean(value.deliveryState),notes:clean(value.notes)};
+  if(id){const changed=await tx.buyerSavedSpecification.updateMany({where:{id,organizationId:organization.id},data});if(changed.count!==1)throw new PublicError(404,"Saved specification not found.");await tx.auditEvent.create({data:{actorId:account.id,action:"BUYER_SPECIFICATION_UPDATED",subjectId:id,details:{organizationId:organization.id}}});return {id};}
+  const saved=await tx.buyerSavedSpecification.create({data:{organizationId:organization.id,createdById:account.id,...data}});
   await tx.auditEvent.create({data:{actorId:account.id,action:"BUYER_SPECIFICATION_SAVED",subjectId:saved.id,details:{organizationId:organization.id,commodityId:commodity.id}}});
   return {id:saved.id};
  });

@@ -7,10 +7,10 @@ type Profile={businessName:string|null;businessType:string|null;registrationNumb
 type CatalogOption={id:string;name:string};
 function Field({name,label,children,required=false,defaultValue="",type="text"}:{name:string;label:string;children?:ReactNode;required?:boolean;defaultValue?:string;type?:string}){return <div className="buyer-field"><label htmlFor={name}>{label}{required?" *":""}</label>{children??<input id={name} name={name} type={type} defaultValue={defaultValue} required={required}/>}</div>}
 function StateSelect({name="state",initial="",optional=false}:{name?:string;initial?:string;optional?:boolean}){return <select id={name} name={name} defaultValue={initial} required={!optional}><option value="">{optional?"Not selected":"Select state / FCT"}</option>{NIGERIA_STATES.map(s=><option key={s} value={s}>{s}</option>)}</select>}
-function ApiForm({endpoint,children,submitLabel,method="POST",onSuccess}:{endpoint:string;children:ReactNode;submitLabel:string;method?:"POST"|"DELETE";onSuccess?:()=>void}){
+function ApiForm({endpoint,children,submitLabel,method="POST",onSuccess}:{endpoint:string;children:ReactNode;submitLabel:string;method?:"POST"|"PATCH"|"DELETE";onSuccess?:()=>void}){
  const router=useRouter();const[busy,setBusy]=useState(false),[error,setError]=useState(""),[success,setSuccess]=useState("");
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(busy)return;const values=Object.fromEntries(new FormData(event.currentTarget));setBusy(true);setError("");setSuccess("");
-  try{const response=await fetch(endpoint,{method,credentials:"same-origin",cache:"no-store",headers:method==="POST"?{"Content-Type":"application/json"}:undefined,body:method==="POST"?JSON.stringify(values):undefined});
+  try{const response=await fetch(endpoint,{method,credentials:"same-origin",cache:"no-store",headers:method!=="DELETE"?{"Content-Type":"application/json"}:undefined,body:method!=="DELETE"?JSON.stringify(values):undefined});
    const data=await response.json().catch(()=>({error:"Unexpected response."}));if(!response.ok||!data.ok){setError(data.error||"Unable to save. Try again.");return;}
    setSuccess("Saved successfully.");onSuccess?.();router.refresh();
   }catch{setError("Connection lost. Your entries remain in the form; please retry.");}finally{setBusy(false);}
@@ -30,20 +30,22 @@ export function BuyerProfileForm({profile}:{profile:Profile|null}){return <ApiFo
  <Field name="addressLine" label="Business address (optional)" defaultValue={profile?.addressLine??""}/>
  <Field name="preferredContactMethod" label="Preferred contact method"><select id="preferredContactMethod" name="preferredContactMethod" defaultValue={profile?.preferredContactMethod??"EMAIL"}><option value="EMAIL">Email</option><option value="PHONE">Phone</option><option value="WHATSAPP">WhatsApp</option></select></Field>
  </ApiForm>}
-export function BuyerDestinationForm(){return <ApiForm endpoint="/api/buyer/destinations" submitLabel="Add delivery destination">
- <Field name="label" label="Destination label" required/><Field name="state" label="State / FCT" required><StateSelect/></Field>
- <Field name="city" label="City / LGA" required/><Field name="addressLine" label="Delivery address" required/>
- <Field name="contactName" label="Receiving contact (optional)"/><Field name="contactPhone" label="Receiving phone (optional)" type="tel"/>
+type Destination={id:string;label:string;state:string;city:string;addressLine:string;contactName:string|null;contactPhone:string|null};
+export function BuyerDestinationForm({initial}:{initial?:Destination}={}){return <ApiForm endpoint={"/api/buyer/destinations"+(initial?"/"+initial.id:"")} method={initial?"PATCH":"POST"} submitLabel={initial?"Save changes":"Add delivery destination"}>
+ <Field name="label" label="Destination label" required defaultValue={initial?.label??""}/><Field name="state" label="State / FCT" required><StateSelect initial={initial?.state??""}/></Field>
+ <Field name="city" label="City / LGA" required defaultValue={initial?.city??""}/><Field name="addressLine" label="Delivery address" required defaultValue={initial?.addressLine??""}/>
+ <Field name="contactName" label="Receiving contact (optional)" defaultValue={initial?.contactName??""}/><Field name="contactPhone" label="Receiving phone (optional)" type="tel" defaultValue={initial?.contactPhone??""}/>
  </ApiForm>}
-export function BuyerSpecificationForm({commodity,types,specifications}:{commodity:CatalogOption;types:CatalogOption[];specifications:CatalogOption[]}){
- return <ApiForm endpoint="/api/buyer/specifications" submitLabel="Save sourcing template">
- <input type="hidden" name="commodityId" value={commodity.id}/><Field name="label" label="Template name" required defaultValue={`${commodity.name} sourcing`}/>
- <Field name="typeId" label="Commodity type"><select id="typeId" name="typeId" defaultValue=""><option value="">Not specified</option>{types.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
- <Field name="specificationId" label="Requested specification"><select id="specificationId" name="specificationId" defaultValue=""><option value="">To be discussed</option>{specifications.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
- <Field name="quantity" label="Indicative requirement quantity" type="number" required><input id="quantity" name="quantity" type="number" min="0.001" step="0.001" required/></Field>
- <Field name="unit" label="Unit" required><select id="unit" name="unit" required><option value="KG">Kilograms</option><option value="TONNE">Metric tonnes</option><option value="BAG">Bags</option><option value="PIECE">Pieces</option></select></Field>
- <Field name="deliveryState" label="Preferred delivery state"><StateSelect name="deliveryState" optional/></Field>
- <Field name="notes" label="Requirement notes"><textarea id="notes" name="notes" maxLength={1000}/></Field>
+type SavedSpec={id:string;label:string;typeId:string|null;specificationId:string|null;quantity:string;unit:string;deliveryState:string|null;notes:string|null};
+export function BuyerSpecificationForm({commodity,types,specifications,initial}:{commodity:CatalogOption;types:CatalogOption[];specifications:CatalogOption[];initial?:SavedSpec}){
+ return <ApiForm endpoint={"/api/buyer/specifications"+(initial?"/"+initial.id:"")} method={initial?"PATCH":"POST"} submitLabel={initial?"Save changes":"Save sourcing template"}>
+ <input type="hidden" name="commodityId" value={commodity.id}/><Field name="label" label="Template name" required defaultValue={initial?.label??`${commodity.name} sourcing`}/>
+ <Field name="typeId" label="Commodity type"><select id="typeId" name="typeId" defaultValue={initial?.typeId??""}><option value="">Not specified</option>{types.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
+ <Field name="specificationId" label="Requested specification"><select id="specificationId" name="specificationId" defaultValue={initial?.specificationId??""}><option value="">To be discussed</option>{specifications.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+ <Field name="quantity" label="Indicative requirement quantity" type="number" required><input id="quantity" name="quantity" type="number" min="0.001" step="0.001" defaultValue={initial?.quantity??""} required/></Field>
+ <Field name="unit" label="Unit" required><select id="unit" name="unit" defaultValue={initial?.unit??"KG"} required><option value="KG">Kilograms</option><option value="TONNE">Metric tonnes</option><option value="BAG">Bags</option><option value="PIECE">Pieces</option></select></Field>
+ <Field name="deliveryState" label="Preferred delivery state"><StateSelect name="deliveryState" initial={initial?.deliveryState??""} optional/></Field>
+ <Field name="notes" label="Requirement notes"><textarea id="notes" name="notes" maxLength={1000} defaultValue={initial?.notes??""}/></Field>
  </ApiForm>
 }
 export function BuyerDeleteButton({endpoint,label}:{endpoint:string;label:string}){
