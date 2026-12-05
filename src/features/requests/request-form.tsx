@@ -1,6 +1,6 @@
 "use client";
 import {useRouter} from "next/navigation";
-import {useRef,useState,type FormEvent} from "react";
+import {useEffect,useRef,useState,type FormEvent} from "react";
 import {NIGERIA_STATES} from "@/features/auth/auth-rules";
 import type {RequestDraft} from "@/server/requests/validation";
 import {blankLine} from "@/server/requests/presentation";
@@ -13,10 +13,12 @@ type Props={mode:Mode;id?:string;version?:number;initial:RequestDraft;commoditie
 export function SourcingRequestForm({mode,id,version,initial,commodities,destinations=[],profileReady,question}:Props){
  const router=useRouter();const createKey=useRef<string|null>(null);const [draft,setDraft]=useState<RequestDraft>(initial);const [answer,setAnswer]=useState("");
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");
+ const dirty=JSON.stringify(draft)!==JSON.stringify(initial)||answer.trim().length>0;
+ useEffect(()=>{if(!dirty||busy||notice)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[dirty,busy,notice]);
  const change=(field:keyof Omit<RequestDraft,"lines">,value:string)=>setDraft(v=>({...v,[field]:value}));
  const lineChange=(index:number,field:keyof RequestDraft["lines"][number],value:string|boolean)=>setDraft(v=>({...v,lines:v.lines.map((l,i)=>i===index?{...l,[field]:value,...(field==="commodityId"?{typeId:"",specificationId:"",commodityName:""}:{})}:l)}));
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();if(busy)return;
+  event.preventDefault();if(busy||notice)return;
   const button=(event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;
   const action=button?.value==="submit"?"submit":"draft";
   if(action==="submit"&&!profileReady){setError("Complete the required business profile fields before submitting. Independent business verification is not required.");return;}
@@ -60,8 +62,8 @@ export function SourcingRequestForm({mode,id,version,initial,commodities,destina
    <div className="buyer-field"><label htmlFor="requiredDate">Required date / window start *</label><input id="requiredDate" type="date" value={draft.requiredDate} onChange={e=>change("requiredDate",e.target.value)}/></div>
    <div className="buyer-field"><label htmlFor="deliveryAddress">Delivery address {draft.fulfilmentMethod==="SMARTHUB_DELIVERY"?"*":"(optional)"}</label><input id="deliveryAddress" maxLength={240} value={draft.deliveryAddress} onChange={e=>change("deliveryAddress",e.target.value)}/></div>
   </div></section>
-  <section className="buyer-panel"><h2>3. Additional instructions</h2><div className="buyer-field"><label htmlFor="request-notes">Notes for SmartHub Operations</label><textarea id="request-notes" maxLength={2000} value={draft.notes} onChange={e=>change("notes",e.target.value)}/></div><p className="buyer-muted">Submitting requests an assessment. It does not confirm available stock, a quote, a delivery date or a payment obligation. Document upload is not enabled until private-file policy is approved.</p></section>
-  <div className="request-actions"><button className="action action-outline" type="submit" value="draft" disabled={busy}>{busy?"Saving…":mode==="clarification"?"Save response draft":"Save draft"}</button><button className="action action-primary" type="submit" value="submit" disabled={busy||!profileReady}>{busy?"Working…":mode==="clarification"?"Submit information":"Submit sourcing request"}</button></div>
+  <section className="buyer-panel"><h2>3. Additional instructions</h2><div className="buyer-field"><label htmlFor="request-notes">Notes for SmartHub Operations</label><textarea id="request-notes" maxLength={2000} value={draft.notes} onChange={e=>change("notes",e.target.value)}/></div><p className="buyer-muted">Submitting requests an assessment. It does not confirm available stock, a quote, a delivery date or a payment obligation.</p></section>
+  <div className="request-actions"><button className="action action-outline" type="submit" value="draft" disabled={busy||!!notice}>{busy?"Saving…":mode==="clarification"?"Save response draft":"Save draft"}</button><button className="action action-primary" type="submit" value="submit" disabled={busy||!!notice||!profileReady}>{busy?"Working…":mode==="clarification"?"Submit information":"Submit sourcing request"}</button></div>
   {!profileReady&&<p className="buyer-note">Your business profile is missing required information. <a href="/dashboard/settings">Complete the business profile</a> before submitting; independent verification is not a universal requirement for initial requests.</p>}
   {error&&<p className="agro-error" role="alert">{error}</p>}{notice&&<p className="agro-success" role="status">{notice}</p>}
  </form>;
