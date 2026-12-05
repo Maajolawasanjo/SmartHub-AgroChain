@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {StaffRegistration} from "./staff-registration";
 import {SignupWizard} from "./signup-wizard";
 import { type FormEvent, useState } from "react";
 import { ActionNotice, Field, Submit } from "./auth-ui";
@@ -41,7 +42,7 @@ export function DeletionForm(){const[confirm,setConfirm]=useState("");const[acce
 
 export function PreferencesForm(){const[email,setEmail]=useState(true);const[inApp,setInApp]=useState(true);const[changed,setChanged]=useState(false);return <div className="auth-form"><label className="auth-check"><input type="checkbox" checked={email} onChange={e=>{setEmail(e.target.checked);setChanged(true)}}/><span>Email notifications (subject to approved preferences)</span></label><label className="auth-check"><input type="checkbox" checked={inApp} onChange={e=>{setInApp(e.target.checked);setChanged(true)}}/><span>In-app notifications</span></label><ActionNotice kind="info">{changed?"Preview only: selection changed in this browser; nothing was saved.":"These are illustrative local controls. Actual preferences will load from and save to the authenticated profile."}</ActionNotice></div>}
 
-export function InvitationAcceptForm(){const[name,setName]=useState("");const[password,setPassword]=useState("");const sub=useBlockedSubmit();return <form className="auth-form" noValidate onSubmit={e=>sub.handle(e,{...(name.trim().length<2?{name:"Enter your name."}:{}),...(!validPassword(password)?{password:"Use at least 8 characters."}:{})})}><ActionNotice kind="info">An actual invitation must be validated using a secure, single-use server-side token before a staff role can be assigned. No invitation is accepted here.</ActionNotice><Field id="invite-name" label="Full name" value={name} required onChange={e=>{setName(e.target.value);sub.clear()}} error={sub.errors.name}/><Field id="invite-pass" label="Set your password" type="password" autoComplete="new-password" value={password} required onChange={e=>{setPassword(e.target.value);sub.clear()}} error={sub.errors.password}/><Submit>Review profile information</Submit>{sub.notice&&disconnected}</form>}
+export function InvitationAcceptForm(){return <StaffRegistration/>;}
 
 export function FormForRoute({route,previewStateId}:{route:string;previewStateId?:string}){
  const byRoute:Partial<Record<string,FormKey>>={"/signup":"signup","/login":"login","/forgot-password":"forgot","/reset-password":"password","/account/security/password":"password","/verify-phone":"phone","/account/security/phone":"phone-change","/account/security/email":"email-change","/admin/staff/invite":"staff-invite","/admin/staff/new":"staff-invite","/account/profile":"profile","/operations/account":"profile","/field-agent/account":"profile","/admin/account":"profile","/account/delete":"delete","/account/delete/confirm":"delete","/account/preferences":"preferences","/invite/accept":"invitation","/invite/profile":"invitation"};
