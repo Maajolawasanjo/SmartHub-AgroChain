@@ -23,8 +23,8 @@ export function StartPayment({orderId,canPay}:{orderId:string;canPay:boolean}){
   }catch(e){setError(e instanceof Error?e.message:"Checkout could not be started.");setBusy(false);}
  }
  return <section className="buyer-panel"><h2>Secure buyer payment</h2>
- <p>SmartHub calculates your NGN total from the approved order. Your browser cannot set the amount or mark an order paid. You will be directed to Paystack only when payment services are configured and your order still has active stock reservations.</p>
- <button type="button" className="action action-primary" disabled={busy||!canPay} onClick={()=>void start()}>{busy?"Opening secure checkout…":"Proceed to Paystack checkout"}</button>
+ <p>Pay securely through Paystack using your approved order total.</p>
+ <button type="button" className="action action-primary" disabled={busy||!canPay} onClick={()=>void start()}>{busy?"Opening secure checkout…":"Continue to secure checkout"}</button>
  {!canPay&&<p className="buyer-note">This order is not eligible for checkout. Review its status and reservation deadline.</p>}
  {error&&<p role="alert" className="agro-error">{error}</p>}
  </section>;
@@ -41,8 +41,8 @@ export function VerifyPayment({id,role}:{id:string;role:"buyer"|"operations"}){
    router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"Could not verify payment.");}finally{setBusy(false);}
  }
- return <div className="agro-field"><button className="action action-outline" type="button" disabled={busy} onClick={()=>void verify()}>{busy?"Checking with Paystack…":"Check Paystack status securely"}</button>
- {result&&<p role="status">{result}. Refresh for updated order status.</p>}
+ return <div className="agro-field"><button className="action action-outline" type="button" disabled={busy} onClick={()=>void verify()}>{busy?"Checking with Paystack…":"Check payment status"}</button>
+ {result&&<p role="status">{result}. </p>}
  {error&&<p className="agro-error" role="alert">{error}</p>}
  </div>;
 }
@@ -73,3 +73,5 @@ export function RefundReviewForm({id}:{id:string}){
  {error&&<p className="agro-error" role="alert">{error}</p>}
  </div>;
 }
+
+export function PrintPaymentReceipt(){return <button type="button" className="action action-outline sh-receipt-print" onClick={()=>window.print()}>Print / save receipt as PDF</button>;}
