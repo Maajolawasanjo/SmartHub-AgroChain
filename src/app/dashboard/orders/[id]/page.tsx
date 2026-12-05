@@ -2,7 +2,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {z} from "zod";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
-import {StatusPill} from "@/components/dashboard/dashboard-ui";
+import {WorkspaceTable,StatusPill} from "@/components/dashboard/dashboard-ui";
 import {requireBuyerPage,buyerMembership} from "@/server/buyer/guard";
 import {StartPayment} from "@/features/payments/payment-actions";
 export const dynamic="force-dynamic";
@@ -16,9 +16,9 @@ export default async function BuyerOrderDetail({params}:{params:Promise<{id:stri
   events:{orderBy:{createdAt:"desc"},select:{id:true,status:true,createdAt:true}}
  }});
  if(!order)notFound();
- const payment=await db.paymentObligation.findUnique({where:{orderId:order.id},select:{id:true,status:true}});
+ const [payment,shipments]=await Promise.all([db.paymentObligation.findUnique({where:{orderId:order.id},select:{id:true,status:true}}),db.shipment.findMany({where:{plan:{order:{id:order.id,organizationId:member.organizationId}}},select:{id:true,reference:true,status:true},orderBy:{createdAt:"desc"},take:20})]);
  const canPay=member.role==="OWNER"&&order.status==="PENDING_PAYMENT"&&order.holdExpiresAt.getTime()>Date.now()&&order.lines.length>0&&order.lines.every(l=>l.reservation?.status==="ACTIVE"&&l.reservation.expiresAt.getTime()>Date.now())&&(!payment||payment.status==="UNPAID");
- return <DashboardFrame role="BUYER" name={account.fullName} title={"Order "+order.reference} description="Official SmartHub order record; supplier identities remain managed by SmartHub.">
+ return <DashboardFrame role="BUYER" name={account.fullName} title={"Order "+order.reference}>
  <p className="buyer-back"><Link href="/dashboard/orders">← All orders</Link></p>
  <section className="buyer-panel"><div className="buyer-heading-row"><h2>Order summary</h2><StatusPill status={order.status}/></div>
  <p>Created: {order.createdAt.toLocaleString("en-NG")} · Reservation hold ends: {order.holdExpiresAt.toLocaleString("en-NG")}</p>
@@ -28,9 +28,9 @@ export default async function BuyerOrderDetail({params}:{params:Promise<{id:stri
  {payment&&<section className="buyer-panel"><h2>Payment record</h2><p>Payment obligation: {payment.status.replaceAll("_"," ")}</p><Link className="action action-outline" href={"/dashboard/payments/"+payment.id}>Review Paystack verification and attempts</Link></section>}
  {canPay&&<StartPayment orderId={order.id} canPay={canPay}/>}
  {order.status==="PAYMENT_REVIEW"&&<section className="buyer-panel"><h2>Payment requires investigation</h2><p>SmartHub identified a provider verification exception. This order is not cleared for dispatch; contact the official support team for resolution.</p></section>}
- {order.status==="DELIVERY_REVIEW"&&<section className="buyer-panel"><h2>Delivery dispute under investigation</h2><p>A post-arrival delivery issue has reopened this order for review. Your recorded receipts remain intact, but the order is no longer cleared for further fulfilment or new farmer payouts until the issue is independently resolved.</p><Link href="/dashboard/shipments" className="action action-outline">View delivery dispute</Link></section>}
- <section className="buyer-panel"><h2>Pickup, delivery and receipt</h2><p>View the actual shipment, carrier milestones and buyer receipt confirmation for this order. Transport updates alone are not proof of physical receipt.</p><Link className="action action-outline" href="/dashboard/shipments">View recorded shipments</Link></section>
+ {order.status==="DELIVERY_REVIEW"&&<section className="buyer-panel"><h2>Delivery dispute under investigation</h2><p>A post-arrival delivery issue has reopened this order for review. Your recorded receipts remain intact, but the order is no longer cleared for further fulfilment or new farmer payouts until the issue is independently resolved.</p><Link href={"/dashboard/shipments?order="+order.id} className="action action-outline">View delivery dispute</Link></section>}
+ <section className="buyer-panel"><h2>Pickup, delivery and receipt</h2>{shipments.length?<WorkspaceTable caption="Order shipments" columns={["Shipment","Status","Action"]}>{shipments.map(s=><tr key={s.id}><td>{s.reference}</td><td><StatusPill status={s.status}/></td><td><Link href={"/dashboard/shipments/"+s.id}>Track delivery →</Link></td></tr>)}</WorkspaceTable>:<p>No deliveries scheduled yet.</p>}<Link className="sh-overview-link" href={"/dashboard/shipments?order="+order.id}>All shipments for this order →</Link></section>
  <section className="buyer-panel"><h2>Recorded status history</h2><ol className="request-timeline">{order.events.map(e=><li key={e.id}><strong>{e.status.replaceAll("_"," ")}</strong><p>{e.createdAt.toLocaleString("en-NG")}</p></li>)}</ol></section>
- <section className="buyer-note"><strong>Provider-verification boundary.</strong><p>An order marked pending payment is not a receipt or proof of collection. Use only the secure Paystack checkout if configured, then check the recorded provider status. Do not transfer funds to unverified accounts.</p><Link href="/contact">Contact SmartHub support</Link></section>
+ <section className="buyer-note"><p>Use secure checkout only. Payment is confirmed after provider verification.</p><Link href="/support">Contact SmartHub support</Link></section>
  </DashboardFrame>;
 }
