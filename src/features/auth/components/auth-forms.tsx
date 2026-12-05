@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {SignupWizard} from "./signup-wizard";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { ActionNotice, Field, Submit } from "./auth-ui";
 import { normalizeNigeriaPhone, validEmail, validPassword, type FormErrors, } from "../auth-rules";
 
@@ -20,15 +20,9 @@ const disconnected = <ActionNotice>Frontend checks passed. This action is <stron
 
 export function SignupForm({previewStateId}:{previewStateId?:string}){return <SignupWizard previewStateId={previewStateId}/>;}
 
-export function LoginForm({previewStateId}:{previewStateId?:string}){
- const [role,setRole]=useState<"buyer"|"farmer"|"staff">("buyer"); useEffect(()=>{if(previewStateId==="SES-002")setRole("farmer");if(previewStateId==="SES-003")setRole("staff");if(previewStateId==="SES-001")setRole("buyer")},[previewStateId]); const [email,setEmail]=useState("");const [password,setPassword]=useState("");const submit=useBlockedSubmit();
- return <><div className="auth-tabs" role="group" aria-label="Sign-in type">{(["buyer","farmer","staff"] as const).map(r=><button type="button" key={r} aria-pressed={role===r} className={role===r?"auth-tab active":"auth-tab"} onClick={()=>setRole(r)}>{r==="buyer"?"Buyer":r==="farmer"?"Farmer":"Staff"}</button>)}</div>
-  <ActionNotice kind="info">The selection changes the guidance, not your permissions. Your actual role and destination will come from trusted server records.</ActionNotice>
-  <form noValidate className="auth-form" onSubmit={e=>submit.handle(e,{...(!validEmail(email)?{email:"Enter a valid email address."}:{}),...(!password?{password:"Enter your password."}:{})})}>
-    <Field id="login-email" type="email" label="Email address" autoComplete="email" required value={email} onChange={e=>{setEmail(e.target.value);submit.clear()}} error={submit.errors.email}/>
-    <Field id="login-password" type="password" label="Password" autoComplete="current-password" required value={password} onChange={e=>{setPassword(e.target.value);submit.clear()}} error={submit.errors.password}/>
-    <p className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></p><Submit>Continue securely</Submit>{submit.notice&&disconnected}
-  </form><p className="auth-support">New to SmartHub? <Link href="/signup">Create a buyer or farmer account</Link></p></>;
+export function LoginForm(_props:{previewStateId?:string}){
+ const [email,setEmail]=useState(""),[password,setPassword]=useState("");const submit=useBlockedSubmit();
+ return <><form noValidate className="auth-form" onSubmit={e=>submit.handle(e,{...(!validEmail(email)?{email:"Enter a valid email address."}:{}),...(!password?{password:"Enter your password."}:{})})}><Field id="login-email" type="email" label="Email address" autoComplete="email" placeholder="Enter your email" required value={email} onChange={e=>{setEmail(e.target.value);submit.clear()}} error={submit.errors.email}/><Field id="login-password" type="password" label="Password" autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={e=>{setPassword(e.target.value);submit.clear()}} error={submit.errors.password}/><p className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></p><button type="submit" className="auth-submit">Sign in</button>{submit.notice&&<ActionNotice kind="info">Sign-in is currently unavailable. No account has been accessed.</ActionNotice>}</form><p className="auth-support">Don't have an account? <Link href="/signup">Sign up</Link></p></>;
 }
 
 export function RecoveryForm(){const[email,setEmail]=useState("");const sub=useBlockedSubmit();return <form className="auth-form" noValidate onSubmit={e=>sub.handle(e,!validEmail(email)?{email:"Enter a valid email address."}:{})}><Field id="recovery-email" label="Email address" type="email" autoComplete="email" required value={email} onChange={e=>{setEmail(e.target.value);sub.clear()}} error={sub.errors.email}/><p className="auth-hint">When connected, recovery requests will use a neutral acknowledgment regardless of whether an account exists.</p><Submit>Request recovery email</Submit>{sub.notice&&disconnected}<p className="auth-support"><Link href="/login">Return to sign in</Link></p></form>}
