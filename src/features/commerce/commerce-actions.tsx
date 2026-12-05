@@ -103,7 +103,7 @@ export function BuyerQuoteDecision({id,version,owner}:{id:string;version:number;
   try{await post("/api/buyer/quotes/"+id+"/decision",{decision,expectedVersion:version,note});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Decision was not recorded.");}finally{setBusy(false);}
  }
- return <section className="buyer-panel"><h2>Quotation decision</h2><p>Acceptance records your decision only. It does not reserve stock, create a payable order or confirm payment. Further commercial authorization and an order workflow are required.</p>
- {owner?<><label htmlFor="buyer-quote-note">Optional decision note</label><textarea id="buyer-quote-note" value={note} maxLength={2000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions"><button className="agro-button" disabled={busy} type="button" onClick={()=>void decide("accept")}>Accept quotation</button><button className="action action-outline" disabled={busy} type="button" onClick={()=>void decide("decline")}>Decline quotation</button></div></>:<p>Your organization's owner must make the formal decision.</p>}
+ return <section className="buyer-panel"><h2>Quotation decision</h2><p>Acceptance records your decision. SmartHub will confirm the order separately.</p>
+ {owner?<><label htmlFor="buyer-quote-note">Optional decision note</label><textarea id="buyer-quote-note" value={note} maxLength={2000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions"><button className="agro-button" disabled={busy} type="button" onClick={()=>void decide("accept")}>{busy?"Saving…":"Accept quotation"}</button><button className="action action-outline" disabled={busy} type="button" onClick={()=>void decide("decline")}>{busy?"Saving…":"Decline quotation"}</button></div></>:<p>Your organization's owner must make the formal decision.</p>}
  {error&&<p role="alert" className="agro-error">{error}</p>}</section>;
 }
