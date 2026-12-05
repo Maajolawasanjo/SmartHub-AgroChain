@@ -1642,3 +1642,6 @@
 .sh-related-insights{margin-top:4rem;}.sh-related-insights>h2{font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.045em;color:#174c35;margin:.8rem 0 1.5rem;}
 @media(max-width:800px){.sh-product-checklist,.sh-detail-questions,.sh-account-tips>div{grid-template-columns:minmax(0,1fr);}}
 @media print{.sh-article-page .sh-article-tools,.sh-article-reading aside,.sh-related-insights,.sh-article-end,.public-editorial:has(.sh-article-page) .public-header,.public-editorial:has(.sh-article-page) .public-footer,.public-editorial:has(.sh-article-page) .sh-footer-fallback{display:none!important;}.sh-article-reading{display:block;}.sh-article-shell{width:100%;padding:0;}.sh-article-body{max-width:none;}}
+
+/* Separate policy breadcrumbs from the document eyebrow. */
+.public-editorial .sh-policy-heading .editorial-eyebrow{display:block;margin:1.5rem 0 .5rem;}
