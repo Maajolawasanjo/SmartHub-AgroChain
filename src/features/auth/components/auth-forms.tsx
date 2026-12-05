@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
+import {SignupWizard} from "./signup-wizard";
 import { type FormEvent, useEffect, useState } from "react";
 import { ActionNotice, Field, Submit } from "./auth-ui";
-import { NIGERIA_STATES, normalizeNigeriaPhone, validEmail, validPassword, validateSignup, type FormErrors, type PublicRole, type SignupData } from "../auth-rules";
+import { normalizeNigeriaPhone, validEmail, validPassword, type FormErrors, } from "../auth-rules";
 
 type FormKey = "signup" | "login" | "forgot" | "password" | "phone" | "staff-invite" | "email-change" | "phone-change" | "profile" | "delete" | "preferences" | "invitation";
 
@@ -17,32 +18,7 @@ function useBlockedSubmit() {
 
 const disconnected = <ActionNotice>Frontend checks passed. This action is <strong>not connected to Supabase or the database yet</strong>; nothing was sent, changed, saved, verified or deleted.</ActionNotice>;
 
-export function SignupForm({previewStateId}:{previewStateId?:string}) {
-  const [role, setRole] = useState<PublicRole>("buyer");
-  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("role");if(requested==="buyer"||requested==="farmer")setRole(requested)},[]);
-  useEffect(()=>{if(["REG-003","REG-005"].includes(previewStateId??""))setRole("farmer");if(["REG-002","REG-004"].includes(previewStateId??""))setRole("buyer")},[previewStateId]);
-  const [data, setData] = useState<Omit<SignupData, "role">>({fullName:"",farmName:"",state:"",email:"",phone:"",password:"",confirmPassword:"",agree:false});
-  const submit = useBlockedSubmit();
-  function set<K extends keyof typeof data>(name: K, value: (typeof data)[K]) { setData((d) => ({...d,[name]:value})); submit.clear(); }
-  return <div>
-    <div className="auth-tabs" role="group" aria-label="Choose account type">
-      {(["buyer","farmer"] as const).map(r=><button key={r} type="button" className={role === r ? "auth-tab active" : "auth-tab"} aria-pressed={role === r} onClick={()=>{setRole(r); submit.clear(); history.replaceState(null,"",`/signup?role=${r}`);}}>{r === "buyer" ? "I am a buyer" : "I am a farmer"}</button>)}
-    </div>
-    <p className="auth-hint auth-spaced">{role === "farmer" ? "Farmers verify email and their Nigerian phone number once before full portal access." : "Buyers verify their email. Your phone is collected for contact, not verified by SMS at signup."}</p>
-    <form noValidate onSubmit={e=>submit.handle(e,validateSignup({...data,role}))} className="auth-form">
-      <Field id="signup-name" label="Full name" autoComplete="name" required value={data.fullName} onChange={e=>set("fullName",e.target.value)} error={submit.errors.fullName}/>
-      {role === "farmer" && <><Field id="signup-farm" label="Farm name" required value={data.farmName} onChange={e=>set("farmName",e.target.value)} error={submit.errors.farmName}/>
-        <div className="auth-field"><label className="auth-label" htmlFor="signup-state">State / FCT *</label><select className="auth-input" id="signup-state" required value={data.state} onChange={e=>set("state",e.target.value)} aria-invalid={!!submit.errors.state}><option value="">Select state / FCT</option>{NIGERIA_STATES.map(state=><option value={state} key={state}>{state}</option>)}</select>{submit.errors.state && <p className="auth-field-error" role="alert">{submit.errors.state}</p>}</div></>}
-      <Field id="signup-email" label="Email address" autoComplete="email" type="email" required value={data.email} onChange={e=>set("email",e.target.value)} error={submit.errors.email}/>
-      <Field id="signup-phone" label="Nigerian mobile number" autoComplete="tel" type="tel" required placeholder="08012345678" value={data.phone} onChange={e=>set("phone",e.target.value)} error={submit.errors.phone} hint={data.phone && normalizeNigeriaPhone(data.phone) ? `Will be formatted as ${normalizeNigeriaPhone(data.phone)} when connected.` : "Use 080…, 070…, +234…"}/>
-      <Field id="signup-password" label="Password" autoComplete="new-password" type="password" required value={data.password} onChange={e=>set("password",e.target.value)} error={submit.errors.password} hint="At least 8 characters; production policy to be confirmed."/>
-      <Field id="signup-confirm" label="Confirm password" autoComplete="new-password" type="password" required value={data.confirmPassword} onChange={e=>set("confirmPassword",e.target.value)} error={submit.errors.confirmPassword}/>
-      <div><label className="auth-check"><input type="checkbox" checked={data.agree} onChange={e=>set("agree",e.target.checked)}/><span>I have read and agree to the <Link href="/terms">Terms of Service</Link> and <Link href="/privacy">Privacy Notice</Link>.</span></label>{submit.errors.agree && <p className="auth-field-error" role="alert">{submit.errors.agree}</p>}</div>
-      <Submit>Review registration</Submit>
-      {submit.notice && disconnected}
-    </form><p className="auth-support">Already registered? <Link href="/login">Sign in</Link></p>
-  </div>;
-}
+export function SignupForm({previewStateId}:{previewStateId?:string}){return <SignupWizard previewStateId={previewStateId}/>;}
 
 export function LoginForm({previewStateId}:{previewStateId?:string}){
  const [role,setRole]=useState<"buyer"|"farmer"|"staff">("buyer"); useEffect(()=>{if(previewStateId==="SES-002")setRole("farmer");if(previewStateId==="SES-003")setRole("staff");if(previewStateId==="SES-001")setRole("buyer")},[previewStateId]); const [email,setEmail]=useState("");const [password,setPassword]=useState("");const submit=useBlockedSubmit();

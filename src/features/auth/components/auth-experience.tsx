@@ -67,7 +67,7 @@ const related:Record<string,{href:string;label:string}[]> = {
 };
 
 const privateRoute = (path:string) => (path.startsWith("/account/") && path!=="/account/help") || path.startsWith("/admin/") || path.startsWith("/operations/") || path.startsWith("/field-agent/");
-const blockedInfo = "This screen is informational until its specific backend policy and authorization flow are enabled. No sensitive operation has occurred.";
+const blockedInfo = "This service is currently unavailable.";
 
 export function AuthExperience({route,previewEnabled,authenticated=false}:{route:string;previewEnabled:boolean;authenticated?:boolean}){
  const scenarios = useMemo(()=>states.filter(s=>s.route.split("?")[0]===route),[route]);
@@ -78,20 +78,15 @@ export function AuthExperience({route,previewEnabled,authenticated=false}:{route
  const titleInfo = headline[route] ?? {eyebrow:scenarios[0]?.module??"Account journey",title:route.split("/").filter(Boolean).at(-1)?.replaceAll("-"," ")??"Account access",description:"This account lifecycle step needs authenticated, server-authorized state before it can change records."};
  const reviewPaths = related[route] ?? [{href:"/account/help",label:"Account help"},{href:"/login",label:"Sign in"}];
  const locked=(privateRoute(route)&&!authenticated || ["/invite/complete","/account/delete/complete"].includes(route))&&!previewEnabled;
- return <div className="auth-layout auth-editorial"><header className="auth-editorial-header"><Link href="/" className="auth-editorial-brand">SmartHub <span>AgroChain</span></Link><nav aria-label="Account navigation"><Link href="/" className="auth-home-link"><span aria-hidden="true">←</span> Back to home</Link></nav></header>
-  <aside className="auth-aside">
-   <span className="auth-logo">SmartHub <span>AgroChain</span></span>
-   <div className="auth-aside-main"><p className="auth-aside-kicker">Where agriculture meets innovation</p><h2>One trusted connection.<br/><em>Many possibilities.</em></h2><p>Secure accounts for farmers, buyers and the teams coordinating verified agricultural supply.</p><div className="auth-step-list"><span>01 <b>Identity</b></span><span>02 <b>Verification</b></span><span>03 <b>Authorized access</b></span></div></div>
-   <div className="auth-aside-bottom">SMART AGRICULTURE · NIGERIA FIRST</div>
-  </aside>
-  <main className="auth-main" id="main"><div className="auth-topline"><Link href="/" className="auth-back">← Back to home</Link><span className="auth-environment">{previewEnabled?"DESIGN REVIEW / NOT CONNECTED":"ACCOUNT SERVICES NOT ENABLED"}</span></div>
+ return <div className="auth-layout auth-editorial auth-simple"><header className="auth-editorial-header"><Link href="/" className="auth-editorial-brand">SmartHub <span>AgroChain</span></Link><nav aria-label="Account navigation"><Link href="/" className="auth-home-link"><span aria-hidden="true">←</span> Back to home</Link></nav></header>
+  <main className="auth-main" id="main">
    <section className="auth-content" aria-labelledby="auth-heading"><div className="auth-heading"><p className="auth-kicker">{titleInfo.eyebrow}</p><h1 id="auth-heading">{titleInfo.title}</h1><p>{titleInfo.description}</p></div>
     {locked ? <><ActionNotice kind="error">This account or staff area requires real authenticated authorization. It cannot be accessed as a public preview in production.</ActionNotice><Link className="auth-submit auth-cta-link" href="/login">Return to sign in →</Link></>:
     <><div className="auth-card">
-       {screen&&<div className="auth-state-intro"><span className="auth-state-dot"/><div><span className="auth-state-tag">{screen.module}</span><h2>{screen.name}</h2><p>{screen.action}</p></div></div>}
+       {screen&&route!=="/signup"&&route!=="/login"&&<div className="auth-state-intro"><span className="auth-state-dot"/><div><span className="auth-state-tag">{screen.module}</span><h2>{screen.name}</h2><p>{screen.action}</p></div></div>}
        <FormForRoute route={route} previewStateId={previewEnabled?screen?.id:undefined}/>
-       {screen&&<GenericAction route={route} action={screen.action} stateId={screen.id}/>}
-       {!(["/signup","/login","/forgot-password","/reset-password","/account/security/password","/verify-phone","/account/security/phone","/account/security/email","/admin/staff/invite","/admin/staff/new","/account/profile","/operations/account","/field-agent/account","/admin/account","/account/delete","/account/delete/confirm","/account/preferences","/invite/accept","/invite/profile"].includes(route))&& <ActionNotice kind="info">{blockedInfo} This screen displays the documented guidance and recovery options without claiming the operation succeeded.</ActionNotice>}
+       {screen&&route!=="/signup"&&route!=="/login"&&<GenericAction route={route} action={screen.action} stateId={screen.id}/>}
+       {!(["/signup","/login","/forgot-password","/reset-password","/account/security/password","/verify-phone","/account/security/phone","/account/security/email","/admin/staff/invite","/admin/staff/new","/account/profile","/operations/account","/field-agent/account","/admin/account","/account/delete","/account/delete/confirm","/account/preferences","/invite/accept","/invite/profile"].includes(route))&& <ActionNotice kind="info">{blockedInfo}</ActionNotice>}
        {route==="/account/help"&&<p className="auth-support">Need additional assistance? <a href="mailto:info@smarthubagrochain.online">Email SmartHub support</a>.</p>}
        <div className="auth-route-links">{reviewPaths.filter(x=>safeInternalPath(x.href)).map(x=><Link key={x.href} href={x.href}>{x.label} ↗</Link>)}</div>
      </div>
