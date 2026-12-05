@@ -799,3 +799,22 @@ body,
 @media(max-width:980px){.sh-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:540px){.sh-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.sh-catalog-card-body{padding:12px;}.sh-catalog-actions{flex-wrap:wrap;}.sh-catalog-detail-panel{grid-template-columns:1fr;padding:16px;}.sh-catalog-search{flex:1 1 100%;}}
 @media(max-width:350px){.sh-catalog-grid{grid-template-columns:1fr;}}
+
+/* Lightweight workspace motion and immediate navigation feedback. */
+.workspace-light .sh-page-motion{min-width:0;animation:sh-page-in .18s ease-out both;}
+@keyframes sh-page-in{from{opacity:.72;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.workspace-light .sh-nav-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;background:#dce9df;overflow:hidden;pointer-events:none;}
+.workspace-light .sh-nav-progress::after{content:"";display:block;width:36%;height:100%;background:#347b50;animation:sh-nav-progress 1.1s ease-in-out infinite;}
+@keyframes sh-nav-progress{from{transform:translateX(-100%);}to{transform:translateX(380%);}}
+.workspace-light :is(.workspace-nav-item,.workspace-signout,.workspace-header-toggle,.workspace-profile-trigger,.workspace-icon-action,.action,.sh-catalog-request,.sh-overview-link){transition:background-color .14s ease,color .14s ease,border-color .14s ease,box-shadow .14s ease,transform .12s ease;}
+.workspace-light :is(button:not(:disabled),.action,.workspace-nav-item,.sh-catalog-request):active{transform:scale(.98);}
+.workspace-light :is(.sh-catalog-card,.sh-overview-metric){transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease;}
+@media(hover:hover){.workspace-light :is(.sh-catalog-card,.sh-overview-metric):hover{transform:translateY(-2px);box-shadow:0 5px 16px #173d2d0c;}}
+.workspace-light .workspace-subnav{animation:sh-menu-in .14s ease-out both;}
+.workspace-light :is(.workspace-profile-menu,.workspace-search-results){animation:sh-menu-in .13s ease-out both;transform-origin:top;}
+@keyframes sh-menu-in{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+@media(min-width:841px){.workspace-layout.workspace-light{transition:grid-template-columns .18s ease;}}
+/* Public navigation and controls get the same fast press feedback. */
+:where(.public-header,.public-nav,.auth-layout) :is(a,button){transition:background-color .14s ease,color .14s ease,border-color .14s ease,transform .12s ease;}
+:where(.public-header,.public-nav,.auth-layout) :is(button:not(:disabled),.action):active{transform:scale(.98);}
+@media(prefers-reduced-motion:reduce){.workspace-light :is(.sh-page-motion,.workspace-subnav,.workspace-profile-menu,.workspace-search-results,.sh-nav-progress::after){animation:none!important;}.workspace-layout.workspace-light,.workspace-light :is(.workspace-nav-item,.workspace-signout,.workspace-header-toggle,.workspace-profile-trigger,.workspace-icon-action,.action,.sh-catalog-card,.sh-overview-metric,.sh-catalog-request){transition:none!important;transform:none!important;}.workspace-light .sh-nav-progress::after{width:100%;}}

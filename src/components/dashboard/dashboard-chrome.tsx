@@ -2,12 +2,12 @@
 import {BrandIcon} from "@/components/ui/brand-icon";
 
 import Link from "next/link";
-import {usePathname} from "next/navigation";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {usePathname,useRouter} from "next/navigation";
+import {useEffect,useRef,useState,type ReactNode,type MouseEvent} from "react";
 import {compactWorkspaceNavigation,matchesWorkspacePath,workspaceMeta,type NavigationItem,type WorkspaceRole} from "./navigation";
 import {WorkspaceIcon} from "./icons";
 
-type Props={role:WorkspaceRole;displayName:string;title:string;description?:string;children:ReactNode;preview?:boolean;avatarUrl?:string|null};
+type Props={role:WorkspaceRole;displayName:string;title:string;description?:string;children:ReactNode;preview?:boolean;previewView?:string;avatarUrl?:string|null};
 
 function NavigationEntry({item,path,onNavigate,preview=false,role}:{item:NavigationItem;path:string;onNavigate:()=>void;preview?:boolean;role:WorkspaceRole}){
  const content=<><WorkspaceIcon name={item.icon}/><span className="workspace-nav-label">{item.label}</span></>;
@@ -17,7 +17,7 @@ function NavigationEntry({item,path,onNavigate,preview=false,role}:{item:Navigat
 }
 function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(x=>x.charAt(0)).join("").toUpperCase()||"SH"}
 
-export function DashboardChrome({role,displayName,title,description,children,preview=false,avatarUrl}:Props){
+export function DashboardChrome({role,displayName,title,description,children,preview=false,previewView,avatarUrl}:Props){
  const menuButton=useRef<HTMLButtonElement>(null);
  const sidebar=useRef<HTMLElement>(null);
  const profilePanel=useRef<HTMLDivElement>(null);
@@ -32,9 +32,11 @@ export function DashboardChrome({role,displayName,title,description,children,pre
  function toggleSidebar(){setCollapsed(v=>{try{localStorage.setItem("sh-sidebar-collapsed",String(!v));}catch{}return !v;});}
  const [profileOpen,setProfileOpen]=useState(false);
  const currentPath=usePathname();
+ const router=useRouter();
+ const [pendingPath,setPendingPath]=useState<string|null>(null);
  const path=preview?workspaceMeta[role].home:currentPath||workspaceMeta[role].home;
  const meta=workspaceMeta[role];
- useEffect(()=>{setOpen(false);setProfileOpen(false)},[path]);
+ useEffect(()=>{setOpen(false);setProfileOpen(false);setPendingPath(null)},[path,previewView]);
  useEffect(()=>{if(!open && !profileOpen)return;const handler=(event:KeyboardEvent)=>{
   if(event.key==="Escape"){
    if(open){setOpen(false);menuButton.current?.focus();}
@@ -58,14 +60,19 @@ export function DashboardChrome({role,displayName,title,description,children,pre
  const [expanded,setExpanded]=useState<string|null>(null);
  const [previewPath,setPreviewPath]=useState("");
  useEffect(()=>{if(preview)setPreviewPath(new URLSearchParams(window.location.search).get("view")||workspaceMeta[role].home);},[preview,role,title]);
- const activePath=(preview?previewPath||path:path).split("?")[0];
- return <div className={`workspace-layout workspace-light${collapsed?" workspace-collapsed":""}`} data-workspace-role={role}>
+ const activePath=(preview?(previewView!==undefined?previewView||path:previewPath||path):path).split("?")[0];
+ const activeNavPath=pendingPath||activePath;
+ useEffect(()=>{setExpanded(null);},[activePath]);
+ function warm(href:string){if(!preview&&href.startsWith("/")&&href!=="/logout")router.prefetch(href);}
+ function handleWorkspaceClick(e:MouseEvent<HTMLDivElement>){if(preview||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;const a=(e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement|null;if(!a||a.target==="_blank"||a.hasAttribute("download"))return;const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname==="/logout"||u.pathname===activePath)return;if(destinations.some(i=>matchesWorkspacePath(u.pathname,i.href))){setPendingPath(u.pathname);}}
+ useEffect(()=>{if(!pendingPath)return;const timer=window.setTimeout(()=>setPendingPath(null),15000);return()=>window.clearTimeout(timer);},[pendingPath]);
+ return <div className={`workspace-layout workspace-light${collapsed?" workspace-collapsed":""}`} data-workspace-role={role} onClickCapture={handleWorkspaceClick}>
   <a className="workspace-skip" href="#main-workspace">Skip to main content</a>
   {open&&<button type="button" className="workspace-overlay" aria-label="Close navigation" onClick={()=>{setOpen(false);menuButton.current?.focus();}}/>}
   <aside ref={sidebar} id="workspace-sidebar" role={open?"dialog":undefined} aria-modal={open?true:undefined} className={`workspace-sidebar${open?" is-open":""}`} aria-label="Workspace sidebar">
    <div className="workspace-sidebar-brand"><Link href="/" onClick={navigate} className="workspace-brand-mark" aria-label="SmartHub AgroChain home"><span className="workspace-brand-symbol"><BrandIcon/></span><span className="workspace-brand-wordmark">SmartHub<span className="workspace-brand-accent">AgroChain</span></span></Link><button type="button" className="workspace-collapse workspace-header-toggle" onClick={toggleSidebar} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} title={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} aria-controls="workspace-sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d={collapsed?"m13 9 3 3-3 3":"m16 9-3 3 3 3"}/></svg></button><button ref={closeMenu} type="button" className="workspace-close" aria-label="Close menu" onClick={()=>{setOpen(false);menuButton.current?.focus();}}>×</button></div>
 
-   <nav className="workspace-menu workspace-menu-compact" aria-label="Workspace navigation">{groups.map(group=>{const first=group.items[0];const selected=group.items.some(item=>matchesWorkspacePath(activePath,item.href));const opened=expanded===group.label||(expanded===null&&selected);return group.items.length===1?<NavigationEntry key={group.label} item={{...first,label:group.label}} path={activePath} onNavigate={navigate} preview={preview} role={role}/>:<div className="workspace-nav-group" key={group.label}><button type="button" className={`workspace-nav-item workspace-group-trigger${selected?" is-current-group":""}`} aria-expanded={opened} aria-label={group.label} title={group.label} onClick={()=>{if(collapsed){toggleSidebar();setExpanded(group.label);}else setExpanded(opened?"":group.label);}}><WorkspaceIcon name={first.icon}/><span className="workspace-nav-label">{group.label}</span><svg className="workspace-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={opened?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg></button>{opened&&<div className="workspace-subnav">{group.items.map(item=><NavigationEntry key={item.href} item={item} path={activePath} onNavigate={navigate} preview={preview} role={role}/>)}</div>}</div>})}</nav>
+   <nav onPointerOver={e=>{const a=(e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement|null;if(a&&a.origin===location.origin)warm(a.pathname);}} onFocus={e=>{const a=(e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement|null;if(a&&a.origin===location.origin)warm(a.pathname);}} className="workspace-menu workspace-menu-compact" aria-label="Workspace navigation">{groups.map(group=>{const first=group.items[0];const selected=group.items.some(item=>matchesWorkspacePath(activeNavPath,item.href));const opened=expanded===group.label||(expanded===null&&selected);return group.items.length===1?<NavigationEntry key={group.label} item={{...first,label:group.label}} path={activeNavPath} onNavigate={navigate} preview={preview} role={role}/>:<div className="workspace-nav-group" key={group.label}><button type="button" className={`workspace-nav-item workspace-group-trigger${selected?" is-current-group":""}`} aria-expanded={opened} aria-label={group.label} title={group.label} onClick={()=>{if(collapsed){toggleSidebar();setExpanded(group.label);}else setExpanded(opened?"":group.label);}}><WorkspaceIcon name={first.icon}/><span className="workspace-nav-label">{group.label}</span><svg className="workspace-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={opened?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}/></svg></button>{opened&&<div className="workspace-subnav">{group.items.map(item=><NavigationEntry key={item.href} item={item} path={activePath} onNavigate={navigate} preview={preview} role={role}/>)}</div>}</div>})}</nav>
    <div className="workspace-sidebar-footer"><Link href={preview?"/auth-preview/journey?stage=login":"/logout"} onClick={navigate} className="workspace-signout"><WorkspaceIcon name="lock" size={17}/><span>Sign out</span></Link></div>
   </aside>
   <div className="workspace-main">
@@ -73,9 +80,12 @@ export function DashboardChrome({role,displayName,title,description,children,pre
     <div className="workspace-topbar-left"><button ref={menuButton} type="button" className="workspace-mobile-menu" aria-controls="workspace-sidebar" aria-expanded={open} onClick={()=>setOpen(v=>!v)} aria-label="Open navigation"><span/><span/><span/></button><div className="workspace-search"><WorkspaceIcon name="search" size={18}/><input aria-label="Find a workspace page" placeholder="Find a page..." value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setSearch("");}}/>{search.trim()&&<div className="workspace-search-results">{matches.length?matches.map(item=><Link key={item.href} href={destination(item.href)} onClick={()=>{setSearch("");navigate();}}>{item.label}</Link>):<p>No matching pages</p>}</div>}</div></div>
     <div className="workspace-topbar-right"><Link className="workspace-topbar-help workspace-icon-action" href={destination("/inbox")} aria-label="Notifications" title="Notifications"><WorkspaceIcon name="bell" size={21}/></Link><div ref={profilePanel} className="workspace-profile"><button ref={profileTrigger} className="workspace-profile-trigger" type="button" aria-label="Account menu" aria-expanded={profileOpen} aria-controls="workspace-profile-links" onClick={()=>setProfileOpen(v=>!v)}><span className="workspace-avatar" aria-hidden="true">{avatarUrl&&!imageFailed?<img src={avatarUrl} alt="" onError={()=>setImageFailed(true)} referrerPolicy="no-referrer"/>:initials(displayName)}</span><span className="workspace-profile-name">{displayName}</span><span className="workspace-chevron" aria-hidden="true">⌄</span></button>{profileOpen&&<div className="workspace-profile-menu" id="workspace-profile-links"><span className="workspace-profile-caption">{meta.title}</span><Link onClick={navigate} href={preview?"/auth-preview/journey?role="+role+"&view=%2Faccount%2Fprofile":"/account/profile"}>My profile</Link><Link onClick={navigate} href={preview?"/auth-preview/journey?role="+role+"&view=%2Faccount%2Fsecurity%2Fpassword":"/account/security/password"}>Change password</Link><Link onClick={navigate} href={destination("/support")}>Help & support</Link><Link onClick={navigate} href="/privacy">Privacy policy</Link><Link className="workspace-profile-signout" onClick={navigate} href={preview?"/auth-preview/journey?stage=login":"/logout"}>Sign out</Link></div>}</div></div>
    </header>
-   <main id="main-workspace" tabIndex={-1} className="workspace-content">
+   <main id="main-workspace" tabIndex={-1} className="workspace-content" aria-busy={!!pendingPath}>
+    {pendingPath&&<div className="sh-nav-progress" role="status" aria-label="Loading page"/>}
+    <div className="sh-page-motion" key={preview?previewView||activePath:activePath}>
     <header className="workspace-page-heading"><div><h1>{title}</h1>{description&&<p>{description}</p>}</div></header>
     {children}
+    </div>
    </main>
   </div>
  </div>;
