@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import {uiPreviewAvailable} from "@/server/auth/ui-preview";
 import { authConfigReady } from "@/server/auth/env";
 import { getAccountContext, accountDestination, mayAccess } from "@/server/auth/context";
 import { AuthExperience } from "./auth-experience";
@@ -13,7 +14,7 @@ const live=new Set(["/signup","/login","/forgot-password","/verify-email","/veri
 const privatePath=(route:string)=>(route.startsWith("/account/") && route!=="/account/help")||route.startsWith("/admin/")||route.startsWith("/operations/")||route.startsWith("/field-agent/");
 export async function AuthPage({route}:{route:string}){
  const enabled=authConfigReady();
- if(process.env.NODE_ENV==="development"&&!enabled&&["/signup","/login","/verify-email","/verify-phone","/forgot-password","/reset-password","/invite/accept","/invite/profile"].includes(route))return <PreviewJourney initialRoute={route}/>;
+ if(!enabled&&uiPreviewAvailable()&&["/signup","/login","/verify-email","/verify-phone","/forgot-password","/reset-password","/invite/accept","/invite/profile"].includes(route))return <PreviewJourney initialRoute={route}/>;
  let authenticated=false;
  if(enabled && privatePath(route)){
   const ctx=await getAccountContext();
