@@ -70,7 +70,7 @@ function CancelDeletion(){const[confirmation,setConfirmation]=useState("");const
  </form>}
 function Logout(){const api=useApi();return <form className="auth-form" onSubmit={e=>api.submit(e,"/api/auth/logout",{})}><p>Your active SmartHub browser session will be ended.</p><button className="auth-submit" type="submit" disabled={api.busy}>Sign out securely</button><Feedback api={api}/></form>}
 
-export function LiveAuth({route}:{route:string}){
+export function LiveAuth({route,embedded=false}:{route:string;embedded?:boolean}){
  const title=serviceNames[route]||"SmartHub account";
  const form=(()=>{switch(route){
  case "/signup":return <Signup/>;case "/login":return <Login/>;case "/forgot-password":return <EmailRecover/>;
@@ -82,5 +82,6 @@ export function LiveAuth({route}:{route:string}){
  case "/account/delete":case "/account/delete/confirm":return <DeleteRequest/>;case "/account/delete/cancel":return <CancelDeletion/>;case "/account/sessions":return <Sessions/>;case "/logout":return <Logout/>;
  default:return <ActionNotice kind="info">This part of the account lifecycle is waiting for its approved backend policy. No action has been completed.</ActionNotice>;
  }})();
+ if(embedded)return <section className="sh-account-form auth-simple"><h2>{title}</h2>{form}</section>;
  return <div className={`auth-layout auth-editorial auth-simple ${route==="/signup"?"auth-registration":""}`}><main className="auth-main"><section className="auth-content" aria-labelledby="auth-heading"><div className="auth-card"><div className="auth-card-brand"><Link href="/" className="auth-card-back" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></Link><Link href="/" className="auth-editorial-brand" aria-label="SmartHub AgroChain home"><BrandIcon/></Link></div><div className="auth-heading"><h1 id="auth-heading">{title}</h1>{route==="/reset-password"&&<p>Choose a new password for your account.</p>}</div>{form}{!["/login","/signup","/forgot-password","/verify-email"].includes(route)&&<div className="auth-route-links"><Link href="/account/help">Need help?</Link><Link href="/login">Sign in</Link></div>}</div><p className="auth-footer"><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/help">Help centre</Link></p></section></main></div>;
 }
