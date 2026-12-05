@@ -9,7 +9,7 @@ const privateHeaders=[
   {key:"Cache-Control",value:"private, no-store"},
   {key:"X-Robots-Tag",value:"noindex, nofollow"}
 ];
-const privateRoots=["/admin","/dashboard","/farmer","/field-agent","/operations","/inbox","/support","/settings","/activity","/account"];
+const privateRoots=["/workspace","/admin","/dashboard","/farmer","/field-agent","/operations","/inbox","/support","/settings","/activity","/account"];
 const nextConfig:NextConfig={
   reactStrictMode:true,
   images:{
