@@ -3,7 +3,7 @@ import { BrandLink } from "./ui/brand";
 const nav=[
  ["Platform","/product"],["How it works","/how-it-works"],
  ["For buyers","/for-buyers"],["For farmers","/for-farmers"],
- ["Products","/products"],["About us","/about"],["Help","/help"]
+ ["Products","/products"],["About us","/about"]
 ] as const;
 export function SiteHeader(){
  return <header className="public-header">
