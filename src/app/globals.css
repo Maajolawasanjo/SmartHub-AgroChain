@@ -709,3 +709,48 @@ body,
 .workspace-light .workspace-topbar .workspace-icon-action,.workspace-light .workspace-topbar .workspace-chevron{color:#66786f;}
 .workspace-light .workspace-topbar .workspace-profile-trigger,.workspace-light .workspace-topbar .workspace-mobile-menu{color:#233c31;}
 .workspace-light .workspace-topbar .workspace-mobile-menu span{background:#174c35;}
+
+/* Phase 02A — minimal buyer overview and connected catalogue/request preview. */
+.sh-buyer-overview{display:grid;gap:22px;}
+.sh-overview-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:-12px;}
+.sh-overview-intro p{font-size:14px;color:#66786f;}
+.sh-overview-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+.sh-overview-metric{display:block;background:#fff;border:1px solid #e5ebe7;border-radius:12px;padding:19px 20px;text-decoration:none;color:#233c31;box-shadow:0 3px 16px #173d2d06;}
+.sh-overview-metric:hover{border-color:#a7c1ad;}
+.sh-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#66786f;}
+.sh-metric-top svg{flex:none;color:#688574;}
+.sh-overview-metric strong{display:block;margin-top:15px;font-size:32px;font-weight:600;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums;}
+.sh-overview-panel,.sh-overview-attention{background:#fff;border:1px solid #e5ebe7;border-radius:12px;min-width:0;box-shadow:0 3px 16px #173d2d06;}
+.sh-overview-panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px 22px;}
+.sh-overview-panel-head h2,.sh-request-form h2{font-size:16px;font-weight:700;color:#233c31;margin:0;}
+.sh-overview-link{font:inherit;font-size:13px;font-weight:600;color:#174c35;background:none;border:0;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.sh-overview-link:hover{text-decoration:underline;}
+.sh-overview-panel .workspace-table-scroll{border:0;border-radius:0 0 12px 12px;box-shadow:none;}
+.sh-overview-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:42px 20px;color:#66786f;}
+.sh-overview-empty>span{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#edf3ee;color:#174c35;}
+.sh-overview-empty h3{font-size:16px;color:#233c31;margin:4px 0 0;font-weight:650;}
+.sh-overview-empty p{font-size:13px;margin:0 0 8px;max-width:36ch;}
+.sh-attention-row{display:flex;align-items:center;gap:12px;padding:16px 20px;}
+.sh-attention-row+.sh-attention-row{border-top:1px solid #edf0ee;}
+.sh-attention-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#f8f1dd;color:#795e23;}
+.sh-attention-row>div{flex:1;min-width:0;}
+.sh-attention-row strong{font-size:13px;color:#233c31;}
+.sh-attention-row p{font-size:12px;color:#66786f;margin:3px 0 0;}
+.sh-preview-disclosure{font-size:11px;color:#66786f;margin:-12px 0 20px;}
+.sh-buyer-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;}
+.sh-overview-panel-head .sh-buyer-toolbar{margin:0;}
+.sh-buyer-toolbar :is(input,select),.sh-request-form :is(input,select,textarea){border:1px solid #dbe4de;background:#fff;border-radius:7px;padding:10px 12px;font:inherit;font-size:13px;min-height:44px;min-width:0;}
+.sh-buyer-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;}
+.sh-buyer-product{padding:20px;display:grid;gap:9px;}
+.sh-product-symbol{height:110px;border-radius:8px;display:grid;place-items:center;background:#edf3ee;color:#174c35;}
+.sh-buyer-product small,.sh-buyer-product p{font-size:12px;color:#66786f;margin:0;}
+.sh-buyer-product h2{font-size:18px;font-weight:650;margin:0;}
+.sh-buyer-product .action{justify-self:start;margin-top:8px;}
+.sh-request-form{padding:24px;max-width:680px;}
+.sh-request-form form{display:grid;gap:16px;margin-top:20px;}
+.sh-request-form label{display:grid;gap:6px;font-size:13px;color:#233c31;}
+.sh-request-form textarea{min-height:85px;resize:vertical;}
+.sh-request-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.sh-request-form .action{justify-self:start;}
+@media(max-width:1150px){.sh-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:490px){.sh-overview-metrics{gap:10px;}.sh-overview-metric{padding:14px;}.sh-metric-top{font-size:12px;}.sh-overview-metric strong{font-size:27px;}.sh-attention-row{padding:13px;}.sh-overview-panel-head{padding:16px;}}
