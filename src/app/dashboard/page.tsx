@@ -1,13 +1,15 @@
 import Link from "next/link";
+import {redirect} from "next/navigation";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
 import {WorkspaceCard,WorkspaceEmpty,StatusPill} from "@/components/dashboard/dashboard-ui";
 import {requireBuyerPage,buyerMembership} from "@/server/buyer/guard";
 import {buyerProfileCompletion} from "@/lib/buyer/profile";
 export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false}};
-export default async function BuyerDashboard(){
+export default async function BuyerDashboard({searchParams}:{searchParams:Promise<{setup?:string}>}){
  const {account,db}=await requireBuyerPage();const member=await buyerMembership(db,account.id);
  const profile=member?.organization??null;const completion=buyerProfileCompletion(profile);
+ if(!completion.complete&&(await searchParams).setup!=="later"&&(!member||(["OWNER","EDITOR"].includes(member.role)&&!["PENDING_REVIEW","VERIFIED"].includes(member.organization.verificationStatus))))redirect("/dashboard/onboarding");
  const now=new Date();
  const [saved,destinations,activeRequests,recentRequests,officialQuotes,fulfillingOrders,openObligations,requestsForClarification]=member?await Promise.all([
   db.buyerSavedSpecification.count({where:{organizationId:member.organizationId}}),
@@ -33,7 +35,7 @@ export default async function BuyerDashboard(){
   {title:"Payments Due",value:String(openObligations),detail:"Outstanding recorded payment obligations · count"}
  ];
  const attention:{label:string;description:string;href:string}[]=[];
- if(!completion.complete)attention.push({label:"Complete your business profile",description:`${completion.missing.length} required field${completion.missing.length===1?"":"s"} remaining before submitting a request.`,href:"/dashboard/settings"});
+ if(!completion.complete)attention.push({label:"Complete your business profile",description:`${completion.missing.length} required field${completion.missing.length===1?"":"s"} remaining before submitting a request.`,href:"/dashboard/onboarding"});
  if(requestsForClarification>0)attention.push({label:"Requests needing information",description:`${requestsForClarification} request${requestsForClarification===1?"":"s"} returned for additional details.`,href:"/dashboard/requests"});
  if(issuedQuotes>0)attention.push({label:"Quotations awaiting your decision",description:`${issuedQuotes} currently valid quotation${issuedQuotes===1?"":"s"} requiring a decision.`,href:"/dashboard/quotes"});
  if(openObligations>0)attention.push({label:"Payment obligations due",description:`${openObligations} recorded unpaid obligation${openObligations===1?"":"s"} requiring review.`,href:"/dashboard/payments"});

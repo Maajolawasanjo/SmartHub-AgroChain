@@ -209,3 +209,6 @@
 /* Single, subtle focus border instead of a double outline on authentication fields. */
 .auth-simple .auth-input:focus,.auth-simple .auth-input:focus-visible{outline:none;box-shadow:none;border-color:#58775f;}
 .auth-simple .auth-input[aria-invalid=true]:focus,.auth-simple .auth-input[aria-invalid=true]:focus-visible{border-color:#a12b32;outline:none;box-shadow:none;}
+
+/* Minimal role-specific onboarding */
+.sh-onboarding .auth-heading h1{margin:.5rem 0;}.sh-onboarding .auth-heading p{margin:.4rem 0;}.sh-onboarding .auth-content{width:min(100%,30rem);}.sh-setup-progress{display:flex;gap:.4rem;margin:0 0 1.5rem;}.sh-setup-progress span{flex:1;height:4px;border-radius:4px;background:#e7efe6;}.sh-setup-progress span.active{background:#174c35;}.sh-onboarding .auth-form{margin-top:0;}.sh-onboarding select.auth-input{appearance:auto;}.sh-onboarding .auth-support{margin-top:1rem;}
