@@ -3,6 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SmartHub AgroChain | Agricultural Sourcing in Nigeria", template: "%s | SmartHub AgroChain" },
+  icons: { icon: [{ url: "/site-images/LOGO.webp", type: "image/webp" }], shortcut: "/site-images/LOGO.webp", apple: "/site-images/LOGO.webp" },
   description: "SmartHub AgroChain is building an organised approach to connecting agricultural supply with real market demand in Nigeria.",
 };
 

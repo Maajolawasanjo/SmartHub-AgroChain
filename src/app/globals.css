@@ -579,3 +579,16 @@ body,
     background-image: none !important;
   }
 }
+
+/* Shared official SmartHub logo: preserve the uploaded artwork and proportions. */
+.sh-brand-icon{display:block;object-fit:contain;flex:none;width:36px;height:36px;}
+.public-editorial .public-logo,.public-editorial .public-footer-logo,.sh-account-help .sh-account-brand{display:inline-flex;align-items:center;gap:.65rem;}
+.public-editorial .public-logo .sh-brand-name{display:inline;color:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;white-space:nowrap;}
+.public-editorial .public-logo .sh-brand-name>span{font-size:.65em;letter-spacing:.08em;}
+.public-editorial .public-footer-logo .sh-brand-icon{width:42px;height:42px;border-radius:8px;background:#fff;padding:3px;}
+.auth-simple .auth-card-brand .sh-brand-icon{width:54px;height:54px;}
+.workspace-brand-symbol .sh-brand-icon{width:100%;height:100%;object-fit:contain;}
+.workspace-brand-symbol:has(.sh-brand-icon){background:#fff;padding:4px;}
+.sh-account-help .sh-account-brand .sh-brand-name{font-size:inherit;letter-spacing:inherit;}
+.sh-account-help .sh-account-brand .sh-brand-name>span{font-size:.7em;}
+@media(max-width:480px){.public-editorial .public-logo .sh-brand-icon{width:30px;height:30px;}.public-editorial .public-logo{gap:.4rem;}}

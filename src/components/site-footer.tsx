@@ -1,3 +1,4 @@
+import {BrandIcon} from "@/components/ui/brand-icon";
 import Link from "next/link";
 const explore=[
  ["Platform","/product"],["How it works","/how-it-works"],["Published products","/products"],
@@ -13,7 +14,7 @@ const information=[
 ] as const;
 export function SiteFooter(){return <footer className="public-footer">
  <div className="container public-footer-grid">
-  <div><Link href="/" className="public-footer-logo">SmartHub AgroChain</Link>
+  <div><Link href="/" className="public-footer-logo"><BrandIcon/> <span>SmartHub AgroChain</span></Link>
    <p>Building a clearer route between real agricultural demand and reviewed supply.</p>
    <p className="public-footer-caption">Managed sourcing · Nigeria</p>
    <p className="public-footer-caption">Service and geographic availability are confirmed for each sourcing case.</p>

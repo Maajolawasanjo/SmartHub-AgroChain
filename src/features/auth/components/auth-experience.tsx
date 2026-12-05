@@ -1,4 +1,5 @@
 "use client";
+import {BrandIcon} from "@/components/ui/brand-icon";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import states from "../data/states.json";
@@ -82,7 +83,7 @@ export function AuthExperience({route,previewEnabled,authenticated=false}:{route
   <main className="auth-main" id="main">
    <section className="auth-content" aria-labelledby="auth-heading">
     {locked ? <><h1 id="auth-heading">{titleInfo.title}</h1><ActionNotice kind="error">This account or staff area requires real authenticated authorization. It cannot be accessed as a public preview in production.</ActionNotice><Link className="auth-submit auth-cta-link" href="/login">Return to sign in →</Link></>:
-    <><div className="auth-card"><div className="auth-card-brand"><Link href="/" className="auth-card-back" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></Link><Link href="/" className="auth-editorial-brand">SmartHub <span>AgroChain</span></Link></div><div className="auth-heading"><h1 id="auth-heading">{route==="/login"?"Sign in":route==="/signup"?"Sign up":titleInfo.title}</h1>{route!=="/login"&&route!=="/signup"&&<p>{titleInfo.description}</p>}</div>
+    <><div className="auth-card"><div className="auth-card-brand"><Link href="/" className="auth-card-back" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></Link><Link href="/" className="auth-editorial-brand" aria-label="SmartHub AgroChain home"><BrandIcon/></Link></div><div className="auth-heading"><h1 id="auth-heading">{route==="/login"?"Sign in":route==="/signup"?"Sign up":titleInfo.title}</h1>{route!=="/login"&&route!=="/signup"&&<p>{titleInfo.description}</p>}</div>
        {screen&&route!=="/signup"&&route!=="/login"&&route!=="/forgot-password"&&route!=="/invite/accept"&&route!=="/invite/profile"&&<div className="auth-state-intro"><span className="auth-state-dot"/><div><span className="auth-state-tag">{screen.module}</span><h2>{screen.name}</h2><p>{screen.action}</p></div></div>}
        <FormForRoute route={route} previewStateId={previewEnabled?screen?.id:undefined}/>
        {screen&&route!=="/signup"&&route!=="/login"&&route!=="/forgot-password"&&route!=="/invite/accept"&&route!=="/invite/profile"&&<GenericAction route={route} action={screen.action} stateId={screen.id}/>}

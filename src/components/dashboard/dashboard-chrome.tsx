@@ -1,4 +1,5 @@
 "use client";
+import {BrandIcon} from "@/components/ui/brand-icon";
 
 import Link from "next/link";
 import {usePathname} from "next/navigation";
@@ -48,7 +49,7 @@ export function DashboardChrome({role,displayName,title,description,children}:Pr
   <a className="workspace-skip" href="#main-workspace">Skip to main content</a>
   {open&&<button type="button" className="workspace-overlay" aria-label="Close navigation" onClick={()=>{setOpen(false);menuButton.current?.focus();}}/>}
   <aside ref={sidebar} id="workspace-sidebar" role={open?"dialog":undefined} aria-modal={open?true:undefined} className={`workspace-sidebar${open?" is-open":""}`} aria-label="Workspace sidebar">
-   <div className="workspace-sidebar-brand"><Link href="/" onClick={navigate} className="workspace-brand-mark" aria-label="SmartHub AgroChain home"><span className="workspace-brand-symbol"><WorkspaceIcon name="leaf" size={23}/></span><span>SmartHub<span className="workspace-brand-accent"> AgroChain</span><small>Where agriculture meets innovation</small></span></Link><button ref={closeMenu} type="button" className="workspace-close" aria-label="Close menu" onClick={()=>{setOpen(false);menuButton.current?.focus();}}>×</button></div>
+   <div className="workspace-sidebar-brand"><Link href="/" onClick={navigate} className="workspace-brand-mark" aria-label="SmartHub AgroChain home"><span className="workspace-brand-symbol"><BrandIcon/></span><span>SmartHub<span className="workspace-brand-accent"> AgroChain</span><small>Where agriculture meets innovation</small></span></Link><button ref={closeMenu} type="button" className="workspace-close" aria-label="Close menu" onClick={()=>{setOpen(false);menuButton.current?.focus();}}>×</button></div>
    <div className="workspace-role-summary"><span className="workspace-role-marker"/><div><strong>{meta.title}</strong><span>{meta.description}</span></div></div>
    <nav className="workspace-menu" aria-label="Workspace navigation">{sections.map(section=><div className="workspace-menu-section" key={section.title}><h2>{section.title}</h2><div className="workspace-menu-links">{section.items.map(item=><NavigationEntry key={item.href} item={item} path={path} onNavigate={navigate}/>)}</div></div>)}</nav>
    <div className="workspace-sidebar-footer"><Link href="/logout" onClick={navigate} className="workspace-signout"><WorkspaceIcon name="lock" size={17}/>Sign out</Link><span>SmartHub AgroChain · Secure workspace</span></div>
