@@ -3,6 +3,7 @@ import { z } from "zod";
 import { PublicError } from "@/server/auth/http";
 import { requireActor } from "@/server/agriculture/policies";
 import { hasPermission } from "@/server/admin/permissions";
+import {publishInboxEvent} from "@/server/communications/inbox";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const caseKindSchema = z.enum(["verification", "supply"]);
@@ -113,7 +114,8 @@ export async function reviewFarmer(id:string, input:unknown) {
     const changed=await tx.farmerVerification.updateMany({where:{id,status:"PENDING_REVIEW"},
       data:{status:next,feedback:value.note,reviewedById:account.id,reviewedAt:new Date()}});
     if(changed.count!==1)throw new PublicError(409,"This case changed. Reload before deciding.");
-    await tx.farmerVerificationEvent.create({data:{verificationId:id,actorId:account.id,status:next,note:value.note}});
+    const event=await tx.farmerVerificationEvent.create({data:{verificationId:id,actorId:account.id,status:next,note:value.note}});
+    await publishInboxEvent(tx,{eventKey:"farmer-verification:"+event.id,eventType:"FARMER_VERIFICATION_REVIEWED",actorId:account.id,subjectId:id,recipients:[{accountId:candidate.farmerId,category:"PROCUREMENT",title:"Farm verification updated",body:next.replaceAll("_"," "),actionPath:"/farmer/kyc"}]});
     await tx.auditEvent.create({data:{actorId:account.id,action:"FARMER_VERIFICATION_REVIEWED",subjectId:id,
       details:{decision:next,farmerId:candidate.farmerId}}});
     return {id,status:next};
