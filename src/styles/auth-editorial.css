@@ -212,3 +212,5 @@
 
 /* Minimal role-specific onboarding */
 .sh-onboarding .auth-heading h1{margin:.5rem 0;}.sh-onboarding .auth-heading p{margin:.4rem 0;}.sh-onboarding .auth-content{width:min(100%,30rem);}.sh-setup-progress{display:flex;gap:.4rem;margin:0 0 1.5rem;}.sh-setup-progress span{flex:1;height:4px;border-radius:4px;background:#e7efe6;}.sh-setup-progress span.active{background:#174c35;}.sh-onboarding .auth-form{margin-top:0;}.sh-onboarding select.auth-input{appearance:auto;}.sh-onboarding .auth-support{margin-top:1rem;}
+
+.sh-preview-link{background:none;border:0;padding:0;color:#174c35;text-decoration:underline;cursor:pointer;font:inherit;}.sh-preview-banner{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1rem;background:#e7efe6;color:#174c35;border-radius:8px;margin-bottom:1rem;font-size:.85rem;}.sh-preview-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1rem;margin-bottom:1rem;}.sh-preview-panel{padding:1.25rem;background:#fff;border:1px solid #dce4dc;border-radius:14px;margin-bottom:1rem;}.sh-preview-panel h2{margin:.4rem 0;font-size:1.2rem;}.sh-preview-panel .auth-form{max-width:420px;}
