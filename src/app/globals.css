@@ -684,15 +684,28 @@ body,
 @media(max-width:840px){.workspace-layout.workspace-light{display:block;}.workspace-light .workspace-collapse{display:none;}.workspace-layout.workspace-light .workspace-content{padding:24px 18px 40px;}.workspace-layout.workspace-light .workspace-topbar{padding:10px 16px;min-height:64px;}.workspace-light .workspace-topbar-right{gap:6px;}}
 @media(max-width:490px){.workspace-light .workspace-search input{font-size:12px;}.workspace-light .workspace-search{gap:5px;}.workspace-light .workspace-topbar-left{gap:8px;}.workspace-light .workspace-profile-trigger{padding:3px;}.workspace-light .workspace-card-grid{gap:12px;}}
 
-/* Dark horizontal workspace navbar; retain the light sidebar and content canvas. */
-.workspace-layout.workspace-light .workspace-topbar{background:#153f30;border-bottom:1px solid #153f30;color:#fff;}
-.workspace-light .workspace-topbar .workspace-search{color:#b9d0c1;}
-.workspace-light .workspace-topbar .workspace-search input{color:#fff;}
-.workspace-light .workspace-topbar .workspace-search input::placeholder{color:#c4d7ca;}
-.workspace-light .workspace-topbar .workspace-icon-action,.workspace-light .workspace-topbar .workspace-profile-trigger,.workspace-light .workspace-topbar .workspace-chevron,.workspace-light .workspace-topbar .workspace-mobile-menu{color:#fff;}
-.workspace-light .workspace-topbar .workspace-mobile-menu span{background:#fff;}
-.workspace-light .workspace-topbar .workspace-icon-action:hover,.workspace-light .workspace-topbar .workspace-profile-trigger:hover{background:#ffffff14;}
-.workspace-light .workspace-topbar .workspace-avatar{background:#e7efe6;color:#174c35;}
-.workspace-light .workspace-topbar :is(a,button,input):focus-visible{outline:2px solid #e7efe6;outline-offset:3px;}
-.workspace-light .workspace-topbar :is(.workspace-search-results,.workspace-profile-menu){background:#fff;color:#35473e;}
-.workspace-light .workspace-topbar :is(.workspace-search-results,.workspace-profile-menu) a:focus-visible{outline-color:#174c35;}
+/* Dark sidebar with light topbar and workspace canvas, shared across all five roles. */
+.workspace-layout.workspace-light{--dashboard-sidebar:#153f30;}
+.workspace-layout.workspace-light .workspace-sidebar{background:#153f30;color:#f2f7f3;border-right:1px solid #153f30;box-shadow:none;}
+.workspace-light .workspace-sidebar .workspace-sidebar-brand{border-bottom-color:#ffffff17;}
+.workspace-light .workspace-sidebar .workspace-brand-mark{color:#fff;}
+.workspace-light .workspace-sidebar .workspace-brand-symbol{background:#fff;padding:3px;}
+.workspace-light .workspace-sidebar .workspace-brand-accent{color:#d5a649;}
+.workspace-light .workspace-sidebar .workspace-role-summary strong{color:#fff;}
+.workspace-light .workspace-sidebar .workspace-role-name small{color:#bcd1c3;}
+.workspace-light .workspace-sidebar .workspace-menu-compact{scrollbar-color:#ffffff35 transparent;}
+.workspace-light .workspace-sidebar .workspace-menu-compact .workspace-nav-item{color:#e0ece4;background:transparent;}
+.workspace-light .workspace-sidebar .workspace-nav-item svg{color:#bad1c2;}
+.workspace-light .workspace-sidebar .workspace-menu-compact .workspace-nav-item:hover{background:#ffffff12;color:#fff;}
+.workspace-light .workspace-sidebar .workspace-menu-compact .workspace-nav-item.is-active{background:#e7efe6;color:#174c35;}
+.workspace-light .workspace-sidebar .workspace-nav-item.is-active svg{color:#174c35;}
+.workspace-light .workspace-sidebar .workspace-sidebar-footer{border-top-color:#ffffff17;}
+.workspace-light .workspace-sidebar .workspace-signout,.workspace-light .workspace-sidebar .workspace-collapse{color:#dce9df;}
+.workspace-light .workspace-sidebar .workspace-signout:hover,.workspace-light .workspace-sidebar .workspace-collapse:hover{background:#ffffff12;color:#fff;}
+.workspace-light .workspace-sidebar :is(a,button):focus-visible{outline:2px solid #d5a649;outline-offset:2px;}
+.workspace-light .workspace-sidebar .workspace-close{color:#fff;}
+.workspace-layout.workspace-light .workspace-topbar{background:#fff;border-bottom:1px solid #e5ebe7;color:#233c31;}
+.workspace-light .workspace-topbar .workspace-search input{color:#233c31;}
+.workspace-light .workspace-topbar .workspace-icon-action,.workspace-light .workspace-topbar .workspace-chevron{color:#66786f;}
+.workspace-light .workspace-topbar .workspace-profile-trigger,.workspace-light .workspace-topbar .workspace-mobile-menu{color:#233c31;}
+.workspace-light .workspace-topbar .workspace-mobile-menu span{background:#174c35;}
