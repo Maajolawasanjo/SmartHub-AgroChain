@@ -73,14 +73,14 @@ function header(value:RequestDraft){return {deliveryState:value.deliveryState,de
 async function event(tx:Tx,requestId:string,actorId:string,kind:"CREATED"|"DRAFT_UPDATED"|"SUBMITTED"|"REVIEW_STARTED"|"CLARIFICATION_REQUESTED"|"CLARIFICATION_ANSWERED"|"SOURCING_STARTED"|"CANCELLED"|"CLOSED",status:string,note?:string){
  const eventRow=await tx.buyerRequestEvent.create({data:{requestId,actorId,kind,status:status as "DRAFT"|"SUBMITTED"|"UNDER_REVIEW"|"MORE_INFO_REQUIRED"|"SOURCING_IN_PROGRESS"|"CANCELLED"|"CLOSED",note:note||null}});
  if(kind==="CREATED"||kind==="DRAFT_UPDATED")return;
- const source=await tx.buyerRequest.findUnique({where:{id:requestId},select:{reference:true,organizationId:true}});
+ const source=await tx.buyerRequest.findUnique({where:{id:requestId},select:{reference:true,organizationId:true,submittedAt:true}});
  if(!source)return;
  const buyerMembers=await tx.buyerMembership.findMany({where:{organizationId:source.organizationId},select:{accountId:true}});
  const buyers=buyerMembers.filter(x=>x.accountId!==actorId).map(x=>({accountId:x.accountId,category:"PROCUREMENT" as const,
   title:"Sourcing request update",body:source.reference+" · "+kind.replaceAll("_"," "),actionPath:"/dashboard/requests/"+requestId}));
  const staff=kind==="SUBMITTED"?(await tx.account.findMany({where:{role:{in:["OPERATIONS","SUPER_ADMIN"]},status:"ACTIVE"},select:{id:true}}))
   .filter(a=>a.id!==actorId).map(a=>({accountId:a.id,category:"PROCUREMENT" as const,
-   title:"New buyer sourcing request",body:source.reference+" is awaiting review.",actionPath:"/operations/requests/"+requestId})):[];
+   title:"New buyer sourcing request",body:source.reference+" is awaiting review.",actionPath:"/operations/requests/"+requestId})):source.submittedAt&&["CLARIFICATION_ANSWERED","CANCELLED"].includes(kind)?(await tx.buyerRequestAssignment.findMany({where:{requestId},select:{assignedToId:true}})).filter(a=>a.assignedToId!==actorId).map(a=>({accountId:a.assignedToId,category:"PROCUREMENT" as const,title:kind==="CANCELLED"?"Buyer cancelled request":"Buyer answered clarification",body:source.reference+" · "+kind.replaceAll("_"," "),actionPath:"/operations/requests/"+requestId})):[];
  await publishInboxEvent(tx,{eventKey:"buyer-request:event:"+eventRow.id,eventType:"BUYER_REQUEST_"+kind,actorId,subjectId:requestId,recipients:[...buyers,...staff]});
 }
 async function audit(tx:Tx,actorId:string,requestId:string,action:string,details?:Record<string,unknown>){

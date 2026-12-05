@@ -2,7 +2,7 @@ name: Phase 00 application checks
 
 on:
   push:
-    branches: ['feat/**']
+    branches: [main, 'feat/**']
   pull_request:
     branches: [main, 'feat/**']
   workflow_dispatch:

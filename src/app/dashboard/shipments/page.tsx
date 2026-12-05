@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {z} from "zod";
 import type {Prisma} from "@/generated/prisma/client";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
 import {WorkspaceTable,WorkspaceEmpty,StatusPill} from "@/components/dashboard/dashboard-ui";
@@ -7,7 +8,7 @@ export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false}};
 export default async function BuyerDeliveries({searchParams}:{searchParams:Promise<{q?:string;order?:string;page?:string}>}){
  const {account,db}=await requireBuyerPage(),member=await buyerMembership(db,account.id);
- const params=await searchParams;const q=typeof params.q==="string"?params.q.trim().slice(0,80):"";const order=typeof params.order==="string"?params.order.slice(0,36):"";const page=Math.min(500,Math.max(1,parseInt(params.page??"1",10)||1));
+ const params=await searchParams;const q=typeof params.q==="string"?params.q.trim().slice(0,80):"";const order=typeof params.order==="string"&&z.uuid().safeParse(params.order).success?params.order:"";const page=Math.min(500,Math.max(1,parseInt(params.page??"1",10)||1));
  const where:Prisma.ShipmentWhereInput={plan:{order:{organizationId:member?.organizationId??"00000000-0000-4000-8000-000000000000",...(order?{id:order}:{})}},...(q?{OR:[{reference:{contains:q,mode:"insensitive"}},{trackingReference:{contains:q,mode:"insensitive"}}]}:{})};
  const [shipments,total]=member?await Promise.all([db.shipment.findMany({where,
   orderBy:{createdAt:"desc"},skip:(page-1)*20,take:20,select:{id:true,reference:true,status:true,carrierName:true,trackingReference:true,
