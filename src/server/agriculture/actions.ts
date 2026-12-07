@@ -57,13 +57,16 @@ export async function submitFarmerVerification(){
 export async function createCrop(input:unknown){
   const {account,db}=await requireActor("FARMER");
   const value=cropInput.parse(input);
-  if(!await db.farm.findFirst({where:{id:value.farmId,farmerId:account.id}}))throw new PublicError(404,"Farm not found.");
-  if(!await db.commodity.findFirst({where:{id:value.commodityId,active:true}}))throw new PublicError(400,"Select an active supported commodity.");
-  const crop=await db.farmerCrop.create({data:{farmerId:account.id,farmId:value.farmId,commodityId:value.commodityId,
+  return db.$transaction(async tx=>{
+  await lockFarmer(tx,account.id);
+  if(!await tx.farm.findFirst({where:{id:value.farmId,farmerId:account.id}}))throw new PublicError(404,"Farm not found.");
+  if(!await tx.commodity.findFirst({where:{id:value.commodityId,active:true}}))throw new PublicError(400,"Select an active supported commodity.");
+  const crop=await tx.farmerCrop.create({data:{farmerId:account.id,farmId:value.farmId,commodityId:value.commodityId,
     variety:value.variety||null,stage:value.stage,plantingDate:dateOrNull(value.plantingDate),expectedHarvestAt:dateOrNull(value.expectedHarvestAt),
     estimatedQuantity:value.estimatedQuantity||null,estimatedUnit:value.estimatedUnit||null,notes:value.notes||null}});
-  await db.auditEvent.create({data:{actorId:account.id,action:"CROP_CREATED",subjectId:crop.id}});
+  await tx.auditEvent.create({data:{actorId:account.id,action:"CROP_CREATED",subjectId:crop.id}});
   return {id:crop.id};
+  });
 }
 // Crop records are estimates/progress only. Editing one never creates or alters physical stock.
 export async function updateCrop(id:string,input:unknown){
@@ -71,6 +74,7 @@ export async function updateCrop(id:string,input:unknown){
   z.string().uuid().parse(id);
   const value=cropUpdateInput.parse(input);
   return db.$transaction(async tx=>{
+    await lockFarmer(tx,account.id);
     const existing=await tx.farmerCrop.findFirst({where:{id,farmerId:account.id}});
     if(!existing)throw new PublicError(404,"Crop not found.");
     if(existing.updatedAt.getTime()!==new Date(value.updatedAt).getTime())
