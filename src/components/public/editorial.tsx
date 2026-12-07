@@ -11,7 +11,7 @@ const photos:Record<VisualKey,{src:string;alt:string;credit:string}>={
  fields:{src:"https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?auto=format&fit=crop&w=1600&q=82",alt:"Cultivated farmland extending across the landscape",credit:"Illustrative agricultural photograph"},
  operations:{src:"https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1400&q=82",alt:"Agricultural working landscape in a rural setting",credit:"Illustrative agricultural photograph"}
 };
-export function EditorialPhoto({visual,className="",priority=false,fullBleed=false}:{
+export function EditorialPhoto({visual,className="",priority=false,caption=false,fullBleed=false}:{
  visual:VisualKey;className?:string;priority?:boolean;caption?:boolean;fullBleed?:boolean
 }){
  const item=photos[visual];
@@ -20,6 +20,7 @@ export function EditorialPhoto({visual,className="",priority=false,fullBleed=fal
     sizes="(max-width: 640px) 100vw, (max-width: 900px) 90vw, 50vw"
     {...(fullBleed?{sizes:"100vw"}:{})}
     quality={75} priority={priority} referrerPolicy="no-referrer"/>
+  {caption&&<figcaption>{item.credit}. Not a photograph of SmartHub Agrochain operations.</figcaption>}
  </figure>;
 }
 export function Eyebrow({children}:{children:ReactNode}){return <span className="editorial-eyebrow">{children}</span>;}
@@ -54,7 +55,7 @@ export function EditorialCTA({eyebrow,title,description,primary,secondary}:{
 }
 export const managedSteps=[
  {number:"01",title:"A buyer tells us what is needed",description:"Products, quantity, quality, destination, preferred dates and relevant specifications become a structured sourcing requirement."},
- {number:"02",title:"SmartHub assesses the request",description:"Operations checks the requirement and looks for suitable, reviewed supply. A submitted request is not a confirmed order."},
+ {number:"02",title:"SmartHub Agrochain assesses the request",description:"Operations checks the requirement and looks for suitable, reviewed supply. A submitted request is not a confirmed order."},
  {number:"03",title:"Supply and terms are reviewed",description:"Availability and physical quantities are assessed; commercial terms are presented through an official quotation."},
  {number:"04",title:"A buyer considers the quotation",description:"The buyer accepts the actual proposed terms. Payment, where enabled, requires independent provider confirmation."},
  {number:"05",title:"Fulfilment is coordinated",description:"Pickup, transport and arrival evidence support the agreed arrangement. Buyers confirm what they physically receive."},
