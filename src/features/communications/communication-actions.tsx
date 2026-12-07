@@ -18,7 +18,7 @@ export function InboxRefresh(){
 }
 export function InboxAction({id,read}:{id:string;read:boolean}){
  const router=useRouter();const[busy,setBusy]=useState(false),[error,setError]=useState("");
- async function change(){setBusy(true);setError("");
+ async function change(){if(busy)return;setBusy(true);setError("");
   try{await send("/api/inbox/"+id+"/read",{read:!read});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Could not change read state.");}finally{setBusy(false);}
  }
@@ -26,7 +26,7 @@ export function InboxAction({id,read}:{id:string;read:boolean}){
 }
 export function InboxReadAll(){
  const router=useRouter();const[busy,setBusy]=useState(false),[error,setError]=useState("");
- async function run(){setBusy(true);setError("");try{await send("/api/inbox/read-all");router.refresh();}
+ async function run(){if(busy)return;setBusy(true);setError("");try{await send("/api/inbox/read-all");router.refresh();}
  catch(e){setError(e instanceof Error?e.message:"Unable to mark messages read.");}finally{setBusy(false);}}
  return <div><button className="action action-outline" type="button" disabled={busy} onClick={()=>void run()}>{busy?"Updating…":"Mark all read"}</button>{error&&<p className="agro-error" role="alert">{error}</p>}</div>;
 }
@@ -38,10 +38,11 @@ export function NotificationPreferences({initial}:{initial:Preference}){
   try{await send("/api/preferences/notifications",value);setSuccess("In-app category preferences saved.");router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Preferences were not saved.");}finally{setBusy(false);}
  }
- return <form className="agro-panel agro-field" onSubmit={submit}>
+ return <form className="agro-panel agro-field sh-notification-prefs" onSubmit={submit}>
  <h2>In-app notification preferences</h2>
- <p>These preferences control only notifications inside SmartHub. Security and important account-access messages cannot be disabled. Email, SMS, WhatsApp and push delivery are not configured.</p>
- {(["procurement","finance","logistics","support"] as const).map(k=><label key={k}><input type="checkbox" checked={value[k]} onChange={e=>setValue(prev=>({...prev,[k]:e.target.checked}))}/> {k[0].toUpperCase()+k.slice(1)} updates</label>)}
+ <p>These preferences control only notifications inside SmartHub Agrochain. Security and important account-access messages cannot be disabled. Email, SMS, WhatsApp and push delivery are not configured.</p>
+ {(["procurement","finance","logistics","support"] as const).map(k=><label className="sh-pref-option" key={k}><span><strong>{k[0].toUpperCase()+k.slice(1)} updates</strong><small>{{procurement:"Sourcing requests, supply reviews and invitations.",finance:"Payment obligations and settlement updates.",logistics:"Shipment and receipt milestones.",support:"Support case and conversation updates."}[k]}</small></span><input type="checkbox" checked={value[k]} onChange={e=>setValue(prev=>({...prev,[k]:e.target.checked}))}/></label>)}
+ <div className="sh-pref-option"><span><strong>Security updates</strong><small>Important account and access notifications.</small></span><span>Always on</span></div>
  <button type="submit" className="agro-button" disabled={busy}>{busy?"Saving…":"Save preferences"}</button>
  {success&&<p role="status">{success}</p>}{error&&<p className="agro-error" role="alert">{error}</p>}
  </form>;
