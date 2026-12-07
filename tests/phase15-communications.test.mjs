@@ -92,7 +92,11 @@ test("all roles have real inbox, support and preferences navigation and no messa
  const nav=read("src/components/dashboard/navigation.ts");
  for(const path of ["/inbox","/support","/settings/notifications","/activity"])
   assert.ok(nav.includes(path),path);
- assert.match(read("src/app/inbox/page.tsx"),/about every 20 seconds/);
+ assert.match(read("src/app/inbox/page.tsx"),/<InboxRefresh\/>/);
+ const refresh=read("src/features/communications/communication-actions.tsx");
+ assert.match(refresh,/setInterval\(\(\)=>\{if\(document\.visibilityState==="visible"\)router\.refresh\(\);\},20000\)/);
+ assert.match(refresh,/clearInterval\(timer\)/);
+ assert.match(read("src/components/dashboard/dashboard-chrome.tsx"),/fetch\("\/api\/inbox\/count",\{cache:"no-store",credentials:"same-origin"\}\)/);
  assert.match(read("src/app/settings/notifications/page.tsx"),/NotificationPreferences/);
  assert.match(read("src/app/dashboard/notifications/page.tsx"),/redirect\("\/inbox"\)/);
  assert.match(read("src/app/farmer/notifications/page.tsx"),/redirect\("\/inbox"\)/);
