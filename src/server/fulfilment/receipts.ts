@@ -90,7 +90,7 @@ export async function confirmBuyerReceipt(shipmentId:string,input:unknown){
    select:{acceptedQuantity:true,shipmentLine:{select:{orderLineId:true}}}});
   const allConsumed=new Map<string,Prisma.Decimal>();
   for(const r of allReceipts)allConsumed.set(r.shipmentLine.orderLineId,(allConsumed.get(r.shipmentLine.orderLineId)??new Prisma.Decimal(0)).plus(r.acceptedQuantity));
-  const unresolved=await tx.deliveryIssue.count({where:{shipment:{planId:shipment.planId}}});
+  const unresolved=await tx.deliveryIssue.count({where:{shipment:{planId:shipment.planId},status:{not:"RESOLVED"}}});
   const fullyReceived=order.lines.length>0&&order.lines.every(line=>(allConsumed.get(line.id)??new Prisma.Decimal(0)).eq(line.quantity));
   if(!hasShortage&&unresolved===0&&fullyReceived&&shipment.plan.status==="ACTIVE"){
    const changed=await tx.order.updateMany({where:{id:order.id,status:"FULFILLING",version:order.version},
@@ -159,7 +159,21 @@ export async function reviewDeliveryIssue(issueId:string,input:unknown){
   if(account.role!=="SUPER_ADMIN"&&order.quotation.request.assignment?.assignedToId!==account.id)
    throw new PublicError(403,"Issue is outside your assigned sourcing scope.");
   const current=await tx.deliveryIssue.findUniqueOrThrow({where:{id:issueId}});
-  if(current.status==="RESOLUTION_REQUIRED"||current.status===value.action)
+  if(value.action==="RESOLVED"){
+   if(account.role!=="SUPER_ADMIN"||current.status!=="RESOLUTION_REQUIRED")throw new PublicError(403,"Independent Super Admin resolution required.");
+   if(current.category!=="SHORTAGE"||shipment.receipt?.status!=="PARTIAL")conflict("Only receipt shortages with physically recovered goods can use this recovery path.");
+   if(order.paymentObligation?.status!=="PAID"||!["FULFILLING","DELIVERY_REVIEW"].includes(order.status))conflict("Clean verified payment and an incomplete order are required.");
+   const evidence=shipment.evidence.find(e=>e.id===value.evidenceId&&e.status==="READY");
+   if(!evidence||await tx.deliveryEvent.findUnique({where:{evidenceId:evidence.id}}))conflict("Attach separate evidence of recovered goods in the original lot custody.");
+   for(const line of shipment.receipt.lines.filter(l=>l.shortageQuantity.gt(0))){const source=shipment.lines.find(l=>l.id===line.shipmentLineId);if(!source||source.orderLine.reservation?.status!=="ACTIVE")conflict("Original reservation must remain active.");}
+   const updated=await tx.deliveryIssue.update({where:{id:issueId},data:{status:"RESOLVED",reviewedById:account.id,reviewNote:value.note}});
+   await tx.deliveryEvent.create({data:{shipmentId:shipment.id,actorId:account.id,kind:"ISSUE_REVIEWED",evidenceId:evidence.id,note:"Recovered original reserved goods: "+value.note}});
+   const remaining=await tx.deliveryIssue.count({where:{shipment:{planId:shipment.planId},status:{not:"RESOLVED"}}});
+   if(!remaining){await tx.fulfillmentPlan.update({where:{id:shipment.planId},data:{status:"ACTIVE"}});if(order.status==="DELIVERY_REVIEW"){await tx.order.update({where:{id:order.id},data:{status:"FULFILLING",version:{increment:1}}});await tx.orderStatusEvent.create({data:{orderId:order.id,actorId:account.id,status:"FULFILLING",note:"Documented shortage recovery; original reservations retained."}});}}
+   await audit(tx,account.id,issueId,"DELIVERY_SHORTAGE_RECOVERED",{orderId:order.id,evidenceId:evidence.id});
+   return {id:updated.id,status:updated.status};
+  }
+  if(current.status==="RESOLVED"||current.status==="RESOLUTION_REQUIRED"||current.status===value.action)
    conflict("This issue already requires formal resolution or has this same review status.");
   const updated=await tx.deliveryIssue.update({where:{id:issueId},data:{
    status:value.action,reviewedById:account.id,reviewNote:value.note}});
