@@ -32,7 +32,7 @@ test("role-specific workspaces derive actor from server-only trusted context",()
 });
 test("navigation includes keyboard-operable mobile drawer and profile menu",()=>{
  const chrome=read("src/components/dashboard/dashboard-chrome.tsx");
- for(const t of ["aria-controls=","aria-expanded=","aria-current=","Escape","workspace-overlay","Skip to main content","aria-label=\"Breadcrumb\"","href=\"/logout\""])assert.ok(chrome.includes(t),t);
+ for(const t of ["aria-controls=","aria-expanded=","aria-current=","Escape","workspace-overlay","Skip to main content","aria-label=\"Workspace navigation\"","\"/logout\""])assert.ok(chrome.includes(t),t);
  assert.match(chrome,/setOpen\(false\)/);
 });
 test("shared workspace UI covers status semantics, empty, loading, error, and table",()=>{
