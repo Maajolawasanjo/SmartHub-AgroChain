@@ -8,13 +8,15 @@ export const proposeMatch=z.strictObject({
  note:z.string().trim().max(1000).default("")
 });
 export const inviteMatch=z.strictObject({matchId:uid});
-export const farmerRespond=z.strictObject({action:z.enum(["INTERESTED","DECLINED"]),note:z.string().trim().max(1000).default("")});
+export const inviteDeadline=z.strictObject({responseDueAt:z.iso.datetime({offset:true})});
+export const closeMatch=z.strictObject({reason:z.string().trim().min(5).max(1000)});
+export const farmerRespond=z.strictObject({action:z.enum(["INTERESTED","DECLINED"]),note:z.string().trim().max(1000).default(""),quantity:decimal.optional()});
 export const prepareQuotation=z.strictObject({
  requestId:uid,
  expectedVersion:z.number().int().positive().optional(),
  terms:z.string().trim().min(20).max(4000),
  validUntil:z.iso.datetime({offset:true}),
- lines:z.array(z.strictObject({matchId:uid,unitPriceNgn:money})).min(1).max(5)
+ lines:z.array(z.strictObject({matchId:uid,unitPriceNgn:money})).min(1).max(50)
 });
 export const transitionQuotation=z.strictObject({
  action:z.enum(["submit","approve","reject","issue","expire"]),
