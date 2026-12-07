@@ -938,6 +938,10 @@ model MatchProposal {
   status        MatchStatus @default(CANDIDATE)
   note          String? @db.VarChar(1000)
   invitedAt     DateTime?
+  responseDueAt DateTime?
+  closedAt DateTime?
+  closureReason String? @db.VarChar(1000)
+  originalQuantity Decimal? @db.Decimal(18,3)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   requestLine   BuyerRequestLine @relation(fields:[requestLineId],references:[id],onDelete:Restrict)
@@ -1016,7 +1020,8 @@ model QuoteLine {
   requestLine   BuyerRequestLine @relation(fields:[requestLineId],references:[id],onDelete:Restrict)
   match         MatchProposal @relation(fields:[matchId],references:[id],onDelete:Restrict)
   orderLine     OrderLine?
-  @@unique([revisionId,requestLineId])
+  @@unique([revisionId,matchId])
+  @@index([revisionId,requestLineId])
   @@index([matchId])
   @@map("quote_lines")
 }
