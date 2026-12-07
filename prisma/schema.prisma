@@ -1358,6 +1358,7 @@ enum DeliveryIssueStatus {
   OPEN
   UNDER_REVIEW
   RESOLUTION_REQUIRED
+  RESOLVED
 }
 enum ShipmentEvidenceStatus {
   UPLOADING
