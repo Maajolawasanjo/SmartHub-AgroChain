@@ -46,13 +46,15 @@ export function OpportunityResponseForm({matchId,canAccept=true,maximum}:{matchI
  async function respond(action:"INTERESTED"|"DECLINED"){
   if(busy)return;
   if(action==="INTERESTED"&&!canAccept)return;
+  if(action==="INTERESTED"&&quantity&&(!Number.isFinite(Number(quantity))||Number(quantity)<=0||(maximum&&Number(quantity)>Number(maximum)))){setError("Enter a positive quantity within the invitation limit.");return;}
+  if(action==="DECLINED"&&!window.confirm("Decline this sourcing invitation?"))return;
   if(action==="INTERESTED"&&!window.confirm("Confirm interest? SmartHub Agrochain will review suitability. This is not an order."))return;
   setBusy(true);setError("");
   try{await post("/api/farmer/opportunities/"+matchId+"/respond",{action,note,...(action==="INTERESTED"&&quantity?{quantity}:{})});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Response failed.");}finally{setBusy(false);}
  }
- return <div className="agro-field">{!canAccept&&<p className="agro-hint">This supply is no longer approved. You can decline the invitation.</p>}{canAccept&&maximum&&<><label htmlFor={"counter-"+matchId}>Quantity you can supply (optional, up to {maximum})</label><input id={"counter-"+matchId} type="number" min="0.001" max={maximum} step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></>}<label>Optional note to SmartHub Agrochain Operations</label><textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
-  <button className="agro-button" type="button" disabled={busy||!canAccept} onClick={()=>void respond("INTERESTED")}>I am interested</button>
+ return <div className="agro-field sh-opportunity-response"><h3>Respond to invitation</h3><p className="agro-hint">Express interest in the proposed quantity or offer a smaller quantity. Operations must review your response.</p>{!canAccept&&<p className="agro-hint">This supply is no longer approved. You can decline the invitation.</p>}{canAccept&&maximum&&<><label htmlFor={"counter-"+matchId}>Quantity you can supply (optional, up to {maximum})</label><input id={"counter-"+matchId} type="number" min="0.001" max={maximum} step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></>}<label htmlFor={"opportunity-note-"+matchId}>Optional note to SmartHub Agrochain Operations</label><textarea id={"opportunity-note-"+matchId} value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
+  <button className="agro-button" type="button" disabled={busy||!canAccept} onClick={()=>void respond("INTERESTED")}>{busy?"Submitting…":quantity?"Submit quantity offer":"Express interest"}</button>
   <button className="action action-outline" type="button" disabled={busy} onClick={()=>void respond("DECLINED")}>Decline opportunity</button></div>{error&&<p role="alert" className="agro-error">{error}</p>}</div>;
 }
 export function OpportunityLifecycleForm({id,status,expired=false}:{id:string;status:string;expired?:boolean}){
