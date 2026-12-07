@@ -39,7 +39,7 @@ export const workspaceNavigation:Record<WorkspaceRole,NavigationSection[]>={
 };
 
 export const accountNavigation:NavigationSection={title:"ACCOUNT & SUPPORT",items:[
- active("My Profile","/account/profile","user"),active("Change Password","/account/security/password","lock"),active("Support Cases","/support","help"),active("Notifications","/inbox","bell"),active("Notification Settings","/settings/notifications","settings"),active("My Activity","/activity","clock")
+ active("My Profile","/account/profile","user"),active("Account Security","/account/security","shield"),active("Change Password","/account/security/password","lock"),active("Support Cases","/support","help"),active("Notifications","/inbox","bell"),active("Notification Settings","/settings/notifications","settings"),active("My Activity","/activity","clock")
 ]};
 
 export function matchesWorkspacePath(path:string,href:string){
@@ -55,7 +55,7 @@ export function compactWorkspaceNavigation(role:WorkspaceRole):SidebarGroup[]{
  const all=[...workspaceNavigation[role],accountNavigation].flatMap(s=>s.items);
  const seen=new Set<string>();
  const group=(label:string,hrefs:string[]):SidebarGroup=>({label,items:hrefs.flatMap(h=>{const item=all.find(x=>x.href===h);if(!item||seen.has(h))return [];seen.add(h);return [item];})});
- const settings=["/account/profile","/account/security/password","/settings/notifications","/activity"];
+ const settings=["/account/profile","/account/security","/account/security/password","/settings/notifications","/activity"];
  const common=[group("Notifications",["/inbox"]),group("Settings",[...(role==="BUYER"?["/dashboard/settings"]:role==="FARMER"?["/farmer/settings"]:role==="OPERATIONS"?["/account/security/operations-mfa"]:role==="SUPER_ADMIN"?["/admin/settings"]:[]),...settings]),group("Help & support",["/support"])];
  const config:Record<WorkspaceRole,[string,string[]][]>={
  BUYER:[["Dashboard",["/dashboard"]],["Products",["/dashboard/products"]],["Requests",["/dashboard/requests","/dashboard/quotes"]],["Orders",["/dashboard/orders","/dashboard/shipments"]],["Payments",["/dashboard/payments"]]],

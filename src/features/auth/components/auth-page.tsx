@@ -5,6 +5,7 @@ import { getAccountContext, accountDestination, mayAccess } from "@/server/auth/
 import { AuthExperience } from "./auth-experience";
 import { LiveAuth } from "./live-auth";
 import { PreviewJourney } from "./preview-journey";
+import {AccountSecurityOverview} from "@/components/dashboard/farmer-settings";
 import {DashboardFrame} from "@/components/dashboard/dashboard-frame";
 import { DeletionStatus } from "./deletion-status";
 
@@ -24,6 +25,7 @@ export async function AuthPage({route}:{route:string}){
   if(!ctx.user.email_confirmed_at&&route!=="/account/status")redirect("/verify-email");
   if(!mayAccess(ctx,route))redirect("/forbidden");
   authenticated=true;
+  if(route==="/account/security")return <DashboardFrame role={ctx.account.role} name={ctx.account.fullName} title="Account security"><AccountSecurityOverview role={ctx.account.role} email={ctx.account.email} phone={ctx.account.phone}/></DashboardFrame>;
   if(live.has(route)&&!route.startsWith("/account/delete"))return <DashboardFrame role={ctx.account.role} name={ctx.account.fullName} title={route.startsWith("/admin/staff")?"Invite staff":"Settings"}><LiveAuth route={route} embedded/></DashboardFrame>;
  }
  if(enabled && route.startsWith("/account/delete/") && route!=="/account/delete/confirm" && route!=="/account/delete/cancel")return <DeletionStatus route={route}/>;
