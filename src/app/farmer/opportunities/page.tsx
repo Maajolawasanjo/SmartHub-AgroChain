@@ -1,19 +1,34 @@
 import Link from "next/link";
 import {PortalFrame,requirePortal,StateTag,EmptyState} from "@/components/agriculture/portal-frame";
 import {OpportunityResponseForm} from "@/features/commerce/commerce-actions";
+import {ProductImage} from "@/components/dashboard/buyer-product-card";
 export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false}};
-export default async function FarmerOpportunities(){
- const {account,db}=await requirePortal("FARMER");
- const matches=await db.matchProposal.findMany({where:{supply:{farmerId:account.id},status:{in:["INVITED","INTERESTED","DECLINED"]}},
-  orderBy:{createdAt:"desc"},take:50,include:{requestLine:{include:{request:{select:{status:true,deliveryState:true,deliveryCity:true,requiredDate:true}}}},interests:true}});
- return <PortalFrame role="FARMER" name={account.fullName} route="/farmer/opportunities" title="SmartHub Opportunities" subtitle="Respond to verified sourcing invitations without sharing your contact details directly with buyers.">
- <div className="agro-toolbar"><Link href="/farmer/my-supply">← My supply</Link></div>
- {matches.length?<div className="agro-data-list">{matches.map(m=><section key={m.id} className="agro-panel"><div className="agro-toolbar"><h2>{m.requestLine.commodityName}</h2><StateTag status={m.status}/></div>
-  <p>Proposed supply: {m.quantity.toString()} {m.unit}. Buyer requirement: {m.requestLine.quantity.toString()} {m.requestLine.unit}.</p>
-  <p>Target region: {[m.requestLine.request.deliveryCity,m.requestLine.request.deliveryState].filter(Boolean).join(", ")||"To be agreed"} · Required by: {m.requestLine.request.requiredDate?.toLocaleDateString("en-NG")??"Not specified"}</p>
-  {m.status==="INVITED"&&m.requestLine.request.status==="SOURCING_IN_PROGRESS"?<OpportunityResponseForm matchId={m.id}/>:<p className="agro-hint">Your response: {m.interests[0]?.response??"No active response"} · {m.interests[0]?.note??"No additional note"}</p>}
-  <p className="agro-hint">An expression of interest is not an order, stock reservation or guarantee of sale. SmartHub coordinates any transaction.</p>
- </section>)}</div>:<EmptyState title="No invitations yet" body="Only direct, recorded invitations from SmartHub Operations appear here. You can continue updating approved supply." href="/farmer/my-supply" action="Manage supply"/>}
+export default async function FarmerOpportunities({searchParams}:{searchParams:Promise<{status?:string;page?:string}>}){
+ const {account,db}=await requirePortal("FARMER");const query=await searchParams;
+ const filters=["ALL","INVITED","INTERESTED","DECLINED","CLOSED"] as const;
+ const selected=filters.find(x=>x===query.status)||"ALL";
+ const owned={supply:{farmerId:account.id}};
+ const active={requestLine:{request:{status:"SOURCING_IN_PROGRESS" as const}}};
+ const inactive={requestLine:{request:{status:{not:"SOURCING_IN_PROGRESS" as const}}}};
+ const invitedStates=["INVITED","INTERESTED","DECLINED","CLOSED"] as const;
+ const where=selected==="CLOSED"?{...owned,OR:[{status:"CLOSED" as const},{status:{in:["INVITED","INTERESTED","DECLINED"] as ("INVITED"|"INTERESTED"|"DECLINED")[]},...inactive}]}:selected==="ALL"?{...owned,status:{in:[...invitedStates]}}:{...owned,...active,status:selected};
+ const page=Math.max(1,Math.min(500,Number.parseInt(query.page||"1",10)||1));
+ const [matches,total,counts]=await Promise.all([
+ db.matchProposal.findMany({where,orderBy:[{createdAt:"desc"},{id:"desc"}],skip:(page-1)*20,take:20,include:{supply:{select:{id:true,status:true,farm:{select:{name:true}}}},requestLine:{include:{request:{select:{status:true,deliveryState:true,deliveryCity:true,requiredDate:true}}}},interests:{where:{farmerId:account.id}}}}),
+ db.matchProposal.count({where}),
+ Promise.all(filters.slice(1).map(status=>db.matchProposal.count({where:status==="CLOSED"?{...owned,OR:[{status:"CLOSED"},{status:{in:["INVITED","INTERESTED","DECLINED"]},...inactive}]}:{...owned,...active,status:status as "INVITED"|"INTERESTED"|"DECLINED"}})))
+ ]);
+ const href=(status:string,n=1)=>"/farmer/opportunities?"+new URLSearchParams({status,page:String(n)});
+ return <PortalFrame role="FARMER" name={account.fullName} route="/farmer/opportunities" title="Procurement opportunities" subtitle="Review SmartHub sourcing invitations and track your responses.">
+ <div className="agro-toolbar"><Link className="action action-outline" href="/farmer/my-supply">My supply</Link><Link className="action action-outline" href="/farmer/orders">Supply allocations</Link></div>
+ <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{filters.slice(1).map((status,i)=><Link key={status} className="agro-panel block" href={href(status)} aria-current={selected===status?"page":undefined}><p>{status==="INVITED"?"Awaiting response":status==="INTERESTED"?"Interested":status==="DECLINED"?"Declined":"Closed"}</p><strong className="text-3xl font-bold">{counts[i]}</strong></Link>)}</div>
+ <div className="agro-toolbar"><h2 className="text-xl font-bold">{selected==="ALL"?"All opportunities":selected.replaceAll("_"," ").toLowerCase()}</h2><Link href={href("ALL")}>Show all</Link></div>
+ {matches.length?<div className="grid gap-4 lg:grid-cols-2">{matches.map(m=>{const closed=m.status==="CLOSED"||m.requestLine.request.status!=="SOURCING_IN_PROGRESS";return <section key={m.id} className="agro-panel"><ProductImage name={m.requestLine.commodityName} category="Commodity"/><div className="agro-toolbar"><h2>{m.requestLine.commodityName}</h2><StateTag status={closed?"CLOSED":m.status}/></div>
+ <dl className="buyer-facts"><div><dt>Proposed quantity</dt><dd>{m.quantity.toString()} {m.unit}</dd></div><div><dt>Buyer requirement</dt><dd>{m.requestLine.quantity.toString()} {m.requestLine.unit}</dd></div><div><dt>Target region</dt><dd>{[m.requestLine.request.deliveryCity,m.requestLine.request.deliveryState].filter(Boolean).join(", ")||"To be agreed"}</dd></div><div><dt>Required by</dt><dd>{m.requestLine.request.requiredDate?.toLocaleDateString("en-NG",{timeZone:"UTC"})??"Not specified"}</dd></div><div><dt>Source farm</dt><dd>{m.supply.farm.name}</dd></div><div><dt>Invited</dt><dd>{m.invitedAt?.toLocaleDateString("en-NG")??"Not recorded"}</dd></div></dl>
+ <Link className="action action-outline" href={"/farmer/my-supply/available/"+m.supply.id}>View source declaration</Link>
+ {!closed&&m.status==="INVITED"?<OpportunityResponseForm matchId={m.id} canAccept={m.supply.status==="APPROVED"}/>:<p className="agro-hint">Response: {m.interests[0]?.response??"No response recorded"}{m.interests[0]?.respondedAt?" · "+m.interests[0].respondedAt.toLocaleString("en-NG"):""}{m.interests[0]?.note?" · "+m.interests[0].note:""}</p>}
+ <p className="agro-hint">Interest is not a reservation, order or guarantee of sale.</p></section>})}</div>:<EmptyState title="No opportunities in this view" body="Recorded invitations from SmartHub Operations appear here." href="/farmer/my-supply" action="Manage supply"/>}
+ {total>20&&<nav className="agro-toolbar" aria-label="Opportunity pages"><span>Page {page} of {Math.ceil(total/20)}</span>{page>1&&<Link href={href(selected,page-1)}>Previous</Link>}{page*20<total&&<Link href={href(selected,page+1)}>Next</Link>}</nav>}
  </PortalFrame>;
 }
