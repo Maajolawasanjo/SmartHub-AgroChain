@@ -98,7 +98,7 @@ export async function updateCrop(id:string,input:unknown){
   });
 }
 
-async function validateSupplyLinks(db:Awaited<ReturnType<typeof requireActor>>["db"],farmerId:string,value:ReturnType<typeof supplyInput.parse>){
+async function validateSupplyLinks(db:Prisma.TransactionClient,farmerId:string,value:ReturnType<typeof supplyInput.parse>){
   const farm=await db.farm.findFirst({where:{id:value.farmId,farmerId}});
   if(!farm)throw new PublicError(404,"Farm not found.");
   const commodity=await db.commodity.findFirst({where:{id:value.commodityId,active:true}});
@@ -108,21 +108,27 @@ async function validateSupplyLinks(db:Awaited<ReturnType<typeof requireActor>>["
     if(!crop)throw new PublicError(400,"The selected crop must belong to this farmer, farm and commodity.");
   }
 }
+async function notifySupplyStaff(tx:Prisma.TransactionClient,farmerId:string,id:string,eventId:string,action:"submitted"|"withdrawn"="submitted"){
+ const staff=await tx.account.findMany({where:{role:{in:["OPERATIONS","SUPER_ADMIN"]},status:"ACTIVE"},select:{id:true}});
+ await publishInboxEvent(tx,{eventKey:"supply:"+eventId,eventType:action==="submitted"?"SUPPLY_SUBMITTED":"SUPPLY_WITHDRAWN",actorId:farmerId,subjectId:id,recipients:staff.map(s=>({accountId:s.id,category:"PROCUREMENT",title:action==="submitted"?"Supply declaration submitted":"Supply declaration withdrawn",body:action==="submitted"?"Physical produce is awaiting review.":"The farmer withdrew this pending case.",actionPath:"/operations/supply/"+id}))});
+}
 export async function createSupply(input:unknown){
   const {account,db}=await requireActor("FARMER");
   const value=supplyInput.parse(input);
-  await validateSupplyLinks(db,account.id,value);
+  const supply=await db.$transaction(async tx=>{
+  await lockFarmer(tx,account.id);
+  await validateSupplyLinks(tx,account.id,value);
   if(value.action==="submit"){
-    const v=await db.farmerVerification.findUnique({where:{farmerId:account.id}});
+    const v=await tx.farmerVerification.findUnique({where:{farmerId:account.id}});
     if(v?.status!=="VERIFIED")throw new PublicError(409,"Complete farmer verification before submitting supply for review. You can save a draft now.");
   }
-  const supply=await db.$transaction(async tx=>{
     const s=await tx.supplyDeclaration.create({data:{farmerId:account.id,farmId:value.farmId,cropId:value.cropId||null,commodityId:value.commodityId,
       variety:value.variety||null,quantity:value.quantity,unit:value.unit,packaging:value.packaging||null,
       harvestDate:dateOrNull(value.harvestDate),reportedCondition:value.reportedCondition,
       storageNote:value.storageNote||null,notes:value.notes||null,status:value.action==="submit"?"PENDING_REVIEW":"DRAFT",
       submittedAt:value.action==="submit"?new Date():null}});
-    await tx.supplyReviewEvent.create({data:{supplyId:s.id,actorId:account.id,status:s.status}});
+    const event=await tx.supplyReviewEvent.create({data:{supplyId:s.id,actorId:account.id,status:s.status}});
+    if(s.status==="PENDING_REVIEW")await notifySupplyStaff(tx,account.id,s.id,event.id);
     await tx.auditEvent.create({data:{actorId:account.id,action:"SUPPLY_CREATED",subjectId:s.id}});
     return s;
   });
@@ -136,18 +142,19 @@ export async function changeSupply(id:string,input:unknown){
     const v=await db.farmerVerification.findUnique({where:{farmerId:account.id}});
     if(v?.status!=="VERIFIED")throw new PublicError(409,"Your farmer verification must be approved before submitting supply for review.");
   }
-  return db.$transaction(async tx=>{
     const existing=await tx.supplyDeclaration.findFirst({where:{id,farmerId:account.id}});
     if(!existing)throw new PublicError(404,"Supply record not found.");
+    if(!value.updatedAt||existing.updatedAt.getTime()!==new Date(value.updatedAt).getTime())throw new PublicError(409,"Supply changed. Reload before editing.");
     if(!(["DRAFT","MORE_INFO_REQUIRED","REJECTED"] as string[]).includes(existing.status))throw new PublicError(409,"This record is under review or approved. Contact Operations to change it.");
     const next=value.action==="submit"?"PENDING_REVIEW":"DRAFT";
-    const changed=await tx.supplyDeclaration.updateMany({where:{id,farmerId:account.id,status:existing.status},data:{
+    const changed=await tx.supplyDeclaration.updateMany({where:{id,farmerId:account.id,status:existing.status,updatedAt:existing.updatedAt},data:{
       farmId:value.farmId,cropId:value.cropId||null,commodityId:value.commodityId,variety:value.variety||null,
       quantity:value.quantity,unit:value.unit,packaging:value.packaging||null,harvestDate:dateOrNull(value.harvestDate),
       reportedCondition:value.reportedCondition,storageNote:value.storageNote||null,notes:value.notes||null,
       status:next,submittedAt:next==="PENDING_REVIEW"?new Date():null,feedback:null,reviewedAt:null,reviewedById:null}});
     if(changed.count!==1)throw new PublicError(409,"Record changed. Refresh before editing.");
-    await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:next}});
+    const event=await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:next}});
+    if(next==="PENDING_REVIEW"){await tx.operationsReviewAssignment.deleteMany({where:{kind:"SUPPLY_DECLARATION",subjectId:id}});await notifySupplyStaff(tx,account.id,id,event.id);}
     await tx.auditEvent.create({data:{actorId:account.id,action:"SUPPLY_UPDATED",subjectId:id}});
     return {id,status:next};
   });
@@ -159,6 +166,7 @@ export async function withdrawSupply(id:string,input:unknown){
   z.string().uuid().parse(id);
   const {reason}=supplyWithdrawalInput.parse(input);
   return db.$transaction(async tx=>{
+    await lockFarmer(tx,account.id);
     const current=await tx.supplyDeclaration.findFirst({where:{id,farmerId:account.id}});
     if(!current)throw new PublicError(404,"Supply record not found.");
     if(!(["DRAFT","PENDING_REVIEW"] as string[]).includes(current.status))
@@ -167,7 +175,8 @@ export async function withdrawSupply(id:string,input:unknown){
       where:{id,farmerId:account.id,status:current.status},data:{status:"WITHDRAWN"}
     });
     if(changed.count!==1)throw new PublicError(409,"Supply status changed. Reload before trying again.");
-    await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:"WITHDRAWN",note:reason}});
+    const event=await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:"WITHDRAWN",note:reason}});
+    if(current.status==="PENDING_REVIEW")await notifySupplyStaff(tx,account.id,id,event.id,"withdrawn");
     await tx.auditEvent.create({data:{actorId:account.id,action:"SUPPLY_WITHDRAWN",subjectId:id}});
     return {id,status:"WITHDRAWN"};
   });
