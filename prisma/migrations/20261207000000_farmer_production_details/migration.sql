@@ -1,0 +1,6 @@
+BEGIN;
+ALTER TABLE "farms" ADD COLUMN "areaHectares" DECIMAL(12,3), ADD COLUMN "latitude" DECIMAL(9,6), ADD COLUMN "longitude" DECIMAL(9,6);
+ALTER TABLE "farms" ADD CONSTRAINT "farms_area_positive" CHECK ("areaHectares" > 0), ADD CONSTRAINT "farms_coordinates_valid" CHECK (("latitude" IS NULL AND "longitude" IS NULL) OR ("latitude" IS NOT NULL AND "longitude" IS NOT NULL AND "latitude" BETWEEN -90 AND 90 AND "longitude" BETWEEN -180 AND 180));
+ALTER TABLE "farmer_crops" ADD COLUMN "cultivationHectares" DECIMAL(12,3), ADD COLUMN "plantingSeason" VARCHAR(80), ADD COLUMN "actualHarvestAt" DATE, ADD COLUMN "actualHarvestQuantity" DECIMAL(18,3), ADD COLUMN "actualHarvestUnit" VARCHAR(30);
+ALTER TABLE "farmer_crops" ADD CONSTRAINT "crop_area_positive" CHECK ("cultivationHectares" > 0), ADD CONSTRAINT "crop_actual_harvest_valid" CHECK (("actualHarvestAt" IS NULL AND "actualHarvestQuantity" IS NULL AND "actualHarvestUnit" IS NULL) OR ("actualHarvestAt" IS NOT NULL AND "actualHarvestQuantity" IS NOT NULL AND "actualHarvestQuantity" > 0 AND "actualHarvestUnit" IS NOT NULL AND "actualHarvestUnit" IN ('KG','TONNE','BAG','PIECE') AND ("plantingDate" IS NULL OR "actualHarvestAt" >= "plantingDate") AND "stage" IN ('HARVESTED','INACTIVE')));
+COMMIT;
