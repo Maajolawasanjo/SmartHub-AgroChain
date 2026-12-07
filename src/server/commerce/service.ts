@@ -77,7 +77,7 @@ export async function inviteFarmer(matchId:string){
  uid.parse(matchId);const {account,db}=await operations();
  if(account.role!=="OPERATIONS")throw new PublicError(403,"An Operations reviewer must invite the farmer.");
  return atomic(db,async tx=>{
-  const match=await tx.matchProposal.findUnique({where:{id:matchId},include:{requestLine:true}});
+  const match=await tx.matchProposal.findUnique({where:{id:matchId},include:{requestLine:true,supply:{select:{farmerId:true}}}});
   if(!match)throw new PublicError(404,"Candidate not found.");
   await ensureAssigned(tx,match.requestLine.requestId,account.id);
   if(match.status!=="CANDIDATE")conflict("Only new candidate matches can be invited.");
@@ -85,6 +85,7 @@ export async function inviteFarmer(matchId:string){
   const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"CANDIDATE"},data:{status:"INVITED",invitedAt:new Date()}});
   if(updated.count!==1)conflict("This invitation has changed.");
   await audit(tx,account.id,matchId,"MATCH_FARMER_INVITED");
+  await publishInboxEvent(tx,{eventKey:"match:"+matchId+":invited",eventType:"MATCH_FARMER_INVITED",actorId:account.id,subjectId:matchId,recipients:[{accountId:match.supply.farmerId,category:"PROCUREMENT",title:"New procurement opportunity",body:"Review the proposed supply opportunity and respond.",actionPath:"/farmer/opportunities"}]});
   return {id:matchId,status:"INVITED"};
  });
 }
@@ -101,6 +102,8 @@ export async function respondToOpportunity(matchId:string,input:unknown){
   const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"INVITED"},data:{status:value.action}});
   if(updated.count!==1)conflict("Opportunity already changed.");
   await audit(tx,account.id,matchId,"FARMER_OPPORTUNITY_"+value.action);
+  const assignment=await tx.buyerRequestAssignment.findUnique({where:{requestId:match.requestLine.requestId},select:{assignedToId:true}});
+  if(assignment)await publishInboxEvent(tx,{eventKey:"match:"+matchId+":"+value.action,eventType:"FARMER_OPPORTUNITY_"+value.action,actorId:account.id,subjectId:matchId,recipients:[{accountId:assignment.assignedToId,category:"PROCUREMENT",title:"Farmer opportunity response",body:value.action.replaceAll("_"," "),actionPath:"/operations/matching/"+match.requestLine.requestId}]});
   return {id:matchId,status:value.action};
  });
 }
