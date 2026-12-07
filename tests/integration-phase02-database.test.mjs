@@ -12,12 +12,12 @@ const evaluate=patch=>assessStageInventory({
  manifest,modelTables:tables,roles,historyPresent:false,applied:[],
  tables:[],...patch
 });
-test("17 nonempty ordered reviewed SQL migrations back 73 uniquely mapped tables",()=>{
- assert.equal(manifest.length,17);
+test("20 nonempty ordered reviewed SQL migrations back 73 uniquely mapped tables",()=>{
+ assert.equal(manifest.length,20);
  assert.equal(tables.length,73);
  assert.equal(new Set(tables).size,tables.length);
  assert.deepEqual(manifest.map(m=>m.name),[...manifest.map(m=>m.name)].sort());
- assert.equal(manifest.at(-1).name,"20261105010000_release_delivery_review");
+ assert.deepEqual(manifest.slice(-3).map(m=>m.name),["20261207000000_farmer_production_details","20261207010000_procurement_split_and_lifecycle","20261207020000_delivery_resolution"]);
  assert.equal(tables.includes("app_accounts"),true);
  assert.equal(tables.includes("supply_lots"),true);
  assert.equal(tables.includes("supplier_obligations"),true);
@@ -36,7 +36,7 @@ test("Partially migrated staging may be inspected without requiring all tables",
  assert.equal(a.ok,true,a.errors.join("; "));
  assert.equal(a.state,"partial");
  assert.equal(a.completedMigrations,1);
- assert.equal(a.pendingMigrations,16);
+ assert.equal(a.pendingMigrations,19);
 });
 test("Complete migration history must have all 73 mapped tables and enabled RLS",()=>{
  const good=evaluate({historyPresent:true,applied:manifest.map(applied),
