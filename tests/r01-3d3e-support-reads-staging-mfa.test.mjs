@@ -85,7 +85,7 @@ test("support read services validate caller account against current Auth+DB acco
   assert.match(readOnly,/const ctx=await requireWorkspaceAccount\(\)/);
   assert.match(readOnly,/ctx\.account\.id!==expected\.id \|\| ctx\.account\.role!==expected\.role/);
   assert.match(readOnly,/const staffView=await canReadPrivilegedSupportCases\(ctx\)/);
-  assert.match(readOnly,/where:staffView\?\{\}:\{openedById:ctx\.account\.id\}/);
+  assert.match(readOnly,/where:\{\.\.\.\(staffView\?\{\}:\{openedById:ctx\.account\.id\}\),/);
   assert.match(readOnly,/where:\{id,\.\.\.\(staffView\?\{\}:\{openedById:ctx\.account\.id\}\)\}/);
   assert.match(readOnly,/messages:\{where:staffView\?\{\}:\{internal:false\}/);
   assert.doesNotMatch(readOnly,/isStaff\(account\.role\)\?\{\}:\{openedById:account\.id\}/);
