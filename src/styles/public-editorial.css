@@ -1061,7 +1061,8 @@
 .public-editorial .editorial-service :is(.service-display-heading,.contact-editorial-intro h1) em {color:#58775f;}
 .public-editorial .editorial-service-help .editorial-hero>.container,.public-editorial .editorial-service-faq .editorial-hero>.container {padding-block:clamp(2.5rem,5vw,5rem);}
 .public-editorial .public-footer {overflow:hidden;padding-bottom:0;}
-.sh-footer-wordmark {font-family:var(--font-satoshi);font-weight:900;font-size:10vw;letter-spacing:-.06em;line-height:.78;text-align:center;white-space:nowrap;color:#9fb79b;margin:clamp(2rem,5vw,5rem) 0 0;padding-bottom:.05em;opacity:.75;}
+.sh-footer-wordmark {display:flex;flex-direction:column;align-items:center;gap:.035em;font-family:var(--font-satoshi);font-weight:900;font-size:20vw;letter-spacing:-.075em;line-height:.84;text-align:center;white-space:nowrap;color:#9fb79b;margin:clamp(2rem,5vw,5rem) 0 0;padding:0 .02em .16em;opacity:.75;}
+.sh-footer-wordmark>span{display:block;}
 @media(prefers-reduced-motion:no-preference){
 .sh-intro-heading h1 span {animation:sh-hero-rise 800ms cubic-bezier(.22,1,.36,1) both;}
 .sh-intro-heading h1 span+span {animation-delay:120ms;}
@@ -1077,7 +1078,7 @@
 .sh-intro-photo {height:18rem!important;min-height:0;}
 .sh-intro-farmers .sh-intro-photo {border-radius:100px;height:23rem!important;}
 .sh-process-track {grid-template-columns:repeat(2,minmax(0,1fr));}
-.sh-footer-wordmark {font-size:10vw;}
+.sh-footer-wordmark {font-size:20vw;}
 }
 
 /* Homepage — quiet full-viewport editorial statement. */
