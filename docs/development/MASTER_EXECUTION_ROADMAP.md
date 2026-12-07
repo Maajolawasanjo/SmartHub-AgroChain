@@ -286,6 +286,8 @@ Implementation, repository changes, schema, tests and verification: development 
 | 2026-12-07 | MP-00 | Compared gap-closure branch against main | 25 ahead, 2 behind at b0ad814; 19 changed files including 2 migrations | Review and test before merge; preserve roadmap commits |
 | 2026-12-07 | MP-01 | Confirmed production build READY after base URL configuration | b0ad814 / dpl_6qASdzPVAvnqdb6piC4GHcjS3j9v | Runtime SQL still unverified |
 
+| 2026-12-07 | MP-00 | Merged 25 outstanding procurement and recovery commits via PR #76; master roadmap and gap register preserved | fe9c7c5ed87a67f67bc2b3d9c58d31bd0cef4bc7 | Full checks, migrations and runtime tests pending; unrecovered loss/refunds and post-order substitution still open |
+
 ## Next action
 
-MP-01: finish safe environment configuration and isolate preview; MP-00: validate unmerged procurement work. Prepare migration plan and approval evidence before MP-02. No database write or financial activation is authorized by this roadmap alone.
+MP-01: finish safe environment configuration and isolate preview; MP-00: validate merged procurement work and close remaining policy-dependent gaps. Prepare migration plan and approval evidence before MP-02. No database write or financial activation is authorized by this roadmap alone.
