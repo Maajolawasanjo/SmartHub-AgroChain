@@ -198,6 +198,17 @@ export async function transitionQuote(id:string,input:unknown){
    if(account.role!=="OPERATIONS")throw new PublicError(403,"An assigned Operations reviewer must submit or issue quotations.");
    await ensureAssigned(tx,quote.requestId,account.id);
   }
+  if(value.action==="withdraw"){
+   if(!["APPROVED","ISSUED","ACCEPTED"].includes(quote.status))conflict("Only approved or issued commercial terms can be withdrawn here.");
+   if(value.note.trim().length<20)invalid("Document why the supplier or terms are no longer available.");
+   if(await tx.order.count({where:{quotationId:id}}))conflict("An existing order requires the order exception workflow.");
+   const changed=await tx.quotation.updateMany({where:{id,version:quote.version,status:quote.status},data:{status:"EXPIRED",version:{increment:1}}});
+   if(changed.count!==1)conflict("Quotation changed.");
+   await tx.quoteApprovalEvent.create({data:{revisionId:revision.id,actorId:account.id,kind:"EXPIRED",note:"Withdrawn: "+value.note}});
+   await audit(tx,account.id,id,"QUOTE_WITHDRAWN",{revision:revision.number,reason:value.note});
+   if(revision.issuedAt){const members=await tx.buyerMembership.findMany({where:{organizationId:quote.request.organizationId},select:{accountId:true}});await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":withdrawn",eventType:"QUOTE_WITHDRAWN",actorId:account.id,subjectId:id,recipients:members.map(m=>({accountId:m.accountId,category:"PROCUREMENT",title:"Quotation withdrawn",body:"SmartHub must prepare revised commercial terms for your approval.",actionPath:"/dashboard/quotes/"+id}))});}
+   return {id,status:"EXPIRED"};
+  }
   const expected={submit:"DRAFT",approve:"PENDING_APPROVAL",reject:"PENDING_APPROVAL",issue:"APPROVED",expire:"ISSUED"} as const;
   if(quote.status!==expected[value.action])conflict("Quotation state does not permit this action.");
   if(value.action==="reject"&&value.note.length<10)invalid("Explain the required changes for the quotation.");
