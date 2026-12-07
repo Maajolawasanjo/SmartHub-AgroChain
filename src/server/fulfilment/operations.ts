@@ -42,9 +42,9 @@ export async function scheduleShipment(input:unknown){
   const plan=await tx.fulfillmentPlan.findUnique({where:{id:value.planId}});
   if(!plan||plan.orderId!==order.id||plan.status!=="ACTIVE")
    conflict("Shipment planning is blocked while the fulfilment plan is disputed or completed.");
-  const records=await tx.shipmentLine.findMany({where:{shipment:{planId:plan.id,status:{not:"CANCELLED"}}},select:{orderLineId:true,quantity:true}});
+  const records=await tx.shipmentLine.findMany({where:{shipment:{planId:plan.id,status:{not:"CANCELLED"}}},select:{orderLineId:true,quantity:true,shipment:{select:{issue:{select:{status:true}}}},receiptLine:{select:{acceptedQuantity:true}}}});
   const totals=new Map<string,Prisma.Decimal>();
-  for(const line of records)totals.set(line.orderLineId,(totals.get(line.orderLineId)??new Prisma.Decimal(0)).plus(line.quantity));
+  for(const line of records)totals.set(line.orderLineId,(totals.get(line.orderLineId)??new Prisma.Decimal(0)).plus(line.shipment.issue?.status==="RESOLVED"&&line.receiptLine?line.receiptLine.acceptedQuantity:line.quantity));
   const seen=new Set<string>();const createLines:{orderLineId:string;quantity:Prisma.Decimal}[]=[];
   for(const v of value.lines){
    if(seen.has(v.orderLineId))conflict("Each order line can appear only once in a shipment.");
