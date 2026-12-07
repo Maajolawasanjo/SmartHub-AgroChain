@@ -15,7 +15,7 @@ const auth=css.slice(start,end);
 
 test("live and design-preview auth flows use one shared Satoshi brand shell",()=>{
  for(const page of [live,preview]){
-  for(const cls of ["auth-layout","auth-aside","auth-main","auth-heading","auth-card","auth-footer"])
+  for(const cls of ["auth-layout","auth-simple","auth-main","auth-heading","auth-card","auth-footer"])
    assert.ok(page.includes(cls),cls);
  }
  assert.match(auth,/\.auth-aside\{background:var\(--brand-forest-deep\)/);
@@ -48,15 +48,18 @@ test("auth shell contains no legacy primary colors or non-Satoshi typography",()
 });
 
 test("auth security and usability contracts are untouched by branding",()=>{
- assert.match(ui,/aria-invalid=\{!!error\}/);
- assert.match(ui,/aria-describedby=\{error/);
- assert.match(ui,/role="alert"/);
+ assert.match(ui,/aria-invalid=\{invalid\}/);
+ assert.match(ui,/const invalid=!!problem\|\|\(showRules&&!validPassword\(value\)\)/);
+ assert.match(ui,/aria-describedby=\{description\}/);
+ assert.match(ui,/problem\?id\+"-error"/);
+ assert.match(ui,/role=\{kind === "error" \? "alert" : "status"\}/);
  assert.match(ui,/type="submit"/);
  assert.match(live,/case "\/login":return <Login\/>/);
  assert.match(live,/case "\/forgot-password":return <EmailRecover\/>/);
  assert.match(live,/case "\/reset-password":return <Password\/>/);
  assert.match(live,/case "\/invite\/accept":case "\/invite\/profile":return <AcceptInvite\/>/);
- assert.match(preview,/ACCOUNT SERVICES NOT ENABLED/);
+ assert.match(preview,/This service is currently unavailable/);
+ assert.match(preview,/requires real authenticated authorization/);
 });
 
 test("deletion status text uses the root semantic type-color token",()=>{

@@ -17,7 +17,7 @@
     "Public /api/release/identity is GET-only, non-sensitive metadata for read-only deployment provenance; it does not authenticate a user, query business data or certify production readiness."
   ],
   "counts": {
-    "ACCOUNT_NOTIFICATION_SCOPE": 3,
+    "ACCOUNT_NOTIFICATION_SCOPE": 4,
     "ACCOUNT_SECURITY_RECOVERY_BOUNDARY": 2,
     "ADMIN_PARTIAL_MFA_INVENTORY": 18,
     "AUTH_CALLBACK_RECOVERY_EXCEPTION": 1,
@@ -26,7 +26,7 @@
     "BUYER_ORGANIZATION_SCOPE": 16,
     "FARMER_OWNERSHIP_SCOPE": 11,
     "FIELD_AGENT_ASSIGNMENT_SCOPE": 8,
-    "OPERATIONS_PARTIAL_MFA_INVENTORY": 27,
+    "OPERATIONS_PARTIAL_MFA_INVENTORY": 28,
     "PROVIDER_SIGNATURE_NOT_USER_MFA": 1,
     "PUBLIC_INTAKE_NO_USER_MFA": 1,
     "PUBLIC_READONLY_RELEASE_METADATA": 1,
@@ -383,6 +383,12 @@
       "individualRouteAccepted": false
     },
     {
+      "path": "src/app/api/inbox/count/route.ts",
+      "reviewClass": "ACCOUNT_NOTIFICATION_SCOPE",
+      "liveSessionMfaVerified": false,
+      "individualRouteAccepted": false
+    },
+    {
       "path": "src/app/api/inbox/read-all/route.ts",
       "reviewClass": "ACCOUNT_NOTIFICATION_SCOPE",
       "liveSessionMfaVerified": false,
@@ -462,6 +468,12 @@
     },
     {
       "path": "src/app/api/operations/lots/route.ts",
+      "reviewClass": "OPERATIONS_PARTIAL_MFA_INVENTORY",
+      "liveSessionMfaVerified": false,
+      "individualRouteAccepted": false
+    },
+    {
+      "path": "src/app/api/operations/matching/[id]/close/route.ts",
       "reviewClass": "OPERATIONS_PARTIAL_MFA_INVENTORY",
       "liveSessionMfaVerified": false,
       "individualRouteAccepted": false

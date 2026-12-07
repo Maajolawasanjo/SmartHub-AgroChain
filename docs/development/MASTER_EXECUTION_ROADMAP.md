@@ -22,8 +22,8 @@ Baseline: 2026-12-07 (WAT). Living checklist; update in the same PR/commit as ea
 | 03B | Farm registration and verification | Merged; runtime pending |
 | 03C | Crop and production records | Merged; migration/runtime pending |
 | 03D | Supply declarations and approvals | Merged; runtime pending |
-| 03E | Opportunities and quotations | Base merged; extension pending |
-| 03E extension | Multi-farmer sourcing, counteroffers, invitation lifecycle, quote withdrawal/revision, order trace, partial delivery recovery | Branch phase-03e-gap-closure, head f565e1f177165af7aeb5f474dfc257702ccfeed0 at baseline; not merged or runtime verified |
+| 03E | Opportunities and quotations | Base and extension merged; verification pending |
+| 03E extension | Multi-farmer sourcing, counteroffers, invitation lifecycle, quote withdrawal/revision, order trace, partial delivery recovery | Branch phase-03e-gap-closure, head f565e1f177165af7aeb5f474dfc257702ccfeed0 at baseline; merged via PR #76; runtime not verified |
 | Open | Unrecovered loss/refund, post-order supplier substitution | Implementation and policy pending |
 | Open | Authenticated multi-role tests, full build, migrations, payments and payouts | Pending |
 
@@ -37,7 +37,7 @@ MP-01 and MP-00 first (in parallel where safe), then MP-02 and MP-03, then MP-04
 
 | ID | Scope | Status |
 |---|---|---|
-| [MP-00](#mp-00-close-unfinished-development-work) | Close unfinished development work | In progress; unmerged work |
+| [MP-00](#mp-00-close-unfinished-development-work) | Close unfinished development work | Merged extension; regression recovery open |
 | [MP-01](#mp-01-infrastructure-and-security) | Infrastructure and security | Partially complete |
 | [MP-02](#mp-02-database-initialization) | Database initialization | Open / verification pending |
 | [MP-03](#mp-03-authentication-and-account-management) | Authentication and account management | Open / verification pending |
@@ -287,6 +287,10 @@ Implementation, repository changes, schema, tests and verification: development 
 | 2026-12-07 | MP-01 | Confirmed production build READY after base URL configuration | b0ad814 / dpl_6qASdzPVAvnqdb6piC4GHcjS3j9v | Runtime SQL still unverified |
 
 | 2026-12-07 | MP-00 | Merged 25 outstanding procurement and recovery commits via PR #76; master roadmap and gap register preserved | fe9c7c5ed87a67f67bc2b3d9c58d31bd0cef4bc7 | Full checks, migrations and runtime tests pending; unrecovered loss/refunds and post-order substitution still open |
+
+| 2026-12-07 | MP-14 | Full frontend name and stacked footer merged | cef7bfe, b6ed4d7 | Footer deployment blocked by Vercel daily quota; visual QA pending |
+| 2026-12-07 | MP-02 / MP-15 | CI audit: 425/464 tests passed; Prisma generation/validation, TypeScript, syntax and disposable PostgreSQL migration/role denial job passed | Actions run 47820431575 | 39 regression failures; build/browser steps skipped |
+| 2026-12-07 | MP-02 | Updated migration inventory expectations to 20 and settlement guard assertion to retain unresolved issue denial | mp02-regression-recovery | Rerun required; production migrations not applied |
 
 ## Next action
 

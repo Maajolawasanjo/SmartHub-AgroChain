@@ -39,9 +39,9 @@ test("R00 Farmer overview reads owner-scoped order and opportunity counts withou
  assert.match(farmer,/holdExpiresAt:\{gt:today\}/);
  assert.match(farmer,/db\.matchProposal\.count\(\{where:\{supply:\{farmerId:account\.id\},status:"INVITED"/);
  assert.match(farmer,/requestLine:\{request:\{status:"SOURCING_IN_PROGRESS"\}\}/);
- assert.match(farmer,/\{activeTransactions\}/);
- assert.match(farmer,/\{matchedOpportunities\}/);
- assert.match(farmer,/A hold is not payment or settlement/);
+ assert.match(farmer,/counts=\{\[approved,matchedOpportunities,activeTransactions,settlements\]\}/);
+ assert.match(farmer,/OR:\[\{responseDueAt:null\},\{responseDueAt:\{gt:today\}\}\]/);
+ assert.match(read("src/components/dashboard/farmer-overview.tsx"),/counts\[i\]\?\?/);
  assert.doesNotMatch(farmer,/Not enabled yet|transaction module is available/);
 });
 

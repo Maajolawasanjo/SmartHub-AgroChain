@@ -139,6 +139,10 @@
         "mfaStatus": "DELEGATED_SERVICE_REVIEW_REQUIRED"
       },
       {
+        "path": "src/app/api/operations/matching/[id]/close/route.ts",
+        "mfaStatus": "DELEGATED_SERVICE_REVIEW_REQUIRED"
+      },
+      {
         "path": "src/app/api/operations/matching/[id]/invite/route.ts",
         "mfaStatus": "DELEGATED_SERVICE_REVIEW_REQUIRED"
       },

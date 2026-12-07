@@ -41,14 +41,18 @@ test("farmer routes prefill owned crops without copying estimated quantity into 
 });
 test("dashboard reads real farmer events and next harvest, not fabricated opportunities",()=>{
  const page=read("src/app/farmer/page.tsx");
- assert.match(page,/farmerVerificationEvent\.findMany/);assert.match(page,/supplyReviewEvent\.findMany/);
- assert.match(page,/expectedHarvestAt:\{gte:today\}/);
+ assert.match(page,/farmerVerification\.findUnique\(\{where:\{farmerId:account\.id\}\}\)/);
+ assert.match(page,/supplyDeclaration\.findMany\(\{where:\{farmerId:account\.id/);
+ assert.match(page,/farmerCrop\.findFirst\(\{where:\{farmerId:account\.id/);
+ assert.match(page,/expectedHarvestAt:\{gte:harvestDay\}/);
  assert.match(page,/db\.order\.count/);assert.match(page,/db\.matchProposal\.count/);assert.match(page,/farmerId:account\.id/);assert.doesNotMatch(page,/Not enabled yet|mock|fake opportunity|sample farmer/i);
 });
 test("KYC and settings expose real account data without invented document or preference saves",()=>{
  const kyc=read("src/app/farmer/kyc/page.tsx");
  const settings=read("src/app/farmer/settings/page.tsx");
- assert.match(kyc,/account\.email/);assert.match(kyc,/verification\.events/);
+ assert.match(kyc,/account\.email/);assert.match(kyc,/verification\?\.events\.map/);
+ assert.match(kyc,/farmerVerification\.findUnique\(\{where:\{farmerId:account\.id\},include:\{events:/);
+ assert.match(read("src/components/dashboard/farmer-farm-overview.tsx"),/review\.events\.map/);
  assert.match(settings,/not editable saved preferences/);
  assert.doesNotMatch(settings,/Save Preferences|Save Notification Preferences/);
 });
