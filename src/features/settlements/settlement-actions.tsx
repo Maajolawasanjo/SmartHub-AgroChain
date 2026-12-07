@@ -12,7 +12,7 @@ async function send(path:string,payload:unknown){
 export function BankDetailsForm({banks}:{banks:{code:string;name:string}[]}){
  const router=useRouter();const[bankCode,setBankCode]=useState(""),[accountNumber,setNumber]=useState(""),[attestation,setAttestation]=useState(false);
  const[busy,setBusy]=useState(false),[error,setError]=useState("");
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy||!attestation||!bankCode||!/^\d{10}$/.test(accountNumber))return;setBusy(true);setError("");
   try{await send("/api/farmer/settlements/bank",{bankCode,accountNumber,attestation});router.refresh();setNumber("");setAttestation(false);}
   catch(e){setError(e instanceof Error?e.message:"Bank verification could not be confirmed.");}finally{setBusy(false);}
  }
@@ -21,7 +21,7 @@ export function BankDetailsForm({banks}:{banks:{code:string;name:string}[]}){
  <label htmlFor="bank-code">Choose bank or enter its Paystack code *</label>
  {banks.length?<select id="bank-code" required value={bankCode} onChange={e=>setBankCode(e.target.value)}><option value="">Select your bank</option>{banks.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select>:<input id="bank-code" inputMode="numeric" pattern="[0-9]{3,12}" required value={bankCode} onChange={e=>setBankCode(e.target.value)} placeholder="Paystack bank code" />}
  <label htmlFor="account-number">Your 10-digit bank account number *</label><input id="account-number" type="text" inputMode="numeric" autoComplete="off" pattern="[0-9]{10}" maxLength={10} required value={accountNumber} onChange={e=>setNumber(e.target.value)}/>
- <label><input type="checkbox" checked={attestation} onChange={e=>setAttestation(e.target.checked)}/> I confirm that this bank account belongs to me and is authorized to receive SmartHub farmer payments.</label>
+ <label><input type="checkbox" checked={attestation} onChange={e=>setAttestation(e.target.checked)}/> I confirm that this bank account belongs to me and is authorized to receive SmartHub Agrochain farmer payments.</label>
  <button type="submit" className="agro-button" disabled={busy||!attestation||!bankCode||!/^\d{10}$/.test(accountNumber)}>{busy?"Checking with bank provider…":"Verify and save bank details"}</button>
  {error&&<p role="alert" className="agro-error">{error}</p>}</form>;
 }
