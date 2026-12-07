@@ -85,7 +85,7 @@ export function QuoteBuilder({requestId,rows,expectedVersion,initialTerms="",ini
 }
 export function QuoteTransitions({id,version,status,role}:{id:string;version:number;status:string;role:string}){
  const router=useRouter();const[note,setNote]=useState("");const[busy,setBusy]=useState(false);const[error,setError]=useState("");
- const allowed=role==="SUPER_ADMIN"?(status==="PENDING_APPROVAL"?[{action:"approve",label:"Approve"},{action:"reject",label:"Return for changes"}]:[]):status==="DRAFT"?[{action:"submit",label:"Request Super Admin approval"}]:status==="APPROVED"?[{action:"issue",label:"Issue official quote to buyer"}]:status==="ISSUED"?[{action:"expire",label:"Record expiry (after deadline)"}]:[];
+ const allowed=role==="SUPER_ADMIN"?(status==="PENDING_APPROVAL"?[{action:"approve",label:"Approve"},{action:"reject",label:"Return for changes"}]:[]):status==="DRAFT"?[{action:"submit",label:"Request Super Admin approval"}]:status==="APPROVED"?[{action:"issue",label:"Issue official quote to buyer"},{action:"withdraw",label:"Withdraw and revise"}]:status==="ISSUED"?[{action:"expire",label:"Record expiry (after deadline)"},{action:"withdraw",label:"Withdraw and revise"}]:status==="ACCEPTED"?[{action:"withdraw",label:"Withdraw unconverted quote"}]:[];
  async function execute(action:string){
   if(busy||!window.confirm("Confirm quotation action: "+action+"?"))return;
   setBusy(true);setError("");
@@ -93,7 +93,7 @@ export function QuoteTransitions({id,version,status,role}:{id:string;version:num
   catch(e){setError(e instanceof Error?e.message:"Could not change quotation state.");}finally{setBusy(false);}
  }
  return <section className="agro-panel agro-field"><h2>Quotation decisions</h2><p>Approval and issuance require separate authorized actors. No payment or inventory reservation is triggered.</p>
-  {allowed.length?<><label>Decision rationale / buyer-visible note</label><textarea maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">{allowed.map(a=><button className="agro-button" disabled={busy||(a.action==="reject"&&note.trim().length<10)} type="button" key={a.action} onClick={()=>void execute(a.action)}>{a.label}</button>)}</div></>:<p>No permitted action is available for your role in the current quotation state.</p>}
+  {allowed.length?<><label>Decision rationale / buyer-visible note</label><textarea maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">{allowed.map(a=><button className="agro-button" disabled={busy||(a.action==="reject"&&note.trim().length<10)||(a.action==="withdraw"&&note.trim().length<20)} type="button" key={a.action} onClick={()=>void execute(a.action)}>{a.label}</button>)}</div></>:<p>No permitted action is available for your role in the current quotation state.</p>}
   {error&&<p className="agro-error" role="alert">{error}</p>}
  </section>;
 }
