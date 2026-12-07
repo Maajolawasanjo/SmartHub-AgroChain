@@ -37,7 +37,7 @@ async function ensureAssigned(tx:Tx,requestId:string,actorId:string){
 async function validateCandidate(tx:Tx,requestLineId:string,supplyId:string,quantity:Prisma.Decimal){
  await tx.$queryRaw`SELECT "id" FROM "supply_declarations" WHERE "id" = ${supplyId}::uuid FOR UPDATE`;
  const line=await tx.buyerRequestLine.findUnique({where:{id:requestLineId},include:{request:true}});
- const supply=await tx.supplyDeclaration.findUnique({where:{id:supplyId},include:{qualityAssessments:{orderBy:{createdAt:"desc"},take:1}}});
+ const supply=await tx.supplyDeclaration.findUnique({where:{id:supplyId},include:{supplyLot:true,qualityAssessments:{orderBy:{createdAt:"desc"},take:1}}});
  if(!line||!supply)throw new PublicError(404,"Buyer line or supply declaration was not found.");
  if(!line.commodityId||line.commodityId!==supply.commodityId)conflict("Only catalogue-linked matching commodities are eligible; unlisted products need Operations classification.");
  if(line.unit!==supply.unit)conflict("Request and supply units differ. A conversion and approval is required.");
@@ -50,6 +50,7 @@ async function validateCandidate(tx:Tx,requestLineId:string,supplyId:string,quan
  if(line.specificationId&&assessment.specificationId!==line.specificationId)conflict("The most recent inspection does not establish the requested grade.");
  if(quantity.lte(0)||quantity.gt(line.quantity)||quantity.gt(supply.quantity)||quantity.gt(assessment.observedQuantity))
   conflict("The proposed quantity exceeds requested or independently observed supply.");
+ if(supply.supplyLot&&(supply.supplyLot.status!=="AVAILABLE"||quantity.gt(supply.supplyLot.quantity.sub(supply.supplyLot.reservedQuantity).sub(supply.supplyLot.consumedQuantity))))conflict("The verified lot is on hold or has insufficient unreserved quantity.");
  return {line,supply,assessment};
 }
 async function verifiedMatch(tx:Tx,id:string,requestId:string){
@@ -68,6 +69,7 @@ export async function createMatch(input:unknown){
   if(!line)throw new PublicError(404,"Buyer request line not found.");
   await ensureAssigned(tx,line.requestId,account.id);
   await validateCandidate(tx,line.id,value.supplyId,amount);
+  if(await tx.matchProposal.findUnique({where:{requestLineId_supplyId:{requestLineId:line.id,supplyId:value.supplyId}}}))conflict("A proposal already exists for this request line and supply. Open the existing candidate.");
   const match=await tx.matchProposal.create({data:{requestLineId:line.id,supplyId:value.supplyId,quantity:amount,unit:line.unit,createdById:account.id,note:value.note||null}});
   await audit(tx,account.id,match.id,"MATCH_CANDIDATE_CREATED",{requestLineId:line.id,supplyId:value.supplyId});
   return {id:match.id,status:match.status};
@@ -97,7 +99,7 @@ export async function respondToOpportunity(matchId:string,input:unknown){
   if(match.status!=="INVITED")conflict("This opportunity is no longer awaiting a response.");
   const request=await tx.buyerRequest.findUnique({where:{id:match.requestLine.requestId}});
   if(request?.status!=="SOURCING_IN_PROGRESS")conflict("This sourcing request is no longer active.");
-  await validateCandidate(tx,match.requestLineId,match.supplyId,match.quantity);
+  if(value.action==="INTERESTED")await validateCandidate(tx,match.requestLineId,match.supplyId,match.quantity);
   await tx.opportunityInterest.create({data:{matchId,farmerId:account.id,response:value.action,note:value.note||null}});
   const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"INVITED"},data:{status:value.action}});
   if(updated.count!==1)conflict("Opportunity already changed.");
@@ -183,7 +185,7 @@ export async function transitionQuote(id:string,input:unknown){
   if(value.action==="expire"&&revision.validUntil.getTime()>Date.now())conflict("The buyer's valid quotation has not expired.");
   if(["submit","approve","issue"].includes(value.action)&&revision.validUntil.getTime()<=Date.now()+5*60*1000)
    conflict("Quotation validity is too short or expired. Prepare a revised draft.");
-  if(value.action==="issue"){
+  if(["submit","approve","issue"].includes(value.action)){
    if(quote.request.status!=="SOURCING_IN_PROGRESS")conflict("The sourcing request is not active.");
    for(const line of revision.lines)await verifiedMatch(tx,line.matchId,quote.requestId);
   }
@@ -194,6 +196,8 @@ export async function transitionQuote(id:string,input:unknown){
   if(value.action==="issue")await tx.quoteRevision.update({where:{id:revision.id},data:{issuedAt:new Date()}});
   await tx.quoteApprovalEvent.create({data:{revisionId:revision.id,actorId:account.id,kind:kind[value.action],note:value.note||null}});
   await audit(tx,account.id,id,"QUOTE_"+kind[value.action],{revision:revision.number});
+  if(value.action==="submit"){const admins=await tx.account.findMany({where:{role:"SUPER_ADMIN",status:"ACTIVE"},select:{id:true}});await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":approval-requested",eventType:"QUOTE_APPROVAL_REQUESTED",actorId:account.id,subjectId:id,recipients:admins.map(a=>({accountId:a.id,category:"PROCUREMENT",title:"Quotation awaiting approval",body:quote.request.reference,actionPath:"/operations/quotes/"+id}))});}
+  if(value.action==="approve"||value.action==="reject"){const reviewer=await tx.buyerRequestAssignment.findUnique({where:{requestId:quote.requestId},select:{assignedToId:true}});if(reviewer)await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":"+value.action,eventType:"QUOTE_"+kind[value.action],actorId:account.id,subjectId:id,recipients:[{accountId:reviewer.assignedToId,category:"PROCUREMENT",title:value.action==="approve"?"Quotation approved":"Quotation returned for changes",body:quote.request.reference,actionPath:"/operations/quotes/"+id}]});}
   if(value.action==="issue"||value.action==="expire"){const members=await tx.buyerMembership.findMany({where:{organizationId:quote.request.organizationId},select:{accountId:true}});await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":"+value.action,eventType:"QUOTE_"+kind[value.action],actorId:account.id,subjectId:id,recipients:members.map(m=>({accountId:m.accountId,category:"PROCUREMENT",title:value.action==="issue"?"New quotation issued":"Quotation expired",body:quote.request.reference+" · Review your quotation.",actionPath:"/dashboard/quotes/"+id}))});}
   return {id,status:to[value.action]};
  });
@@ -210,6 +214,7 @@ export async function decideQuote(id:string,input:unknown){
   const revision=await tx.quoteRevision.findUnique({where:{quoteId_number:{quoteId:id,number:quote.currentRevision}}});
   if(!revision||!revision.issuedAt)conflict("Quotation was not officially issued.");
   if(revision.validUntil.getTime()<=Date.now())conflict("Quotation expired. Request a fresh quotation from SmartHub.");
+  if(value.decision==="accept"){const lines=await tx.quoteLine.findMany({where:{revisionId:revision.id}});if(!lines.length)conflict("Quotation has no items.");for(const line of lines)await verifiedMatch(tx,line.matchId,quote.requestId);}
   const decision=value.decision==="accept"?"ACCEPTED":"DECLINED";
   const changed=await tx.quotation.updateMany({where:{id,status:"ISSUED",version:quote.version},data:{status:decision,version:{increment:1},buyerDecidedAt:new Date()}});
   if(changed.count!==1)conflict("Another buyer action changed the quotation.");
