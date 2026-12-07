@@ -5,7 +5,7 @@ import {notFound} from "next/navigation";
 import {PortalFrame,StateTag,EmptyState,requirePortal} from "@/components/agriculture/portal-frame";
 import {CropForm,SupplyForm,WithdrawSupplyForm} from "@/features/agriculture/forms";
 export const dynamic="force-dynamic";
-export default async function SupplyPath({params,searchParams}:{params:Promise<{slug:string[]}>;searchParams:Promise<{cropId?:string;edit?:string;stage?:string;history?:string}>}){
+export default async function SupplyPath({params,searchParams}:{params:Promise<{slug:string[]}>;searchParams:Promise<{cropId?:string;edit?:string;stage?:string;history?:string;status?:string}>}){
  const slug=(await params).slug;
  const query=await searchParams;
  const [section,part,extra]=slug;
@@ -73,10 +73,13 @@ export default async function SupplyPath({params,searchParams}:{params:Promise<{
  </PortalFrame>;
  }
 
- const status=section==="drafts"?["DRAFT"]:section==="review-status"?["PENDING_REVIEW","MORE_INFO_REQUIRED","REJECTED","APPROVED"]:undefined;
- const supplies=await db.supplyDeclaration.findMany({where:{farmerId:account.id,...(status?{status:{in:status as ("DRAFT"|"PENDING_REVIEW"|"MORE_INFO_REQUIRED"|"REJECTED"|"APPROVED")[]}}:{})},orderBy:{createdAt:"desc"},include:{commodity:true}});
+ const reviewStatuses=["PENDING_REVIEW","MORE_INFO_REQUIRED","REJECTED","APPROVED"] as const;
+ const chosen=reviewStatuses.find(v=>v===query.status);
+ const status=section==="drafts"?["DRAFT"]:section==="review-status"?query.status==="ATTENTION"?["MORE_INFO_REQUIRED","REJECTED"]:chosen?[chosen]:[...reviewStatuses]:undefined;
+ const supplies=await db.supplyDeclaration.findMany({where:{farmerId:account.id,...(status?{status:{in:status as ("DRAFT"|"PENDING_REVIEW"|"MORE_INFO_REQUIRED"|"REJECTED"|"APPROVED")[]}}:{status:{not:"WITHDRAWN"}})},orderBy:{createdAt:"desc"},include:{commodity:true}});
  const title=section==="drafts"?"Supply Drafts":section==="review-status"?"Supply Review Status":"Available Supply";
  return <PortalFrame role="FARMER" name={account.fullName} route={base} title={title} subtitle="Your farmer-reported produce declarations and their actual review status.">
+ {section==="review-status"&&<nav className="agro-toolbar" aria-label="Filter supply reviews"><Link className="action action-outline" href={`${base}/review-status`}>All reviews</Link>{reviewStatuses.map(v=><Link key={v} className={`action ${chosen===v?"action-primary":"action-outline"}`} href={`${base}/review-status?status=${v}`}>{v.replaceAll("_"," ")}</Link>)}</nav>}
  <div className="agro-toolbar"><Link className="action action-primary" href={`${base}/available/new`}>Add Available Supply</Link><Link className="action action-outline" href={base}>My Supply</Link></div>
  {supplies.length?<div className="agro-data-list">{supplies.map(s=><div className="agro-record" key={s.id}><div><h2>{s.commodity.name}</h2><p>{s.quantity.toString()} {s.unit} · {s.createdAt.toLocaleDateString("en-NG")}</p></div><StateTag status={s.status}/><Link href={`${base}/available/${s.id}`}>View</Link></div>)}</div>:<EmptyState title="No supply records here yet" body="When you submit harvested produce, its saved status and review feedback will appear here." action="Declare available supply" href={`${base}/available/new`}/>}
  </PortalFrame>;
