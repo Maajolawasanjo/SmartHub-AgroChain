@@ -63,7 +63,7 @@ test("sensitive demand tables are RLS enabled, Data API grants revoked, and even
 });
 test("no request submission claims a quote, order, reservation or payment",()=>{
  assert.doesNotMatch(service,/\b(?:quotation|order|payment|stockReservation|matchProposal)\.create\(/);
- assert.match(read("src/app/dashboard/requests/page.tsx"),/Quotations, proposal decisions, orders and payments are separate future workflows/);
+ assert.match(read("src/app/dashboard/requests/page.tsx"),/Submitting a sourcing request starts an assessment\. It does not create a quotation, order, stock reservation or payment obligation/);
 });
 
 test("retrying a buyer create is idempotent and never silently creates duplicate demand",()=>{
