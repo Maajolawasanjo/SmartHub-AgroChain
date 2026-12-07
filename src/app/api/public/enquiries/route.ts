@@ -23,7 +23,7 @@ export async function POST(request:NextRequest){
  try{
   assertSameOrigin(request);
   if(process.env.PUBLIC_CONTACT_ENABLED!=="true"||!process.env.DATABASE_URL||!process.env.CONTACT_HASH_SECRET||process.env.CONTACT_HASH_SECRET.length<32||!process.env.TURNSTILE_SECRET_KEY)
-   throw new PublicError(503,"Online enquiries are not yet enabled. Please use the SmartHub email address.");
+   throw new PublicError(503,"Online enquiries are not yet enabled. Please use the SmartHub Agrochain email address.");
   const values=schema.parse(await readJson(request));
   // Honeypot and signed, server-verified Turnstile challenge are required before persistence.
   if(values.website)throw new PublicError(400,"Could not accept this submission.");
