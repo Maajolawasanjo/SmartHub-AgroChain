@@ -8,20 +8,21 @@ export const metadata={robots:{index:false,follow:false}};
 export default async function MatchingCase({params}:{params:Promise<{id:string}>}){
  const {account,db}=await requirePortal("OPERATIONS");const {id}=await params;
  if(!z.uuid().safeParse(id).success)notFound();
- const request=await db.buyerRequest.findFirst({where:{id,status:"SOURCING_IN_PROGRESS",submittedAt:{not:null}},include:{
+ const request=await db.buyerRequest.findFirst({where:{id,submittedAt:{not:null}},include:{
   organization:{select:{businessName:true}},assignment:true,lines:{orderBy:{position:"asc"},include:{matchProposals:{orderBy:{createdAt:"desc"},include:{supply:{include:{farmer:{select:{fullName:true}}}},interests:true}}}},quotation:{select:{id:true,status:true,version:true,revisions:{orderBy:{number:"desc"},take:1,select:{terms:true,validUntil:true,lines:{select:{requestLineId:true,matchId:true,unitPriceNgn:true}}}}}}}});
  if(!request)notFound();
- const assigned=account.role==="OPERATIONS"&&request.assignment?.assignedToId===account.id;
+ const assigned=account.role==="OPERATIONS"&&request.assignment?.assignedToId===account.id&&request.status==="SOURCING_IN_PROGRESS";
+ if(account.role==="OPERATIONS"&&request.assignment?.assignedToId!==account.id)notFound();
  const ids=request.lines.map(l=>l.commodityId).filter((v):v is string=>Boolean(v));
  const available=await db.supplyDeclaration.findMany({where:{status:"APPROVED",commodityId:{in:ids},farmer:{status:"ACTIVE",role:"FARMER"}},
-  orderBy:{updatedAt:"desc"},take:150,include:{farmer:{select:{fullName:true}},qualityAssessments:{orderBy:{createdAt:"desc"},take:1}}});
+  orderBy:{updatedAt:"desc"},take:150,include:{supplyLot:true,farmer:{select:{fullName:true}},qualityAssessments:{orderBy:{createdAt:"desc"},take:1}}});
  const verified=await db.farmerVerification.findMany({where:{farmerId:{in:available.map(s=>s.farmerId)},status:"VERIFIED"},select:{farmerId:true}});
  const verifiedIds=new Set(verified.map(v=>v.farmerId));
  const eligible=new Map<string,{id:string;label:string;maximum:string}[]>();
  for(const line of request.lines){
-  const options=available.filter(s=>verifiedIds.has(s.farmerId)&&s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)).map(s=>({
+  const options=available.filter(s=>verifiedIds.has(s.farmerId)&&s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)&&(!s.supplyLot||(s.supplyLot.status==="AVAILABLE"&&s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity).gt(0)))).map(s=>({
    id:s.id,label:s.farmer.fullName+" · supply "+s.id.slice(0,8)+" · "+s.quantity.toString()+" "+s.unit,
-   maximum:s.qualityAssessments[0].observedQuantity.toString()+" "+s.unit
+   maximum:(s.supplyLot?s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity):s.qualityAssessments[0].observedQuantity).toString()+" "+s.unit
   }));
   eligible.set(line.id,options);
  }
@@ -31,7 +32,7 @@ export default async function MatchingCase({params}:{params:Promise<{id:string}>
  <div className="agro-toolbar"><Link href="/operations/matching">← All sourcing cases</Link><Link href={"/operations/requests/"+id}>View demand review</Link><StateTag status={request.status}/></div>
  <section className="agro-panel"><h2>Assigned ownership</h2><p>{assigned?"You are the assigned Operations reviewer.":"You can inspect sourcing only. The assigned Operations reviewer must create matches and quotes."}</p></section>
  {request.lines.map(l=><section key={l.id} className="agro-panel"><h2>{l.commodityName} — {l.quantity.toString()} {l.unit}</h2><p>Requested type or grade must be supported by the latest accepted physical inspection; unlisted products require classification before matching.</p>
-  <h3>Candidate supply proposals</h3>{l.matchProposals.length?l.matchProposals.map(m=><article key={m.id} className="agro-record"><div><strong>{m.supply.farmer.fullName}</strong><p>{m.quantity.toString()} {m.unit} · {m.status} · {m.note??"No internal note"}</p></div>{assigned&&m.status==="CANDIDATE"&&<ActionButton label="Invite farmer" endpoint={"/api/operations/matching/"+m.id+"/invite"} body={{}}/>}</article>):<p>No matching candidates yet.</p>}
+  <h3>Candidate supply proposals</h3>{l.matchProposals.length?l.matchProposals.map(m=><article key={m.id} className="agro-record"><div><strong>{m.supply.farmer.fullName}</strong><p>{m.quantity.toString()} {m.unit} · {m.status} · {m.note??"No internal note"}</p>{m.interests[0]&&<p>Farmer response: {m.interests[0].response} · {m.interests[0].note||"No note"}</p>}<Link href={"/operations/supply/"+m.supplyId}>View source declaration</Link></div>{assigned&&m.status==="CANDIDATE"&&<ActionButton label="Invite farmer" endpoint={"/api/operations/matching/"+m.id+"/invite"} body={{}}/>}</article>):<p>No matching candidates yet.</p>}
   {assigned&&<><h3>Find evidence-backed approved supply</h3><MatchBuilder requestLineId={l.id} supplies={eligible.get(l.id)??[]}/></>}
  </section>)}
  {request.quotation?<section className="agro-panel"><h2>Commercial quotation</h2><p>Current status: {request.quotation.status}</p><Link className="action action-primary" href={"/operations/quotes/"+request.quotation.id}>Review quotation and approval</Link></section>:null}
