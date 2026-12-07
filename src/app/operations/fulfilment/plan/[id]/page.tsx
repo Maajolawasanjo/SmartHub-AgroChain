@@ -10,13 +10,13 @@ export default async function FulfilmentPlanDetail({params}:{params:Promise<{id:
  const {account,db}=await requirePortal("OPERATIONS"),{id}=await params;if(!z.uuid().safeParse(id).success)notFound();
  const plan=await db.fulfillmentPlan.findUnique({where:{id},include:{
   order:{include:{organization:{select:{businessName:true}},quotation:{include:{request:{include:{assignment:true}}}},lines:true,paymentObligation:{select:{status:true}}}},
-  shipments:{orderBy:{createdAt:"desc"},include:{lines:{select:{orderLineId:true,quantity:true}},issue:{select:{status:true}}}}
+  shipments:{orderBy:{createdAt:"desc"},include:{lines:{select:{orderLineId:true,quantity:true,receiptLine:{select:{acceptedQuantity:true}}}},issue:{select:{status:true}}}}
  }});
  if(!plan)notFound();
  if(account.role!=="SUPER_ADMIN"&&plan.order.quotation.request.assignment?.assignedToId!==account.id)notFound();
  const allocations=new Map<string,Prisma.Decimal>();
  for(const shipment of plan.shipments.filter(s=>s.status!=="CANCELLED"))
-  for(const line of shipment.lines)allocations.set(line.orderLineId,(allocations.get(line.orderLineId)??new Prisma.Decimal(0)).plus(line.quantity));
+  for(const line of shipment.lines)allocations.set(line.orderLineId,(allocations.get(line.orderLineId)??new Prisma.Decimal(0)).plus(shipment.issue?.status==="RESOLVED"&&line.receiptLine?line.receiptLine.acceptedQuantity:line.quantity));
  const unallocated=plan.order.lines.map(l=>({id:l.id,label:l.description,unit:l.unit,
   available:l.quantity.minus(allocations.get(l.id)??new Prisma.Decimal(0)).toString()})).filter(l=>new Prisma.Decimal(l.available).gt(0));
  const eligible=["PAYMENT_VERIFIED","FULFILLING"].includes(plan.order.status)&&plan.order.paymentObligation?.status==="PAID"&&plan.status==="ACTIVE";
