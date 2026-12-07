@@ -53,8 +53,12 @@ test("new business tables are RLS protected and inaccessible through the public 
 });
 test("phase 08 never invents requests, quotes, payments or orders",()=>{
  const dashboard=read("src/app/dashboard/page.tsx");
- assert.match(dashboard,/Metric not available/);
- assert.match(dashboard,/buyerSavedSpecification\.count/);assert.match(dashboard,/Orders in Fulfilment/);assert.match(dashboard,/Payments Due/);
+ const overview=read("src/components/dashboard/buyer-overview.tsx");
+ assert.match(overview,/Metric not available/);
+ assert.match(dashboard,/counts=\{member\?\[activeRequests,issuedQuotes,fulfillingOrders,openObligations\]:\[null,null,null,null\]\}/);
+ assert.match(dashboard,/db\.order\.count\(\{where:\{organizationId:member\.organizationId,status:"FULFILLING"\}\}\)/);
+ assert.match(dashboard,/db\.paymentObligation\.count\(\{where:\{organizationId:member\.organizationId,status:"UNPAID"\}\}\)/);
+ assert.match(overview,/Orders in fulfilment/);assert.match(overview,/Payments due/);
  assert.doesNotMatch(actions,/\b(?:buyerRequest|quotation|order|payment|stockReservation)\.create\(/);
  assert.match(read("src/app/dashboard/payments/page.tsx"),/not a stored-value wallet/);
 });
