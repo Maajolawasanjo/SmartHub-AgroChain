@@ -165,3 +165,25 @@ test("provider exceptions, cross-portal staff actions and missing owner gates ca
   assert.match(read("src/server/operations/mfa-policy.ts"),/OPERATIONS_MFA_ALL_ENTRYPOINTS_SIGNOFF/);
   assert.match(read("src/server/admin/privileged-mfa-enforcement.ts"),/ADMIN_MFA_ALL_ENTRYPOINTS_SIGNOFF/);
 });
+
+
+test("new notification count is authenticated and account-scoped; opportunity closure requires assigned Operations",()=>{
+ const count=read("src/app/api/inbox/count/route.ts");
+ const inbox=read("src/server/communications/inbox.ts");
+ const close=read("src/app/api/operations/matching/[id]/close/route.ts");
+ const commerce=read("src/server/commerce/service.ts");
+ assert.match(count,/await requireWorkspaceAccount\(\)/);
+ assert.match(count,/notification\.count\(\{where:\{accountId:account\.id,readAt:null\}\}\)/);
+ assert.match(inbox,/ctx\.account\.status!=="ACTIVE"\|\|!ctx\.user\.email_confirmed_at/);
+ assert.match(close,/assertSameOrigin\(req\)/);
+ assert.match(close,/await closeOpportunity\(/);
+ const service=commerce.slice(commerce.indexOf("export async function closeOpportunity"));
+ assert.match(service,/await operations\(\)/);
+ assert.match(service,/account\.role!=="OPERATIONS"/);
+ assert.match(service,/await ensureAssigned\(tx,match\.requestLine\.requestId,account\.id\)/);
+ assert.match(service,/\["PENDING_APPROVAL","APPROVED","ISSUED","ACCEPTED"\]/);
+ assert.match(service,/updateMany\(\{where:\{id,status:match\.status\}/);
+ assert.match(service,/await audit\(/);
+ assert.match(commerce,/requireActor\("OPERATIONS"\)/);
+ assert.match(commerce,/request\.assignment\?\.assignedToId!==actorId/);
+});
