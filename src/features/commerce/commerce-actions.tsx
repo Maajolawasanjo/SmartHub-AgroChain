@@ -41,17 +41,18 @@ export function MatchBuilder({requestLineId,supplies}:{requestLineId:string;supp
   {error&&<p className="agro-error" role="alert">{error}</p>}
  </form>;
 }
-export function OpportunityResponseForm({matchId}:{matchId:string}){
+export function OpportunityResponseForm({matchId,canAccept=true}:{matchId:string;canAccept?:boolean}){
  const router=useRouter();const[note,setNote]=useState("");const[busy,setBusy]=useState(false);const[error,setError]=useState("");
  async function respond(action:"INTERESTED"|"DECLINED"){
   if(busy)return;
+  if(action==="INTERESTED"&&!canAccept)return;
   if(action==="INTERESTED"&&!window.confirm("Confirm interest? SmartHub will review suitability. This is not an order."))return;
   setBusy(true);setError("");
   try{await post("/api/farmer/opportunities/"+matchId+"/respond",{action,note});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Response failed.");}finally{setBusy(false);}
  }
- return <div className="agro-field"><label>Optional note to SmartHub Operations</label><textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
-  <button className="agro-button" type="button" disabled={busy} onClick={()=>void respond("INTERESTED")}>I am interested</button>
+ return <div className="agro-field">{!canAccept&&<p className="agro-hint">This supply is no longer approved. You can decline the invitation.</p>}<label>Optional note to SmartHub Operations</label><textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
+  <button className="agro-button" type="button" disabled={busy||!canAccept} onClick={()=>void respond("INTERESTED")}>I am interested</button>
   <button className="action action-outline" type="button" disabled={busy} onClick={()=>void respond("DECLINED")}>Decline opportunity</button></div>{error&&<p role="alert" className="agro-error">{error}</p>}</div>;
 }
 type MatchOption={id:string;label:string};
