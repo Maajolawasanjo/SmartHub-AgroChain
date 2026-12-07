@@ -1,0 +1,1 @@
+ALTER TYPE "DeliveryIssueStatus" ADD VALUE IF NOT EXISTS 'RESOLVED';
