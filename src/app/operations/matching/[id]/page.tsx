@@ -13,11 +13,13 @@ export default async function MatchingCase({params}:{params:Promise<{id:string}>
  if(!request)notFound();
  const assigned=account.role==="OPERATIONS"&&request.assignment?.assignedToId===account.id;
  const ids=request.lines.map(l=>l.commodityId).filter((v):v is string=>Boolean(v));
- const available=await db.supplyDeclaration.findMany({where:{status:"APPROVED",commodityId:{in:ids},farmer:{status:"ACTIVE"}},
+ const available=await db.supplyDeclaration.findMany({where:{status:"APPROVED",commodityId:{in:ids},farmer:{status:"ACTIVE",role:"FARMER"}},
   orderBy:{updatedAt:"desc"},take:150,include:{farmer:{select:{fullName:true}},qualityAssessments:{orderBy:{createdAt:"desc"},take:1}}});
+ const verified=await db.farmerVerification.findMany({where:{farmerId:{in:available.map(s=>s.farmerId)},status:"VERIFIED"},select:{farmerId:true}});
+ const verifiedIds=new Set(verified.map(v=>v.farmerId));
  const eligible=new Map<string,{id:string;label:string;maximum:string}[]>();
  for(const line of request.lines){
-  const options=available.filter(s=>s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)).map(s=>({
+  const options=available.filter(s=>verifiedIds.has(s.farmerId)&&s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)).map(s=>({
    id:s.id,label:s.farmer.fullName+" · supply "+s.id.slice(0,8)+" · "+s.quantity.toString()+" "+s.unit,
    maximum:s.qualityAssessments[0].observedQuantity.toString()+" "+s.unit
   }));
