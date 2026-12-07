@@ -19,7 +19,7 @@ export const prepareQuotation=z.strictObject({
  lines:z.array(z.strictObject({matchId:uid,unitPriceNgn:money})).min(1).max(50)
 });
 export const transitionQuotation=z.strictObject({
- action:z.enum(["submit","approve","reject","issue","expire"]),
+ action:z.enum(["submit","approve","reject","issue","expire","withdraw"]),
  expectedVersion:z.number().int().positive(),
  note:z.string().trim().max(2000).default("")
 });
