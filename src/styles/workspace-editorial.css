@@ -192,3 +192,24 @@
 .workspace-layout[data-workspace-role="FARMER"] .farmer-overview-metrics .agro-panel h2,.workspace-layout[data-workspace-role="OPERATIONS"] .operations-overview-metrics h2 { font-size: 1rem; }
 .workspace-layout[data-workspace-role="SUPER_ADMIN"] .admin-overview-section>h2 { font-size: 1.5rem; }
 .workspace-layout .workspace-menu-section h2 { font-size: .75rem; }
+
+/* Farmer workspace shared live and preview surfaces */
+.sh-farmer-overview .sh-farmer-subtitle{font-size:.875rem;color:var(--dashboard-muted);margin-top:.35rem}
+.sh-farmer-overview .sh-overview-panel-head h2{font-weight:800;font-size:1.1rem}
+.sh-farmer-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 20px 20px}
+.sh-farmer-quick>a{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--dashboard-border);border-radius:12px;color:var(--dashboard-heading);text-decoration:none;transition:background .2s,border-color .2s}
+.sh-farmer-quick>a:hover{background:var(--dashboard-surface-soft);border-color:var(--dashboard-accent)}
+.sh-farmer-quick small,.sh-farmer-harvest p{font-size:.82rem;color:var(--dashboard-muted);line-height:1.5}
+.sh-farmer-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--dashboard-surface-soft);color:var(--dashboard-heading);flex:none}
+.sh-farmer-harvest{display:flex;align-items:center;gap:16px;padding:0 20px 20px;flex-wrap:wrap}
+.sh-farmer-harvest>div{flex:1;min-width:180px}.sh-farmer-harvest h3{font-weight:700;margin:0 0 5px}
+.sh-farm-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0 20px 20px}.sh-farm-facts>div{padding:16px;background:var(--dashboard-surface-soft);border-radius:10px}.sh-farm-facts dt{font-size:.8rem;color:var(--dashboard-muted)}.sh-farm-facts dd{font-weight:700;margin:6px 0 0;color:var(--dashboard-heading);overflow-wrap:anywhere}
+.sh-farm-verification-guide{padding:0 20px 20px}.sh-farm-verification-guide h3{font-weight:800;margin-bottom:12px}.sh-farm-verification-guide ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0 0 14px}.sh-farm-verification-guide li{display:flex;align-items:center;gap:8px;font-size:.85rem}.sh-farm-verification-guide li span{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--dashboard-surface-soft);font-weight:700}.sh-farm-verification>.agro-alert,.sh-farm-verification>.buyer-note,.sh-farm-verification>.request-timeline,.sh-farm-verification>h2{margin:0 20px 20px}
+@media(max-width:1000px){.sh-farmer-quick,.sh-farm-verification-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sh-farmer-quick,.sh-farm-facts,.sh-farm-verification-guide ol{grid-template-columns:1fr}.sh-farmer-harvest{align-items:flex-start}}
+
+.sh-farmer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0 20px 24px}.sh-farmer-fields label{display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:.875rem}.sh-farmer-fields input{border:1px solid var(--dashboard-border);border-radius:9px;padding:12px;min-height:44px;background:var(--dashboard-surface);color:var(--dashboard-heading);width:100%}.sh-farmer-fields button{justify-self:start}.sh-farmer-fields [role=status]{grid-column:1/-1;color:var(--dashboard-heading)}.sh-farmer-overview button.sh-overview-metric{text-align:left;cursor:pointer}.sh-farmer-overview button.sh-overview-metric[aria-pressed=true]{border-color:var(--dashboard-accent);background:var(--dashboard-surface-soft)}
+@media(max-width:620px){.sh-farmer-fields{grid-template-columns:1fr}}
+
+.sh-farmer-supply-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.sh-farmer-supply-card{display:flex;flex-direction:column;gap:12px;padding:20px;min-width:0}.sh-farmer-supply-card .sh-metric-top{align-items:center;font-size:.95rem;font-weight:700}.sh-farmer-supply-card small{color:var(--dashboard-muted);font-size:.85rem;line-height:1.5}.sh-farmer-supply-card .sh-overview-link{margin-top:auto}.sh-farmer-supply-card:hover{border-color:var(--dashboard-accent)}
+@media(max-width:1000px){.sh-farmer-supply-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.sh-farmer-supply-grid{grid-template-columns:1fr}}
