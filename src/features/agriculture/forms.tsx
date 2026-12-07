@@ -30,11 +30,14 @@ function SubmitForm({endpoint,method="POST",children,buttons}:{endpoint:string;m
  {error&&<p role="alert" className="agro-error">{error}</p>}{success&&<p role="status" className="agro-success">{success}</p>}
  </form>;
 }
-export function FarmForm({farm}:{farm?:{id:string;name:string;state:string;lga:string;community:string|null;locationNote:string|null}}){return <SubmitForm endpoint={farm?`/api/farmer/farms/${farm.id}`:"/api/farmer/farms"} method={farm?"PATCH":"POST"}>
+export function FarmForm({farm}:{farm?:{id:string;name:string;state:string;lga:string;community:string|null;locationNote:string|null;areaHectares?:string;latitude?:string;longitude?:string}}){return <SubmitForm endpoint={farm?`/api/farmer/farms/${farm.id}`:"/api/farmer/farms"} method={farm?"PATCH":"POST"}>
  <Field name="name" label="Farm name" required defaultValue={farm?.name}/>
  <Field name="state" label="State / FCT" required><Select name="state" initial={farm?.state} values={NIGERIA_STATES.map(s=>({id:s,name:s}))}/></Field>
  <Field name="lga" label="Local government area" required defaultValue={farm?.lga}/>
  <Field name="community" label="Community / town" defaultValue={farm?.community||""}/>
+ <Field name="areaHectares" label="Total farm area (hectares)" type="number" defaultValue={farm?.areaHectares}/>
+ <Field name="latitude" label="Latitude (private)"><input id="latitude" name="latitude" type="number" min="-90" max="90" step="0.000001" defaultValue={farm?.latitude}/></Field>
+ <Field name="longitude" label="Longitude (private)"><input id="longitude" name="longitude" type="number" min="-180" max="180" step="0.000001" defaultValue={farm?.longitude}/></Field>
  <Field name="locationNote" label="Location notes" defaultValue={farm?.locationNote||""} hint="Farm location is private and visible only to authorized SmartHub staff."/>
  </SubmitForm>}
 export function VerificationSubmit({eligible}:{eligible:boolean}){
@@ -42,7 +45,7 @@ export function VerificationSubmit({eligible}:{eligible:boolean}){
  async function send(){if(busy||!eligible||!window.confirm("Submit your farm details for review? Editing will be locked while under review."))return;setBusy(true);setError("");try{const r=await fetch("/api/farmer/verification",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.error||"Could not submit verification.");router.refresh();}catch(e){setError(e instanceof Error?e.message:"Could not submit verification.");}finally{setBusy(false)}}
  return <div className="agro-panel"><h2>Submit farm profile for verification</h2><p>SmartHub Operations will review your submitted farm details. Submission is not approval.</p><button className="agro-button" type="button" disabled={!eligible||busy} onClick={send}>{busy?"Submitting…":"Submit for verification"}</button>{!eligible&&<p className="agro-hint">Add your farm before submitting.</p>}{error&&<p role="alert" className="agro-error">{error}</p>}</div>
 }
-export type CropFormData={farmId:string;commodityId:string;variety:string;stage:"PLANNED"|"GROWING"|"HARVESTED"|"INACTIVE";plantingDate:string;expectedHarvestAt:string;estimatedQuantity:string;estimatedUnit:string;notes:string;updatedAt:string};
+export type CropFormData={farmId:string;commodityId:string;variety:string;stage:"PLANNED"|"GROWING"|"HARVESTED"|"INACTIVE";plantingDate:string;expectedHarvestAt:string;estimatedQuantity:string;estimatedUnit:string;notes:string;updatedAt:string;cultivationHectares?:string;plantingSeason?:string;actualHarvestAt?:string;actualHarvestQuantity?:string;actualHarvestUnit?:string};
 export function CropForm({farms,commodities,id,record}:{farms:Item[];commodities:Item[];id?:string;record?:CropFormData}){
  return <SubmitForm endpoint={id?`/api/farmer/crops/${id}`:"/api/farmer/crops"} method={id?"PATCH":"POST"} buttons={<><button className="agro-button" type="submit">{id?"Save Crop Changes":"Save Crop"}</button><Link className="action action-outline" href={id?`/farmer/my-supply/crops/${id}`:"/farmer/my-supply/crops"}>Cancel</Link></>}>
  {id?<><input type="hidden" name="updatedAt" value={record?.updatedAt||""}/><p className="agro-hint">The crop's original farm and commodity are retained to protect linked supply records.</p></>:<>
@@ -55,6 +58,11 @@ export function CropForm({farms,commodities,id,record}:{farms:Item[];commodities
  <Field name="expectedHarvestAt" label="Expected harvest date" type="date" defaultValue={record?.expectedHarvestAt}/>
  <Field name="estimatedQuantity" label="Estimated harvest quantity" type="number" defaultValue={record?.estimatedQuantity} hint="This is your estimate, not verified physical stock."/>
  <Field name="estimatedUnit" label="Estimated unit"><Select name="estimatedUnit" initial={record?.estimatedUnit} required={false} values={UNIT}/></Field>
+ <Field name="cultivationHectares" label="Cultivated area (hectares)" type="number" defaultValue={record?.cultivationHectares}/>
+ <Field name="plantingSeason" label="Planting season" defaultValue={record?.plantingSeason} hint="For example, 2026 wet season."/>
+ <Field name="actualHarvestAt" label="Actual harvest date" type="date" defaultValue={record?.actualHarvestAt}/>
+ <Field name="actualHarvestQuantity" label="Actual harvested quantity" type="number" defaultValue={record?.actualHarvestQuantity} hint="Farmer-reported production, not approved stock. Enter date, quantity and unit together."/>
+ <Field name="actualHarvestUnit" label="Actual harvest unit"><Select name="actualHarvestUnit" initial={record?.actualHarvestUnit} required={false} values={UNIT}/></Field>
  <Field name="notes" label="Crop notes" defaultValue={record?.notes}/>
  </SubmitForm>
 }
