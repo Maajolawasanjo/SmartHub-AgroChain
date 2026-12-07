@@ -22,6 +22,6 @@ export default async function MySupply(){
  return <PortalFrame role="FARMER" name={account.fullName} route="/farmer/my-supply" title="My Supply" subtitle="Manage growing crops, physically available produce, drafts and review status separately.">
   <div className="agro-toolbar"><Link className="action action-primary" href="/farmer/my-supply/crops/new">Add Crop</Link><Link className="action action-outline" href="/farmer/my-supply/available/new">Declare Available Supply</Link></div>
   <div className="agro-grid">{cards.map(c=><section className="agro-panel" key={c.title}><h2>{c.title}</h2><div className="agro-number">{c.count}</div><p>{c.detail}</p><Link className="action action-outline" href={c.href}>View records</Link></section>)}</div>
-  <div className="agro-alert">Expected harvest is not physical stock. Farmer-declared supply is not independently verified until SmartHub reviews it. Approval does not reserve stock or create an order.</div>
+  <div className="agro-alert">Expected harvest is not physical stock. Farmer-declared supply is not independently verified until SmartHub Agrochain reviews it. Approval does not reserve stock or create an order.</div>
  </PortalFrame>;
 }
