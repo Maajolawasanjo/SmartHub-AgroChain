@@ -29,6 +29,7 @@ export async function updateFarm(id:string,input:unknown){
   const v=await tx.farmerVerification.findUnique({where:{farmerId:account.id}});
   if(v && !(["DRAFT","MORE_INFO_REQUIRED","REJECTED"] as string[]).includes(v.status))
     throw new PublicError(409,"Farm changes are locked while verification is pending or approved. Contact Operations.");
+  if(value.areaHectares!==null&&await tx.farmerCrop.count({where:{farmId:id,farmerId:account.id,cultivationHectares:{gt:value.areaHectares}}}))throw new PublicError(409,"Farm area cannot be smaller than a recorded crop area.");
   const changed=await tx.farm.updateMany({where:{id,farmerId:account.id},data:value});
   if(changed.count!==1)throw new PublicError(404,"Farm not found.");
   await tx.auditEvent.create({data:{actorId:account.id,action:"FARM_UPDATED",subjectId:id}});
@@ -59,11 +60,13 @@ export async function createCrop(input:unknown){
   const value=cropInput.parse(input);
   return db.$transaction(async tx=>{
   await lockFarmer(tx,account.id);
-  if(!await tx.farm.findFirst({where:{id:value.farmId,farmerId:account.id}}))throw new PublicError(404,"Farm not found.");
+  const farm=await tx.farm.findFirst({where:{id:value.farmId,farmerId:account.id}});
+  if(!farm)throw new PublicError(404,"Farm not found.");
+  if(farm.areaHectares!==null&&value.cultivationHectares!==null&&value.cultivationHectares>Number(farm.areaHectares))throw new PublicError(400,"Cultivation area exceeds farm area.");
   if(!await tx.commodity.findFirst({where:{id:value.commodityId,active:true}}))throw new PublicError(400,"Select an active supported commodity.");
   const crop=await tx.farmerCrop.create({data:{farmerId:account.id,farmId:value.farmId,commodityId:value.commodityId,
     variety:value.variety||null,stage:value.stage,plantingDate:dateOrNull(value.plantingDate),expectedHarvestAt:dateOrNull(value.expectedHarvestAt),
-    estimatedQuantity:value.estimatedQuantity||null,estimatedUnit:value.estimatedUnit||null,notes:value.notes||null}});
+    estimatedQuantity:value.estimatedQuantity||null,estimatedUnit:value.estimatedUnit||null,cultivationHectares:value.cultivationHectares,plantingSeason:value.plantingSeason||null,actualHarvestAt:dateOrNull(value.actualHarvestAt),actualHarvestQuantity:value.actualHarvestQuantity,actualHarvestUnit:value.actualHarvestUnit||null,notes:value.notes||null}});
   await tx.auditEvent.create({data:{actorId:account.id,action:"CROP_CREATED",subjectId:crop.id}});
   return {id:crop.id};
   });
@@ -75,18 +78,19 @@ export async function updateCrop(id:string,input:unknown){
   const value=cropUpdateInput.parse(input);
   return db.$transaction(async tx=>{
     await lockFarmer(tx,account.id);
-    const existing=await tx.farmerCrop.findFirst({where:{id,farmerId:account.id}});
+    const existing=await tx.farmerCrop.findFirst({where:{id,farmerId:account.id},include:{farm:true}});
     if(!existing)throw new PublicError(404,"Crop not found.");
+    if(existing.farm.areaHectares!==null&&value.cultivationHectares!==null&&value.cultivationHectares>Number(existing.farm.areaHectares))throw new PublicError(400,"Cultivation area exceeds farm area.");
     if(existing.updatedAt.getTime()!==new Date(value.updatedAt).getTime())
       throw new PublicError(409,"This crop was changed elsewhere. Reload before saving your edits.");
     // A crop with declared physical supply cannot be reset to an unharvested stage.
-    if(existing.stage==="HARVESTED" && ["PLANNED","GROWING"].includes(value.stage) &&
+    if(["PLANNED","GROWING"].includes(value.stage) &&
       await tx.supplyDeclaration.count({where:{cropId:id,farmerId:account.id,status:{not:"WITHDRAWN"}}}))
       throw new PublicError(409,"This crop is linked to a supply declaration. Its harvested stage cannot be reversed.");
     const changed=await tx.farmerCrop.updateMany({where:{id,farmerId:account.id,updatedAt:existing.updatedAt},data:{
       variety:value.variety||null,stage:value.stage,plantingDate:dateOrNull(value.plantingDate),
       expectedHarvestAt:dateOrNull(value.expectedHarvestAt),estimatedQuantity:value.estimatedQuantity||null,
-      estimatedUnit:value.estimatedUnit||null,notes:value.notes||null,
+      estimatedUnit:value.estimatedUnit||null,cultivationHectares:value.cultivationHectares,plantingSeason:value.plantingSeason||null,actualHarvestAt:dateOrNull(value.actualHarvestAt),actualHarvestQuantity:value.actualHarvestQuantity,actualHarvestUnit:value.actualHarvestUnit||null,notes:value.notes||null,
     }});
     if(changed.count!==1)throw new PublicError(409,"This crop changed while you were editing. Reload and try again.");
     await tx.auditEvent.create({data:{actorId:account.id,action:"CROP_UPDATED",subjectId:id}});
