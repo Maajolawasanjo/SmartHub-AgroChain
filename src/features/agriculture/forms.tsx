@@ -26,7 +26,7 @@ function SubmitForm({endpoint,method="POST",children,buttons}:{endpoint:string;m
   }catch{setError("Connection failed. Your entries are still in the form; please try again.");}
   finally{setBusy(false);}
  }
- return <form className="agro-panel agro-form" onSubmit={submit}><div className="agro-form-grid">{children}</div><div className="agro-actions">{buttons??<button className="agro-button" type="submit" disabled={busy}>{busy?"Saving…":"Save"}</button>}</div>
+ return <form className="agro-panel agro-form" onSubmit={submit}><div className="agro-form-grid">{children}</div><fieldset disabled={busy} className="agro-actions">{buttons??<button className="agro-button" type="submit" disabled={busy}>{busy?"Saving…":"Save"}</button>}</fieldset>
  {error&&<p role="alert" className="agro-error">{error}</p>}{success&&<p role="status" className="agro-success">{success}</p>}
  </form>;
 }
@@ -66,7 +66,7 @@ export function CropForm({farms,commodities,id,record}:{farms:Item[];commodities
  <Field name="notes" label="Crop notes" defaultValue={record?.notes}/>
  </SubmitForm>
 }
-export type SupplyFormData={farmId:string;commodityId:string;cropId:string;variety:string;quantity:string;unit:string;packaging:string;harvestDate:string;reportedCondition:string;storageNote:string;notes:string};
+export type SupplyFormData={farmId:string;commodityId:string;cropId:string;variety:string;quantity:string;unit:string;packaging:string;harvestDate:string;reportedCondition:string;storageNote:string;notes:string;updatedAt?:string};
 export function SupplyForm({farms,commodities,crops,record,id}:{farms:Item[];commodities:Item[];crops:CropItem[];record?:SupplyFormData;id?:string}){
  const [farmId,setFarmId]=useState(record?.farmId||"");
  const [commodityId,setCommodityId]=useState(record?.commodityId||"");
@@ -74,6 +74,7 @@ export function SupplyForm({farms,commodities,crops,record,id}:{farms:Item[];com
  const availableCrops=crops.filter(c=>c.farmId===farmId&&c.commodityId===commodityId);
  return <><div className="agro-alert">Only declare produce that physically exists and is currently available. Estimated future harvests are recorded as crops, not stock. Your declaration is farmer-reported until reviewed.</div>
  <SubmitForm endpoint={id?`/api/farmer/supplies/${id}`:"/api/farmer/supplies"} method={id?"PATCH":"POST"} buttons={<><button className="agro-button agro-secondary" type="submit" name="action" value="draft">Save draft</button><button className="agro-button" type="submit" name="action" value="submit">Submit for review</button><Link href="/farmer/my-supply/available" className="action action-outline">Cancel</Link></>}>
+ {id&&<input type="hidden" name="updatedAt" value={record?.updatedAt||""}/>}
  <Field name="farmId" label="Farm / supply location" required><select id="farmId" name="farmId" required value={farmId} onChange={e=>{setFarmId(e.target.value);setCropId("");}}><option value="">Select a farm</option>{farms.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></Field>
  <Field name="commodityId" label="Commodity" required><select id="commodityId" name="commodityId" required value={commodityId} onChange={e=>{setCommodityId(e.target.value);setCropId("");}}><option value="">Select a commodity</option>{commodities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
  <Field name="cropId" label="Source crop (optional)"><select id="cropId" name="cropId" value={cropId} onChange={e=>setCropId(e.target.value)}><option value="">Existing stock / no crop record</option>{availableCrops.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
