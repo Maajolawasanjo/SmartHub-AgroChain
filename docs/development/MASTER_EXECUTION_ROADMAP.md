@@ -282,6 +282,10 @@ Implementation, repository changes, schema, tests and verification: development 
 | 2026-12-07 | MP-01 | Added production-only APP_BASE_URL, PRODUCTION_BASE_URL and SMART_HUB_PRODUCTION_SUPABASE_REF in Vercel | Vercel create response: 3 created, 0 failed | Redeploy and verify runtime; internal keys and preview isolation remain open |
 | 2026-12-07 | MP-02 | Reviewed migration safety gate and production preflight | scripts/release/require-migration-url.mjs and check-production-preflight.mjs | Requires target-specific approval and backup/restore evidence; no migration executed |
 
+| 2026-12-07 | MP-01 | Restricted DATABASE_URL, DIRECT_URL and SUPABASE_SECRET_KEY to production for future deployments | Vercel settings updated and re-read | Existing preview deployments and credential rotation still require review; isolated staging not yet provisioned |
+| 2026-12-07 | MP-00 | Compared gap-closure branch against main | 25 ahead, 2 behind at b0ad814; 19 changed files including 2 migrations | Review and test before merge; preserve roadmap commits |
+| 2026-12-07 | MP-01 | Confirmed production build READY after base URL configuration | b0ad814 / dpl_6qASdzPVAvnqdb6piC4GHcjS3j9v | Runtime SQL still unverified |
+
 ## Next action
 
 MP-01: finish safe environment configuration and isolate preview; MP-00: validate unmerged procurement work. Prepare migration plan and approval evidence before MP-02. No database write or financial activation is authorized by this roadmap alone.
