@@ -170,6 +170,8 @@ export async function reviewDeliveryIssue(issueId:string,input:unknown){
    await tx.deliveryEvent.create({data:{shipmentId:shipment.id,actorId:account.id,kind:"ISSUE_REVIEWED",evidenceId:evidence.id,note:"Recovered original reserved goods: "+value.note}});
    const remaining=await tx.deliveryIssue.count({where:{shipment:{planId:shipment.planId},status:{not:"RESOLVED"}}});
    if(!remaining){await tx.fulfillmentPlan.update({where:{id:shipment.planId},data:{status:"ACTIVE"}});if(order.status==="DELIVERY_REVIEW"){await tx.order.update({where:{id:order.id},data:{status:"FULFILLING",version:{increment:1}}});await tx.orderStatusEvent.create({data:{orderId:order.id,actorId:account.id,status:"FULFILLING",note:"Documented shortage recovery; original reservations retained."}});}}
+   const owners=await tx.buyerMembership.findMany({where:{organizationId:order.organizationId,role:"OWNER"},select:{accountId:true}});
+   await publishInboxEvent(tx,{eventKey:"shortage:"+issueId+":recovered",eventType:"DELIVERY_SHORTAGE_RECOVERED",actorId:account.id,subjectId:shipment.id,recipients:owners.map(m=>({accountId:m.accountId,category:"LOGISTICS",title:"Shortage recovery recorded",body:"Original reserved goods were recovered. Further delivery requires a new receipt.",actionPath:"/dashboard/shipments/"+shipment.id}))});
    await audit(tx,account.id,issueId,"DELIVERY_SHORTAGE_RECOVERED",{orderId:order.id,evidenceId:evidence.id});
    return {id:updated.id,status:updated.status};
   }
