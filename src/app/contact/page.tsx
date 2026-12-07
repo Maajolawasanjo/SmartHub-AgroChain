@@ -13,7 +13,7 @@ export default async function Contact({searchParams}:{searchParams:Promise<{inte
   <section className="container contact-editorial">
    <div className="contact-editorial-intro"><div><Eyebrow>Contact SmartHub Agrochain</Eyebrow><h1>Let's <em>talk.</em></h1></div><p>Tell us what you need. We're here to discuss sourcing, farm participation and collaboration.</p></div>
    <section id="contact-form" aria-label="Send a message"><ContactForm enabled={enabled} siteKey={siteKey} interest={p.interest??"other"} product={product}/></section>
-   <div className="contact-editorial-note"><span>Looking for a quick answer?</span><Link href="/faq">Frequently asked questions ↗</Link><Link href="/help">Help centre ↗</Link></div>
+   <div id="contact-options" className="contact-editorial-note"><span>Looking for a quick answer?</span><Link href="/faq">Frequently asked questions ↗</Link><Link href="/help">Help centre ↗</Link></div>
   </section>
  </div></PublicShell>;
 }
