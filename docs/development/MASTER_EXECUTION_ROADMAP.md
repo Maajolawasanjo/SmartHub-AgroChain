@@ -72,8 +72,8 @@ MP-01 and MP-00 first (in parallel where safe), then MP-02 and MP-03, then MP-04
 
 ### MP-01: Infrastructure and security
 
-- [ ] Verify Vercel environment names and targets
-- [ ] Configure APP_BASE_URL, PRODUCTION_BASE_URL and production Supabase ref
+- [x] Verify Vercel environment names and targets (initial import: production and preview; isolation remains open)
+- [x] Configure APP_BASE_URL, PRODUCTION_BASE_URL and production Supabase ref
 - [ ] Generate and securely store recovery, contact and bank encryption keys
 - [ ] Rotate exposed credentials
 - [ ] Isolate staging and preview from production
@@ -278,6 +278,9 @@ Implementation, repository changes, schema, tests and verification: development 
 |---|---|---|---|---|
 | 2026-12-07 | MP-01 | Supabase management SQL passed; empty public schema | Project jlhkwbmtiwrxdczbvfzu; Vercel READY baseline above | Verify runtime credentials, configure remaining variables and prepare approved migrations |
 | 2026-12-07 | MP-00 | Existing gap register reviewed | phase-03e-gap-closure baseline head above | Validate unmerged changes and resolve open gaps |
+
+| 2026-12-07 | MP-01 | Added production-only APP_BASE_URL, PRODUCTION_BASE_URL and SMART_HUB_PRODUCTION_SUPABASE_REF in Vercel | Vercel create response: 3 created, 0 failed | Redeploy and verify runtime; internal keys and preview isolation remain open |
+| 2026-12-07 | MP-02 | Reviewed migration safety gate and production preflight | scripts/release/require-migration-url.mjs and check-production-preflight.mjs | Requires target-specific approval and backup/restore evidence; no migration executed |
 
 ## Next action
 
