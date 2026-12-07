@@ -472,6 +472,9 @@ model Farm {
   lga          String   @db.VarChar(120)
   community    String?  @db.VarChar(160)
   locationNote String?  @db.VarChar(500)
+  areaHectares Decimal? @db.Decimal(12,3)
+  latitude     Decimal? @db.Decimal(9,6)
+  longitude    Decimal? @db.Decimal(9,6)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   farmer       Account  @relation("FarmerFarms", fields: [farmerId], references: [id], onDelete: Restrict)
@@ -524,6 +527,11 @@ model FarmerCrop {
   stage             CropStage @default(GROWING)
   plantingDate      DateTime? @db.Date
   expectedHarvestAt DateTime? @db.Date
+  cultivationHectares Decimal? @db.Decimal(12,3)
+  plantingSeason String? @db.VarChar(80)
+  actualHarvestAt DateTime? @db.Date
+  actualHarvestQuantity Decimal? @db.Decimal(18,3)
+  actualHarvestUnit String? @db.VarChar(30)
   estimatedQuantity Decimal?  @db.Decimal(18,3)
   estimatedUnit     String?   @db.VarChar(30)
   notes             String?   @db.VarChar(2000)
