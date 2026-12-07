@@ -20,9 +20,9 @@ export default async function MatchingCase({params}:{params:Promise<{id:string}>
  const verifiedIds=new Set(verified.map(v=>v.farmerId));
  const eligible=new Map<string,{id:string;label:string;maximum:string}[]>();
  for(const line of request.lines){
-  const options=available.filter(s=>verifiedIds.has(s.farmerId)&&s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)&&(!s.supplyLot||(s.supplyLot.status==="AVAILABLE"&&s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity).gt(0)))).map(s=>({
+  const options=available.filter(s=>!line.matchProposals.some(m=>m.supplyId===s.id)&&verifiedIds.has(s.farmerId)&&s.commodityId===line.commodityId&&s.unit===line.unit&&s.qualityAssessments.length>0&&s.qualityAssessments[0].observedUnit===s.unit&&(!line.specificationId||s.qualityAssessments[0].specificationId===line.specificationId)&&(!s.supplyLot||(s.supplyLot.status==="AVAILABLE"&&s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity).gt(0)))).map(s=>({
    id:s.id,label:s.farmer.fullName+" · supply "+s.id.slice(0,8)+" · "+s.quantity.toString()+" "+s.unit,
-   maximum:(s.supplyLot?s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity):s.qualityAssessments[0].observedQuantity).toString()+" "+s.unit
+   maximum:[line.quantity,s.quantity,s.qualityAssessments[0].observedQuantity,...(s.supplyLot?[s.supplyLot.quantity.sub(s.supplyLot.reservedQuantity).sub(s.supplyLot.consumedQuantity)]:[])].reduce((a,b)=>a.lt(b)?a:b).toString()+" "+s.unit
   }));
   eligible.set(line.id,options);
  }
