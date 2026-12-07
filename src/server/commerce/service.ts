@@ -60,6 +60,16 @@ async function verifiedMatch(tx:Tx,id:string,requestId:string){
  const result=await validateCandidate(tx,match.requestLineId,match.supplyId,match.quantity);
  return {match,...result};
 }
+async function validateRevisionSupply(tx:Tx,lines:{matchId:string;quantity:Prisma.Decimal}[],requestId:string){
+ const totals=new Map<string,Prisma.Decimal>();
+ for(const line of lines){
+  const {match,supply,assessment}=await verifiedMatch(tx,line.matchId,requestId);
+  if(!line.quantity.eq(match.quantity))conflict("Quotation quantity no longer matches the farmer's response.");
+  const total=(totals.get(supply.id)||new Prisma.Decimal(0)).add(line.quantity);
+  if(total.gt(supply.quantity)||total.gt(assessment.observedQuantity)||(supply.supplyLot&&total.gt(supply.supplyLot.quantity.sub(supply.supplyLot.reservedQuantity).sub(supply.supplyLot.consumedQuantity))))conflict("Combined quotation quantities exceed available supply.");
+  totals.set(supply.id,total);
+ }
+}
 export async function createMatch(input:unknown){
  const value=proposeMatch.parse(input);const {account,db}=await operations();
  if(account.role!=="OPERATIONS")throw new PublicError(403,"An Operations reviewer must propose sourcing candidates.");
@@ -130,7 +140,7 @@ export async function saveQuotation(input:unknown){
    const lineTotal=match.quantity.mul(unitPrice).toDecimalPlaces(2,Prisma.Decimal.ROUND_HALF_UP);
    if(lineTotal.lte(0)||lineTotal.gt("9999999999999999.99"))invalid("Quote line exceeds supported monetary precision.");
    const allocated=(quantitiesBySupply.get(supply.id)||new Prisma.Decimal(0)).add(match.quantity);
-   if(allocated.gt(supply.quantity)||allocated.gt(assessment.observedQuantity))conflict("Multiple proposed quote lines exceed observed quantity of the same supply.");
+   if(allocated.gt(supply.quantity)||allocated.gt(assessment.observedQuantity)||(supply.supplyLot&&allocated.gt(supply.supplyLot.quantity.sub(supply.supplyLot.reservedQuantity).sub(supply.supplyLot.consumedQuantity))))conflict("Multiple proposed quote lines exceed observed quantity of the same supply.");
    quantitiesBySupply.set(supply.id,allocated);
    rows.push({requestLineId:line.id,matchId:match.id,description:line.commodityName,quantity:match.quantity,unit:match.unit,unitPriceNgn:unitPrice,totalNgn:lineTotal});
    grand=grand.add(lineTotal);
@@ -187,7 +197,7 @@ export async function transitionQuote(id:string,input:unknown){
    conflict("Quotation validity is too short or expired. Prepare a revised draft.");
   if(["submit","approve","issue"].includes(value.action)){
    if(quote.request.status!=="SOURCING_IN_PROGRESS")conflict("The sourcing request is not active.");
-   for(const line of revision.lines)await verifiedMatch(tx,line.matchId,quote.requestId);
+   await validateRevisionSupply(tx,revision.lines,quote.requestId);
   }
   const to={submit:"PENDING_APPROVAL",approve:"APPROVED",reject:"REJECTED",issue:"ISSUED",expire:"EXPIRED"} as const;
   const kind={submit:"APPROVAL_REQUESTED",approve:"APPROVED",reject:"CHANGES_REQUESTED",issue:"ISSUED",expire:"EXPIRED"} as const;
@@ -214,7 +224,7 @@ export async function decideQuote(id:string,input:unknown){
   const revision=await tx.quoteRevision.findUnique({where:{quoteId_number:{quoteId:id,number:quote.currentRevision}}});
   if(!revision||!revision.issuedAt)conflict("Quotation was not officially issued.");
   if(revision.validUntil.getTime()<=Date.now())conflict("Quotation expired. Request a fresh quotation from SmartHub.");
-  if(value.decision==="accept"){const lines=await tx.quoteLine.findMany({where:{revisionId:revision.id}});if(!lines.length)conflict("Quotation has no items.");for(const line of lines)await verifiedMatch(tx,line.matchId,quote.requestId);}
+  if(value.decision==="accept"){const lines=await tx.quoteLine.findMany({where:{revisionId:revision.id}});if(!lines.length)conflict("Quotation has no items.");await validateRevisionSupply(tx,lines,quote.requestId);}
   const decision=value.decision==="accept"?"ACCEPTED":"DECLINED";
   const changed=await tx.quotation.updateMany({where:{id,status:"ISSUED",version:quote.version},data:{status:decision,version:{increment:1},buyerDecidedAt:new Date()}});
   if(changed.count!==1)conflict("Another buyer action changed the quotation.");
