@@ -33,12 +33,15 @@ test("authentication pages use the shared flow and staff governance pages use se
    assert.ok(content.includes("requireSuperAdminPage") || path==="/admin/staff/new",path);
    continue;
   }
-  assert.ok(content.includes("<AuthPage route=") || ["/auth/redirect","/account/status","/forgot-password/sent","/reset-password/success"].includes(path),path);
+  assert.ok(content.includes("<AuthPage route=") || ["/auth/redirect","/account/status","/account/help","/forgot-password/sent","/reset-password/success"].includes(path),path);
  }
 });
 test("production preview registry is inaccessible",()=>{
  const preview=source("src/app/auth-preview/page.tsx");
- assert.match(preview,/NODE_ENV===\"production\"/);
+ assert.match(preview,/if\(!uiPreviewAvailable\(\)\)notFound\(\)/);
+ const policy=source("src/server/auth/ui-preview.ts");
+ assert.match(policy,/return process\.env\.NODE_ENV==="development";/);
+ assert.doesNotMatch(policy,/authConfigReady|SMARTHUB_UI_PREVIEW/);
  assert.match(preview,/notFound\(\)/);
  assert.match(source("src/features/auth/components/auth-experience.tsx"),/previewEnabled/);
 });
@@ -48,9 +51,11 @@ test("no success claims or backend actions from frontend forms",()=>{
  for(const bad of ["signInWithPassword","verifyOtp(","updateUser(","deleteUser(","admin.createUser(","localStorage.setItem("])assert.ok(!form.includes(bad),`Unexpected backend or local-auth shortcut: ${bad}`);
 });
 test("auth signup has approved registration fields and no privileged self-registration",()=>{
- const form=source("src/features/auth/components/auth-forms.tsx");
- for(const field of ["Farm name","FCT","Email address","Confirm password","Nigerian mobile","Terms of Service","Privacy Notice"])assert.ok(form.includes(field),`Missing ${field}`);
+ const form=source("src/features/auth/components/signup-wizard.tsx");
+ for(const field of ["Farm name","FCT","Email address","Confirm password","Phone number","Terms of Service","Privacy Notice"])assert.ok(form.includes(field),`Missing ${field}`);
+ assert.match(form,/\["buyer","farmer"\] as const/);
  assert.ok(!form.includes('option value="SUPER_ADMIN"'));
+ assert.match(form,/validateSignup\(candidate\)/);
 });
 test("security-critical browser actions are explicitly unavailable",()=>{
  const experience=source("src/features/auth/components/auth-experience.tsx");
