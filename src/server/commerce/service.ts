@@ -243,3 +243,24 @@ export async function decideQuote(id:string,input:unknown){
   return {id,status:decision};
  });
 }
+
+export async function closeOpportunity(id:string,input:unknown){
+ uid.parse(id);const {reason}=closeMatch.parse(input);const {account,db}=await operations();
+ if(account.role!=="OPERATIONS")throw new PublicError(403,"Assigned Operations reviewer required.");
+ return atomic(db,async tx=>{
+  const match=await tx.matchProposal.findUnique({where:{id},include:{requestLine:true,supply:{select:{farmerId:true}}}});
+  if(!match)throw new PublicError(404,"Opportunity not found.");
+  await ensureAssigned(tx,match.requestLine.requestId,account.id);
+  if(!["CANDIDATE","INVITED","INTERESTED"].includes(match.status))conflict("This opportunity is already closed or declined.");
+  const quote=await tx.quotation.findUnique({where:{requestId:match.requestLine.requestId}});
+  if(quote&&["PENDING_APPROVAL","APPROVED","ISSUED","ACCEPTED"].includes(quote.status)){
+   const revision=await tx.quoteRevision.findUnique({where:{quoteId_number:{quoteId:quote.id,number:quote.currentRevision}}});
+   if(revision&&await tx.quoteLine.count({where:{revisionId:revision.id,matchId:id}}))conflict("Resolve the active quotation before closing this supplier match.");
+  }
+  const changed=await tx.matchProposal.updateMany({where:{id,status:match.status},data:{status:"CLOSED",closedAt:new Date(),closureReason:reason}});
+  if(changed.count!==1)conflict("Opportunity changed. Refresh.");
+  await audit(tx,account.id,id,"MATCH_CLOSED",{reason});
+  if(match.status!=="CANDIDATE")await publishInboxEvent(tx,{eventKey:"match:"+id+":closed",eventType:"MATCH_CLOSED",actorId:account.id,subjectId:id,recipients:[{accountId:match.supply.farmerId,category:"PROCUREMENT",title:"Opportunity closed",body:reason,actionPath:"/farmer/opportunities"}]});
+  return {id,status:"CLOSED"};
+ });
+}
