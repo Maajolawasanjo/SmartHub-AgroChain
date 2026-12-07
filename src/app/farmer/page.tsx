@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 export default async function FarmerDashboard(){
  const {account,db}=await requirePortal("FARMER");
  const today=new Date();
- const [verification,farms,crops,supplies,approved,pending,activeTransactions,matchedOpportunities,settlements,recent,needsChanges]=await Promise.all([
+ const [verification,farms,crops,supplies,approved,pending,activeTransactions,matchedOpportunities,settlements,recent,needsChanges,nextHarvest]=await Promise.all([
   db.farmerVerification.findUnique({where:{farmerId:account.id}}),
   db.farm.count({where:{farmerId:account.id}}),
   db.farmerCrop.count({where:{farmerId:account.id}}),
@@ -19,10 +19,11 @@ export default async function FarmerDashboard(){
    {status:{in:["PAYMENT_VERIFIED","PAYMENT_REVIEW","DELIVERY_REVIEW","FULFILLING"]}}
   ]}}),
   // Only open, eligible Operations invitations count as actionable matched opportunities.
-  db.matchProposal.count({where:{supply:{farmerId:account.id},status:"INVITED",requestLine:{request:{status:"SOURCING_IN_PROGRESS"}}}}),
+  db.matchProposal.count({where:{supply:{farmerId:account.id},status:"INVITED",requestLine:{request:{status:"SOURCING_IN_PROGRESS"}},OR:[{responseDueAt:null},{responseDueAt:{gt:today}}]}}),
   db.supplierObligation.count({where:{farmerId:account.id,status:{in:["PENDING_APPROVAL","APPROVED","TRANSFER_PENDING","REVIEW_REQUIRED"]}}}),
   db.supplyDeclaration.findMany({where:{farmerId:account.id,status:{not:"WITHDRAWN"}},orderBy:{updatedAt:"desc"},take:5,include:{commodity:{select:{name:true}}}}),
   db.supplyDeclaration.count({where:{farmerId:account.id,status:{in:["MORE_INFO_REQUIRED","REJECTED"]}}}),
+  db.farmerCrop.findFirst({where:{farmerId:account.id,expectedHarvestAt:{gte:today},stage:{notIn:["HARVESTED","INACTIVE"]}},orderBy:{expectedHarvestAt:"asc"},select:{expectedHarvestAt:true,commodity:{select:{name:true}}}}),
  ]);
 
  const status=verification?.status||"PROFILE_INCOMPLETE";
@@ -37,5 +38,5 @@ export default async function FarmerDashboard(){
  if(status!=="VERIFIED")attention.push({label:status==="PENDING_REVIEW"?"Verification pending":"Farm verification",description:status==="PENDING_REVIEW"?"Your details are awaiting review.":"Complete or update your verification details.",href:"/farmer/kyc"});
  if(needsChanges)attention.push({label:needsChanges+" supply record(s) need attention",description:"Review the feedback and make the required corrections.",href:"/farmer/my-supply/review-status"});
  if(matchedOpportunities)attention.push({label:matchedOpportunities+" new opportunities",description:"Review invitations awaiting your response.",href:"/farmer/opportunities"});
- return <PortalFrame role="FARMER" name={account.fullName} route="/farmer" title="Dashboard"><FarmerOverview name={account.fullName} counts={[approved,matchedOpportunities,activeTransactions,settlements]} recent={recent.map(s=>({id:s.id,commodity:s.commodity.name,quantity:s.quantity.toString(),unit:s.unit,status:s.status,updated:s.updatedAt.toLocaleDateString("en-NG")}))} attention={attention} primary={primary}/></PortalFrame>;
+ return <PortalFrame role="FARMER" name={account.fullName} route="/farmer" title="Dashboard"><FarmerOverview name={account.fullName} counts={[approved,matchedOpportunities,activeTransactions,settlements]} recent={recent.map(s=>({id:s.id,commodity:s.commodity.name,quantity:s.quantity.toString(),unit:s.unit,status:s.status,updated:s.updatedAt.toLocaleDateString("en-NG")}))} attention={attention} primary={primary} nextHarvest={nextHarvest?.expectedHarvestAt?{commodity:nextHarvest.commodity.name,date:nextHarvest.expectedHarvestAt.toLocaleDateString("en-NG",{timeZone:"UTC"})}:null}/></PortalFrame>;
 }
