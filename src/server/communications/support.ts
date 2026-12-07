@@ -149,9 +149,9 @@ async function trustedSupportReader(expected:{id:string;role:string}){
  const staffView=await canReadPrivilegedSupportCases(ctx);
  return {ctx,staffView};
 }
-export async function supportCaseList(account:{id:string;role:string},filter:{q?:string;status?:"OPEN"|"IN_PROGRESS"|"AWAITING_CUSTOMER"|"RESOLVED"|"CLOSED"}={}){
+export async function supportCaseList(account:{id:string;role:string},filter:{q?:string;category?:z.infer<typeof category>;status?:"OPEN"|"IN_PROGRESS"|"AWAITING_CUSTOMER"|"RESOLVED"|"CLOSED"}={}){
  const {ctx,staffView}=await trustedSupportReader(account);
- return ctx.db.supportCase.findMany({where:{...(staffView?{}:{openedById:ctx.account.id}),...(filter.status?{status:filter.status}:{}),...(filter.q?{OR:[{subject:{contains:filter.q,mode:"insensitive"}},{reference:{contains:filter.q,mode:"insensitive"}}]}:{})},
+ return ctx.db.supportCase.findMany({where:{...(staffView?{}:{openedById:ctx.account.id}),...(filter.status?{status:filter.status}:{}),...(filter.category?{category:filter.category}:{}),...(filter.q?{OR:[{subject:{contains:filter.q,mode:"insensitive"}},{reference:{contains:filter.q,mode:"insensitive"}}]}:{})},
   orderBy:{updatedAt:"desc"},take:80,
   select:{id:true,reference:true,openedById:true,assignedToId:true,category:true,subject:true,status:true,updatedAt:true,
    openedBy:{select:{fullName:true}}}});
