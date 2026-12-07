@@ -44,8 +44,9 @@ export const supplyInput=z.object({
   variety:optionalText(120), quantity, unit:z.enum(units), packaging:optionalText(160),
   harvestDate:date, reportedCondition:z.string().trim().min(2).max(160),
   storageNote:optionalText(1000), notes:optionalText(2000),
-  action:z.enum(["draft","submit"]),
+  action:z.enum(["draft","submit"]), updatedAt:z.iso.datetime({offset:true}).optional(),
 }).superRefine((v,ctx)=>{
+  if(v.harvestDate&&v.harvestDate>new Date().toISOString().slice(0,10))ctx.addIssue({code:"custom",path:["harvestDate"],message:"Harvest date cannot be in the future."});
   if(v.unit==="BAG" && (!v.packaging || v.packaging.trim().length<5))
     ctx.addIssue({code:"custom",path:["packaging"],message:"For bags, describe each package's net weight and units."});
 });
