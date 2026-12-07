@@ -5,7 +5,10 @@ const read = p => readFileSync(p,"utf8");
 const css = read("src/styles/public-editorial.css");
 test("public navigation keeps every destination and a mobile sourcing action",()=>{
  const h=read("src/components/site-header.tsx");
- for(const route of ["/product","/how-it-works","/for-buyers","/for-farmers","/products","/about","/help","/partnerships","/insights","/contact","/login","/contact?interest=buyer"])assert.ok(h.includes(route),route);
+ for(const route of ["/product","/how-it-works","/for-buyers","/for-farmers","/products","/about","/partnerships","/insights","/contact","/login","/signup"])assert.ok(h.includes(route),route);
+ const footer=read("src/components/site-footer.tsx");
+ for(const route of ["/help","/contact?interest=buyer"])assert.ok(footer.includes(route),route);
+ assert.match(h,/className="public-menu-cta" href="\/signup"/);
  assert.match(h,/className="public-menu-cta"/);
  assert.match(h,/<details className="public-mobile-menu">/);
  assert.match(css,/@media \(max-width: 1220px\)/);
