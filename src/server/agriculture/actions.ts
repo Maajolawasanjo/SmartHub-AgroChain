@@ -137,9 +137,12 @@ export async function createSupply(input:unknown){
 export async function changeSupply(id:string,input:unknown){
   const {account,db}=await requireActor("FARMER");
   const value=supplyInput.parse(input);
-  await validateSupplyLinks(db,account.id,value);
+  z.uuid().parse(id);
+  return db.$transaction(async tx=>{
+  await lockFarmer(tx,account.id);
+  await validateSupplyLinks(tx,account.id,value);
   if(value.action==="submit"){
-    const v=await db.farmerVerification.findUnique({where:{farmerId:account.id}});
+    const v=await tx.farmerVerification.findUnique({where:{farmerId:account.id}});
     if(v?.status!=="VERIFIED")throw new PublicError(409,"Your farmer verification must be approved before submitting supply for review.");
   }
     const existing=await tx.supplyDeclaration.findFirst({where:{id,farmerId:account.id}});
