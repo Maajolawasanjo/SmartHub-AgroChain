@@ -56,7 +56,7 @@ export async function lockOrder(tx:Tx,id:string){
 export function orderSafeForSupplierSettlement(order:Awaited<ReturnType<typeof lockOrder>>){
  if(order.status!=="COMPLETED"||order.paymentObligation?.status!=="PAID"||order.fulfillmentPlan?.status!=="COMPLETED")
   conflict("A fully received and cleanly paid buyer order is required for supplier settlement.");
- if(order.fulfillmentPlan.shipments.some(s=>s.issue!==null)||order.paymentObligation.refunds.some(r=>r.status!=="REJECTED"))
+ if(order.fulfillmentPlan.shipments.some(s=>s.issue!==null&&s.issue.status!=="RESOLVED")||order.paymentObligation.refunds.some(r=>r.status!=="REJECTED"))
   conflict("Unresolved delivery or buyer refund cases prohibit supplier payout.");
 }
 export async function reviewerScope(tx:Tx,orderId:string,accountId:string){
