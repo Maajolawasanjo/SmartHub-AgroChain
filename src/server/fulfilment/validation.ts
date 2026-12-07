@@ -30,6 +30,6 @@ export const reportIssue=z.strictObject({
  description:z.string().trim().min(15).max(2000)
 });
 export const reviewIssue=z.strictObject({
- action:z.enum(["UNDER_REVIEW","RESOLUTION_REQUIRED"]),
- note:z.string().trim().min(20).max(2000)
+ action:z.enum(["UNDER_REVIEW","RESOLUTION_REQUIRED","RESOLVED"]),
+ note:z.string().trim().min(20).max(2000), evidenceId:id.optional()
 });

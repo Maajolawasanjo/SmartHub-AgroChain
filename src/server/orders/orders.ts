@@ -1,6 +1,7 @@
 import "server-only";
 import {randomUUID} from "node:crypto";
 import {Prisma} from "@/generated/prisma/client";
+import {publishInboxEvent} from "@/server/communications/inbox";
 import {PublicError} from "@/server/auth/http";
 import {orderCreate,orderId,orderRelease} from "./validation";
 import {transact,requireOperator,lockActor,inspectionEligibility,lockLot,assignedRequest,audit,conflict} from "./common";
@@ -80,6 +81,9 @@ export async function createPendingOrder(input:unknown){
   await tx.orderStatusEvent.create({data:{orderId:order.id,actorId:account.id,status:"PENDING_PAYMENT",
    note:"Operations reserved verified physical supply against a buyer-accepted quotation; no payment verified."}});
   await audit(tx,account.id,order.id,"PENDING_ORDER_CREATED",{quoteId:quote.id,revisionId:revision.id,holdExpiresAt:holdExpiry.toISOString()});
+  const members=await tx.buyerMembership.findMany({where:{organizationId:order.organizationId},select:{accountId:true}});
+  const farmers=[...new Set(revision.lines.map(l=>l.match.supply.farmerId))];
+  await publishInboxEvent(tx,{eventKey:"order:"+order.id+":created",eventType:"ORDER_CREATED",actorId:account.id,subjectId:order.id,recipients:[...members.map(m=>({accountId:m.accountId,category:"PROCUREMENT" as const,title:"Order ready for payment",body:reference,actionPath:"/dashboard/orders/"+order.id})),...farmers.map(accountId=>({accountId,category:"PROCUREMENT" as const,title:"Provisional supply allocation",body:reference+" awaits buyer payment.",actionPath:"/farmer/orders"}))]});
   return {id:order.id,reference,status:order.status,existing:false};
  });
 }
@@ -126,6 +130,10 @@ export async function releasePendingOrder(id:string,input:unknown){
   await tx.paymentObligation.updateMany({where:{orderId:id,status:"UNPAID"},data:{status:"CANCELLED"}});
   await tx.orderStatusEvent.create({data:{orderId:id,actorId:account.id,status,note:value.reason}});
   await audit(tx,account.id,id,"ORDER_"+status,{lots:lotIds,releasedReservations:reservations.length});
+  const members=await tx.buyerMembership.findMany({where:{organizationId:order.organizationId},select:{accountId:true}});
+  const sources=await tx.orderLine.findMany({where:{orderId:id},select:{lot:{select:{supply:{select:{farmerId:true}}}}}});
+  const farmers=[...new Set(sources.map(l=>l.lot.supply.farmerId))];
+  await publishInboxEvent(tx,{eventKey:"order:"+id+":"+status,eventType:"ORDER_"+status,actorId:account.id,subjectId:id,recipients:[...members.map(m=>({accountId:m.accountId,category:"PROCUREMENT" as const,title:"Order "+status.toLowerCase(),body:order.reference,actionPath:"/dashboard/orders/"+id})),...farmers.map(accountId=>({accountId,category:"PROCUREMENT" as const,title:"Supply allocation released",body:order.reference+" "+status.toLowerCase(),actionPath:"/farmer/orders"}))]});
   return {id,status,version:order.version+1};
  });
 }

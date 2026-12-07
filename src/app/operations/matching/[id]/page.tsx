@@ -2,7 +2,7 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {z} from "zod";
 import {PortalFrame,requirePortal,StateTag} from "@/components/agriculture/portal-frame";
-import {MatchBuilder,ActionButton,QuoteBuilder} from "@/features/commerce/commerce-actions";
+import {MatchBuilder,OpportunityLifecycleForm,QuoteBuilder} from "@/features/commerce/commerce-actions";
 export const dynamic="force-dynamic";
 export const metadata={robots:{index:false,follow:false}};
 export default async function MatchingCase({params}:{params:Promise<{id:string}>}){
@@ -26,13 +26,13 @@ export default async function MatchingCase({params}:{params:Promise<{id:string}>
   }));
   eligible.set(line.id,options);
  }
- const rows=request.lines.map(l=>({requestLineId:l.id,title:l.commodityName+" · requested "+l.quantity.toString()+" "+l.unit,
-  matches:l.matchProposals.filter(m=>m.status==="INTERESTED").map(m=>({id:m.id,label:m.supply.farmer.fullName+" · "+m.quantity.toString()+" "+m.unit}))}));
+ const rows=request.lines.map(l=>({requestLineId:l.id,quantity:l.quantity.toString(),title:l.commodityName+" · requested "+l.quantity.toString()+" "+l.unit,
+  matches:l.matchProposals.filter(m=>m.status==="INTERESTED").map(m=>({id:m.id,quantity:m.quantity.toString(),label:m.supply.farmer.fullName+" · "+m.quantity.toString()+" "+m.unit}))}));
  return <PortalFrame role="OPERATIONS" name={account.fullName} route="/operations/matching" title="Match Approved Supply" subtitle={request.reference+" · "+(request.organization.businessName??"Buyer")}>
  <div className="agro-toolbar"><Link href="/operations/matching">← All sourcing cases</Link><Link href={"/operations/requests/"+id}>View demand review</Link><StateTag status={request.status}/></div>
  <section className="agro-panel"><h2>Assigned ownership</h2><p>{assigned?"You are the assigned Operations reviewer.":"You can inspect sourcing only. The assigned Operations reviewer must create matches and quotes."}</p></section>
  {request.lines.map(l=><section key={l.id} className="agro-panel"><h2>{l.commodityName} — {l.quantity.toString()} {l.unit}</h2><p>Requested type or grade must be supported by the latest accepted physical inspection; unlisted products require classification before matching.</p>
-  <h3>Candidate supply proposals</h3>{l.matchProposals.length?l.matchProposals.map(m=><article key={m.id} className="agro-record"><div><strong>{m.supply.farmer.fullName}</strong><p>{m.quantity.toString()} {m.unit} · {m.status} · {m.note??"No internal note"}</p>{m.interests[0]&&<p>Farmer response: {m.interests[0].response} · {m.interests[0].note||"No note"}</p>}<Link href={"/operations/supply/"+m.supplyId}>View source declaration</Link></div>{assigned&&m.status==="CANDIDATE"&&<ActionButton label="Invite farmer" endpoint={"/api/operations/matching/"+m.id+"/invite"} body={{}}/>}</article>):<p>No matching candidates yet.</p>}
+  <h3>Candidate supply proposals</h3>{l.matchProposals.length?l.matchProposals.map(m=><article key={m.id} className="agro-record"><div><strong>{m.supply.farmer.fullName}</strong><p>{m.quantity.toString()} {m.unit} · {m.status} · {m.note??"No internal note"}</p>{m.interests[0]&&<p>Farmer response: {m.interests[0].response} · {m.interests[0].note||"No note"}</p>}<Link href={"/operations/supply/"+m.supplyId}>View source declaration</Link></div>{m.responseDueAt&&<p>Response deadline: {m.responseDueAt.toLocaleString("en-NG",{timeZone:"Africa/Lagos"})}</p>}{m.closureReason&&<p>{m.closureReason}</p>}{assigned&&<OpportunityLifecycleForm id={m.id} status={m.status} expired={m.status==="INVITED"&&!!m.responseDueAt&&m.responseDueAt.getTime()<=Date.now()}/>}</article>):<p>No matching candidates yet.</p>}
   {assigned&&<><h3>Find evidence-backed approved supply</h3><MatchBuilder requestLineId={l.id} supplies={eligible.get(l.id)??[]}/></>}
  </section>)}
  {request.quotation?<section className="agro-panel"><h2>Commercial quotation</h2><p>Current status: {request.quotation.status}</p><Link className="action action-primary" href={"/operations/quotes/"+request.quotation.id}>Review quotation and approval</Link></section>:null}

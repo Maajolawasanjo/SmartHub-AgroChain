@@ -110,13 +110,13 @@ export function DeliveryIssueForm({shipmentId}:{shipmentId:string}){
  <button type="submit" className="action action-outline" disabled={busy||description.trim().length<15}>{busy?"Reporting…":"Submit issue to SmartHub"}</button>
  {error&&<p className="agro-error" role="alert">{error}</p>}</form>;
 }
-export function IssueReviewForm({issueId}:{issueId:string}){
- const router=useRouter();const[note,setNote]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+export function IssueReviewForm({issueId,recoveryEvidence=[]}:{issueId:string;recoveryEvidence?:{id:string;name:string}[]}){
+ const router=useRouter();const[note,setNote]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[evidenceId,setEvidenceId]=useState("");
  async function submit(action:string){setBusy(true);setError("");
-  try{await send("/api/operations/fulfilment/issues/"+issueId+"/review",{action,note});router.refresh();}
+  try{await send("/api/operations/fulfilment/issues/"+issueId+"/review",{action,note,...(action==="RESOLVED"?{evidenceId}:{})});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Review not recorded.");}finally{setBusy(false);}
  }
  return <div className="agro-field"><label>Detailed investigation note *</label><textarea minLength={20} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/>
- <div className="agro-actions">{[["UNDER_REVIEW","Begin investigation"],["RESOLUTION_REQUIRED","Escalate for documented resolution"]].map(([action,label])=><button key={action} type="button" className="action action-outline" disabled={busy||note.trim().length<20} onClick={()=>void submit(action)}>{label}</button>)}</div>
+ {recoveryEvidence.length>0?<><label>Evidence of recovered original goods</label><select value={evidenceId} onChange={e=>setEvidenceId(e.target.value)}><option value="">Select evidence</option>{recoveryEvidence.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><button type="button" className="action action-primary" disabled={busy||!evidenceId||note.trim().length<20} onClick={()=>void submit("RESOLVED")}>Confirm recovered goods and resume fulfilment</button></>:<div className="agro-actions">{[["UNDER_REVIEW","Begin investigation"],["RESOLUTION_REQUIRED","Escalate for documented resolution"]].map(([action,label])=><button key={action} type="button" className="action action-outline" disabled={busy||note.trim().length<20} onClick={()=>void submit(action)}>{label}</button>)}</div>}
  {error&&<p className="agro-error" role="alert">{error}</p>}</div>;
 }

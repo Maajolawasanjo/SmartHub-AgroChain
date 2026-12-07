@@ -6,7 +6,7 @@ import {requireBuyerApi} from "@/server/buyer/guard";
 import {hasPermission} from "@/server/admin/permissions";
 import {publishInboxEvent} from "@/server/communications/inbox";
 import {getPrisma} from "@/server/db/prisma";
-import {proposeMatch,farmerRespond,prepareQuotation,transitionQuotation,decideQuotation,uid} from "./validation";
+import {proposeMatch,farmerRespond,prepareQuotation,transitionQuotation,decideQuotation,inviteDeadline,closeMatch,uid} from "./validation";
 
 type Tx=Prisma.TransactionClient;
 function conflict(message:string):never{throw new PublicError(409,message);}
@@ -61,14 +61,15 @@ async function verifiedMatch(tx:Tx,id:string,requestId:string){
  return {match,...result};
 }
 async function validateRevisionSupply(tx:Tx,lines:{matchId:string;quantity:Prisma.Decimal}[],requestId:string){
- const totals=new Map<string,Prisma.Decimal>();
+ const totals=new Map<string,Prisma.Decimal>();const coverage=new Map<string,Prisma.Decimal>();
  for(const line of lines){
   const {match,supply,assessment}=await verifiedMatch(tx,line.matchId,requestId);
   if(!line.quantity.eq(match.quantity))conflict("Quotation quantity no longer matches the farmer's response.");
   const total=(totals.get(supply.id)||new Prisma.Decimal(0)).add(line.quantity);
   if(total.gt(supply.quantity)||total.gt(assessment.observedQuantity)||(supply.supplyLot&&total.gt(supply.supplyLot.quantity.sub(supply.supplyLot.reservedQuantity).sub(supply.supplyLot.consumedQuantity))))conflict("Combined quotation quantities exceed available supply.");
-  totals.set(supply.id,total);
+  totals.set(supply.id,total);coverage.set(match.requestLineId,(coverage.get(match.requestLineId)||new Prisma.Decimal(0)).add(line.quantity));
  }
+ const requested=await tx.buyerRequestLine.findMany({where:{requestId}});for(const line of requested)if(!coverage.get(line.id)?.eq(line.quantity))conflict("Quotation no longer covers the full requested quantity.");
 }
 export async function createMatch(input:unknown){
  const value=proposeMatch.parse(input);const {account,db}=await operations();
@@ -85,16 +86,18 @@ export async function createMatch(input:unknown){
   return {id:match.id,status:match.status};
  });
 }
-export async function inviteFarmer(matchId:string){
+export async function inviteFarmer(matchId:string,input:unknown){
+ const due=new Date(inviteDeadline.parse(input).responseDueAt);if(due.getTime()<=Date.now()||due.getTime()>Date.now()+30*86400000)invalid("Choose a future response deadline within 30 days.");
  uid.parse(matchId);const {account,db}=await operations();
  if(account.role!=="OPERATIONS")throw new PublicError(403,"An Operations reviewer must invite the farmer.");
  return atomic(db,async tx=>{
   const match=await tx.matchProposal.findUnique({where:{id:matchId},include:{requestLine:true,supply:{select:{farmerId:true}}}});
   if(!match)throw new PublicError(404,"Candidate not found.");
-  await ensureAssigned(tx,match.requestLine.requestId,account.id);
+  const request=await ensureAssigned(tx,match.requestLine.requestId,account.id);
+  if(request.requiredDate&&due.toISOString().slice(0,10)>request.requiredDate.toISOString().slice(0,10))invalid("Response deadline must not follow the required delivery date.");
   if(match.status!=="CANDIDATE")conflict("Only new candidate matches can be invited.");
   await validateCandidate(tx,match.requestLineId,match.supplyId,match.quantity);
-  const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"CANDIDATE"},data:{status:"INVITED",invitedAt:new Date()}});
+  const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"CANDIDATE"},data:{status:"INVITED",invitedAt:new Date(),responseDueAt:due}});
   if(updated.count!==1)conflict("This invitation has changed.");
   await audit(tx,account.id,matchId,"MATCH_FARMER_INVITED");
   await publishInboxEvent(tx,{eventKey:"match:"+matchId+":invited",eventType:"MATCH_FARMER_INVITED",actorId:account.id,subjectId:matchId,recipients:[{accountId:match.supply.farmerId,category:"PROCUREMENT",title:"New procurement opportunity",body:"Review the proposed supply opportunity and respond.",actionPath:"/farmer/opportunities"}]});
@@ -109,9 +112,13 @@ export async function respondToOpportunity(matchId:string,input:unknown){
   if(match.status!=="INVITED")conflict("This opportunity is no longer awaiting a response.");
   const request=await tx.buyerRequest.findUnique({where:{id:match.requestLine.requestId}});
   if(request?.status!=="SOURCING_IN_PROGRESS")conflict("This sourcing request is no longer active.");
-  if(value.action==="INTERESTED")await validateCandidate(tx,match.requestLineId,match.supplyId,match.quantity);
+  if(match.responseDueAt&&match.responseDueAt.getTime()<=Date.now())conflict("This invitation has expired.");
+  const amount=value.quantity===undefined?match.quantity:new Prisma.Decimal(value.quantity);
+  if(value.action==="DECLINED"&&value.quantity!==undefined)invalid("Declining does not require a quantity.");
+  if(amount.lte(0)||amount.gt(match.quantity))invalid("Counteroffer must be positive and no larger than the invitation.");
+  if(value.action==="INTERESTED")await validateCandidate(tx,match.requestLineId,match.supplyId,amount);
   await tx.opportunityInterest.create({data:{matchId,farmerId:account.id,response:value.action,note:value.note||null}});
-  const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"INVITED"},data:{status:value.action}});
+  const updated=await tx.matchProposal.updateMany({where:{id:matchId,status:"INVITED"},data:{status:value.action,...(value.action==="INTERESTED"?{quantity:amount,originalQuantity:match.originalQuantity??match.quantity}:{})}});
   if(updated.count!==1)conflict("Opportunity already changed.");
   await audit(tx,account.id,matchId,"FARMER_OPPORTUNITY_"+value.action);
   const assignment=await tx.buyerRequestAssignment.findUnique({where:{requestId:match.requestLine.requestId},select:{assignedToId:true}});
@@ -128,13 +135,14 @@ export async function saveQuotation(input:unknown){
  return atomic(db,async tx=>{
   await ensureAssigned(tx,value.requestId,account.id);
   const requestLines=await tx.buyerRequestLine.findMany({where:{requestId:value.requestId}});
-  if(!requestLines.length||requestLines.length!==value.lines.length)conflict("Each buyer request item needs one documented supply candidate.");
-  const rows=[];const seen=new Set<string>();const quantitiesBySupply=new Map<string,Prisma.Decimal>();
+  if(!requestLines.length)conflict("No buyer request items.");
+  const rows=[];const seen=new Set<string>();const coverage=new Map<string,Prisma.Decimal>();const quantitiesBySupply=new Map<string,Prisma.Decimal>();
   let grand=new Prisma.Decimal(0);
   for(const inputLine of value.lines){
    const {match,line,supply,assessment}=await verifiedMatch(tx,inputLine.matchId,value.requestId);
-   if(seen.has(line.id))conflict("Multiple quote lines for one buyer request item are not allowed.");
-   seen.add(line.id);
+   if(seen.has(match.id))conflict("A supplier match cannot be used twice in the same quote.");
+   seen.add(match.id);
+   coverage.set(line.id,(coverage.get(line.id)||new Prisma.Decimal(0)).add(match.quantity));
    const unitPrice=new Prisma.Decimal(inputLine.unitPriceNgn);
    if(unitPrice.lte(0)||unitPrice.gt("999999999999.99"))invalid("Enter a positive NGN unit price.");
    const lineTotal=match.quantity.mul(unitPrice).toDecimalPlaces(2,Prisma.Decimal.ROUND_HALF_UP);
@@ -145,6 +153,7 @@ export async function saveQuotation(input:unknown){
    rows.push({requestLineId:line.id,matchId:match.id,description:line.commodityName,quantity:match.quantity,unit:match.unit,unitPriceNgn:unitPrice,totalNgn:lineTotal});
    grand=grand.add(lineTotal);
   }
+  for(const line of requestLines)if(!coverage.get(line.id)?.eq(line.quantity))conflict("Selected suppliers must cover the full requested quantity for every item.");
   if(grand.lte(0)||grand.gt("9999999999999999.99"))invalid("Total quote value exceeds supported precision.");
   let quote=await tx.quotation.findUnique({where:{requestId:value.requestId}});
   let revision;
@@ -189,6 +198,17 @@ export async function transitionQuote(id:string,input:unknown){
    if(account.role!=="OPERATIONS")throw new PublicError(403,"An assigned Operations reviewer must submit or issue quotations.");
    await ensureAssigned(tx,quote.requestId,account.id);
   }
+  if(value.action==="withdraw"){
+   if(!["APPROVED","ISSUED","ACCEPTED"].includes(quote.status))conflict("Only approved or issued commercial terms can be withdrawn here.");
+   if(value.note.trim().length<20)invalid("Document why the supplier or terms are no longer available.");
+   if(await tx.order.count({where:{quotationId:id}}))conflict("An existing order requires the order exception workflow.");
+   const changed=await tx.quotation.updateMany({where:{id,version:quote.version,status:quote.status},data:{status:"EXPIRED",version:{increment:1}}});
+   if(changed.count!==1)conflict("Quotation changed.");
+   await tx.quoteApprovalEvent.create({data:{revisionId:revision.id,actorId:account.id,kind:"EXPIRED",note:"Withdrawn: "+value.note}});
+   await audit(tx,account.id,id,"QUOTE_WITHDRAWN",{revision:revision.number,reason:value.note});
+   if(revision.issuedAt){const members=await tx.buyerMembership.findMany({where:{organizationId:quote.request.organizationId},select:{accountId:true}});await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":withdrawn",eventType:"QUOTE_WITHDRAWN",actorId:account.id,subjectId:id,recipients:members.map(m=>({accountId:m.accountId,category:"PROCUREMENT",title:"Quotation withdrawn",body:"SmartHub must prepare revised commercial terms for your approval.",actionPath:"/dashboard/quotes/"+id}))});}
+   return {id,status:"EXPIRED"};
+  }
   const expected={submit:"DRAFT",approve:"PENDING_APPROVAL",reject:"PENDING_APPROVAL",issue:"APPROVED",expire:"ISSUED"} as const;
   if(quote.status!==expected[value.action])conflict("Quotation state does not permit this action.");
   if(value.action==="reject"&&value.note.length<10)invalid("Explain the required changes for the quotation.");
@@ -232,5 +252,26 @@ export async function decideQuote(id:string,input:unknown){
   await audit(tx,account.id,id,"QUOTE_BUYER_"+decision,{revision:revision.number});
   const reviewer=await tx.buyerRequestAssignment.findUnique({where:{requestId:quote.requestId},select:{assignedToId:true}});if(reviewer)await publishInboxEvent(tx,{eventKey:"quote:"+id+":"+revision.number+":"+decision,eventType:"QUOTE_BUYER_"+decision,actorId:account.id,subjectId:id,recipients:[{accountId:reviewer.assignedToId,category:"PROCUREMENT",title:"Buyer "+decision.toLowerCase()+" quotation",body:quote.request.reference+" · Buyer decision recorded.",actionPath:"/operations/quotes/"+id}]});
   return {id,status:decision};
+ });
+}
+
+export async function closeOpportunity(id:string,input:unknown){
+ uid.parse(id);const {reason}=closeMatch.parse(input);const {account,db}=await operations();
+ if(account.role!=="OPERATIONS")throw new PublicError(403,"Assigned Operations reviewer required.");
+ return atomic(db,async tx=>{
+  const match=await tx.matchProposal.findUnique({where:{id},include:{requestLine:true,supply:{select:{farmerId:true}}}});
+  if(!match)throw new PublicError(404,"Opportunity not found.");
+  await ensureAssigned(tx,match.requestLine.requestId,account.id);
+  if(!["CANDIDATE","INVITED","INTERESTED"].includes(match.status))conflict("This opportunity is already closed or declined.");
+  const quote=await tx.quotation.findUnique({where:{requestId:match.requestLine.requestId}});
+  if(quote&&["PENDING_APPROVAL","APPROVED","ISSUED","ACCEPTED"].includes(quote.status)){
+   const revision=await tx.quoteRevision.findUnique({where:{quoteId_number:{quoteId:quote.id,number:quote.currentRevision}}});
+   if(revision&&await tx.quoteLine.count({where:{revisionId:revision.id,matchId:id}}))conflict("Resolve the active quotation before closing this supplier match.");
+  }
+  const changed=await tx.matchProposal.updateMany({where:{id,status:match.status},data:{status:"CLOSED",closedAt:new Date(),closureReason:reason}});
+  if(changed.count!==1)conflict("Opportunity changed. Refresh.");
+  await audit(tx,account.id,id,"MATCH_CLOSED",{reason});
+  if(match.status!=="CANDIDATE")await publishInboxEvent(tx,{eventKey:"match:"+id+":closed",eventType:"MATCH_CLOSED",actorId:account.id,subjectId:id,recipients:[{accountId:match.supply.farmerId,category:"PROCUREMENT",title:"Opportunity closed",body:reason,actionPath:"/farmer/opportunities"}]});
+  return {id,status:"CLOSED"};
  });
 }
