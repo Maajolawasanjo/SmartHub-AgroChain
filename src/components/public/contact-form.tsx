@@ -31,9 +31,9 @@ export function ContactForm({enabled,siteKey,interest,product}:{enabled:boolean;
     <input type="hidden" name="productSlug" value={product}/>
     <div className="public-honeypot" aria-hidden="true"><label htmlFor="contact-website">Website<input id="contact-website" name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {enabled&&siteKey&&<div className="public-form-full"><div className="cf-turnstile" data-sitekey={siteKey}/><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" /></div>}
-    {success&&<p role="status" className="public-form-message success">Your enquiry has been received.</p>}
+    {success&&<p role="status" className="public-form-message success">Your enquiry has been recorded.</p>}
     {error&&<p role="alert" className="public-form-message error">{error}</p>}
-    {!enabled&&<p className="public-form-full public-small-note" role="status">Please send your enquiry by email to <a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a>.</p>}
+    {!enabled&&<p className="public-form-full public-small-note" role="status">Online submissions are not enabled yet. Please send your enquiry by email to <a href="mailto:info@smarthubagrochain.online">info@smarthubagrochain.online</a>.</p>}
     <BrandButton variant="primary" className="action action-primary" type="submit" disabled={!enabled||busy}>{busy?"Sending…":"Send Message"}</BrandButton>
   </form>
   <aside className="contact-editorial-details" aria-label="Contact details">
