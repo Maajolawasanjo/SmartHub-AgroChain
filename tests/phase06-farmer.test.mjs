@@ -53,6 +53,6 @@ test("KYC and settings expose real account data without invented document or pre
  assert.match(kyc,/account\.email/);assert.match(kyc,/verification\?\.events\.map/);
  assert.match(kyc,/farmerVerification\.findUnique\(\{where:\{farmerId:account\.id\},include:\{events:/);
  assert.match(read("src/components/dashboard/farmer-farm-overview.tsx"),/review\.events\.map/);
- assert.match(settings,/not editable saved preferences/);
+ assert.match(settings,/requirePortal\("FARMER"\)/);assert.match(settings,/email=\{account.email\}/);assert.match(read("src/components/dashboard/farmer-settings.tsx"),/not editable preferences/);
  assert.doesNotMatch(settings,/Save Preferences|Save Notification Preferences/);
 });
