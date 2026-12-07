@@ -6,6 +6,7 @@ export const dynamic="force-dynamic";
 export default async function FarmerDashboard(){
  const {account,db}=await requirePortal("FARMER");
  const today=new Date();
+ const harvestDay=new Date(today.toISOString().slice(0,10)+"T00:00:00.000Z");
  const [verification,farms,crops,supplies,approved,pending,activeTransactions,matchedOpportunities,settlements,recent,needsChanges,nextHarvest]=await Promise.all([
   db.farmerVerification.findUnique({where:{farmerId:account.id}}),
   db.farm.count({where:{farmerId:account.id}}),
@@ -23,7 +24,7 @@ export default async function FarmerDashboard(){
   db.supplierObligation.count({where:{farmerId:account.id,status:{in:["PENDING_APPROVAL","APPROVED","TRANSFER_PENDING","REVIEW_REQUIRED"]}}}),
   db.supplyDeclaration.findMany({where:{farmerId:account.id,status:{not:"WITHDRAWN"}},orderBy:{updatedAt:"desc"},take:5,include:{commodity:{select:{name:true}}}}),
   db.supplyDeclaration.count({where:{farmerId:account.id,status:{in:["MORE_INFO_REQUIRED","REJECTED"]}}}),
-  db.farmerCrop.findFirst({where:{farmerId:account.id,expectedHarvestAt:{gte:today},stage:{notIn:["HARVESTED","INACTIVE"]}},orderBy:{expectedHarvestAt:"asc"},select:{expectedHarvestAt:true,commodity:{select:{name:true}}}}),
+  db.farmerCrop.findFirst({where:{farmerId:account.id,expectedHarvestAt:{gte:harvestDay},stage:{notIn:["HARVESTED","INACTIVE"]}},orderBy:{expectedHarvestAt:"asc"},select:{expectedHarvestAt:true,commodity:{select:{name:true}}}}),
  ]);
 
  const status=verification?.status||"PROFILE_INCOMPLETE";
