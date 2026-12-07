@@ -49,11 +49,11 @@ test("supplier price is explicit, separate from buyer quote and accepted only by
  assert.doesNotMatch(agreement,/orderLine\.unitPriceNgn|quoteLine\.unitPriceNgn/);
  assert.match(migration,/supplier_agreements_orderLineId_key/);
 });
-test("supplier payable depends on complete receipt, paid order, no buyer refund or delivery issue",()=>{
+test("supplier payable depends on complete receipt, paid order, no active buyer refund or unresolved delivery issue",()=>{
  assert.match(common,/order\.status!=="COMPLETED"/);
  assert.match(common,/paymentObligation\?\.status!=="PAID"/);
  assert.match(common,/fulfillmentPlan\?\.status!=="COMPLETED"/);
- assert.match(common,/shipments\.some\(s=>s\.issue!==null\)/);
+ assert.match(common,/shipments\.some\(s=>s\.issue!==null&&s\.issue\.status!=="RESOLVED"\)/);
  assert.match(common,/refunds\.some/);
  assert.match(agreement,/receiptLine\.aggregate/);
  assert.match(agreement,/received\.eq\(offer\.orderLine\.quantity\)/);
