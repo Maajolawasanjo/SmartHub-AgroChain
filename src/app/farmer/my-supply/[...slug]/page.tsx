@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {z} from "zod";
 import {notFound} from "next/navigation";
 import {PortalFrame,StateTag,EmptyState,requirePortal} from "@/components/agriculture/portal-frame";
 import {CropForm,SupplyForm,WithdrawSupplyForm} from "@/features/agriculture/forms";
@@ -30,11 +31,15 @@ export default async function SupplyPath({params,searchParams}:{params:Promise<{
    </PortalFrame>;
  }
  if(isCrop&&part){
-  const crop=await db.farmerCrop.findFirst({where:{id:part,farmerId:account.id},include:{commodity:true,farm:true}});
+  if(!z.uuid().safeParse(part).success)notFound();
+  const crop=await db.farmerCrop.findFirst({where:{id:part,farmerId:account.id},include:{commodity:true,farm:true,supplies:{where:{farmerId:account.id},orderBy:{createdAt:"desc"},take:20}}});
   if(!crop)notFound();
   const editing=query.edit==="1";
-  return <PortalFrame role="FARMER" name={account.fullName} route={base} title={crop.commodity.name} subtitle="Your crop record — not an available-stock declaration.">
-   <section className="agro-panel"><StateTag status={crop.stage}/><p>Farm: {crop.farm.name} · {crop.farm.lga}, {crop.farm.state}</p><p>Variety: {crop.variety||"Not recorded"}</p><p>Planted: {crop.plantingDate?.toLocaleDateString("en-NG")||"Not recorded"}</p><p>Expected harvest: {crop.expectedHarvestAt?.toLocaleDateString("en-NG")||"Not recorded"}</p><p>Estimated yield: {crop.estimatedQuantity?`${crop.estimatedQuantity.toString()} ${crop.estimatedUnit}`:"Not recorded"}</p><p>Notes: {crop.notes||"Not recorded"}</p><div className="agro-toolbar"><Link className="action action-primary" href={`${base}/available/new?cropId=${crop.id}`}>Declare physical supply from this crop</Link><Link className="action action-outline" href={editing?`${base}/crops/${crop.id}`:`${base}/crops/${crop.id}?edit=1`}>{editing?"Cancel editing":"Update crop progress"}</Link></div></section>
+  return <PortalFrame role="FARMER" name={account.fullName} route={base} title={crop.commodity.name} subtitle="Your production record, separate from available stock.">
+   <div className="agro-toolbar"><Link className="action action-outline" href={`${base}/crops`}>Back to crops</Link><Link className="action action-outline" href={editing?`${base}/crops/${crop.id}`:`${base}/crops/${crop.id}?edit=1`}>{editing?"Cancel editing":"Update crop progress"}</Link></div>
+   <section className="buyer-panel"><div className="buyer-heading-row"><h2>Production overview</h2><StateTag status={crop.stage}/></div><dl className="buyer-facts"><div><dt>Farm</dt><dd><Link href={`/farmer/kyc/${crop.farmId}`}>{crop.farm.name}</Link></dd></div><div><dt>Location</dt><dd>{crop.farm.lga}, {crop.farm.state}</dd></div><div><dt>Variety</dt><dd>{crop.variety||"Not recorded"}</dd></div><div><dt>Planting date</dt><dd>{crop.plantingDate?.toLocaleDateString("en-NG",{timeZone:"UTC"})||"Not recorded"}</dd></div><div><dt>Expected harvest</dt><dd>{crop.expectedHarvestAt?.toLocaleDateString("en-NG",{timeZone:"UTC"})||"Not recorded"}</dd></div><div><dt>Estimated yield</dt><dd>{crop.estimatedQuantity?`${crop.estimatedQuantity.toString()} ${crop.estimatedUnit||""}`:"Not recorded"}</dd></div></dl><p className="agro-hint">Estimated yield is not verified stock.</p></section>
+   <section className="buyer-panel"><h2>Production notes</h2><p className="whitespace-pre-wrap break-words">{crop.notes||"No notes recorded."}</p></section>
+   <section className="buyer-panel"><div className="buyer-heading-row"><h2>Linked supply declarations</h2>{crop.stage==="HARVESTED"&&<Link className="action action-primary" href={`${base}/available/new?cropId=${crop.id}`}>Declare physical supply</Link>}</div>{crop.supplies.length?<div className="agro-data-list">{crop.supplies.map(s=><div className="agro-record" key={s.id}><div><h3>{s.quantity.toString()} {s.unit}</h3><p>{s.harvestDate?.toLocaleDateString("en-NG",{timeZone:"UTC"})||"Harvest date not recorded"}</p></div><StateTag status={s.status}/><Link href={`${base}/available/${s.id}`}>View declaration</Link></div>)}</div>:<p>No linked supply declarations yet.</p>}{crop.stage!=="HARVESTED"&&<p className="agro-hint">Update crop progress to harvested before declaring produce from this page.</p>}<p className="agro-hint">Showing up to 20 recent declarations. These are reported supply records, not a total of actual harvest.</p></section>
    {editing&&<><h2 className="text-xl font-bold mb-3">Update crop details</h2><CropForm id={crop.id} farms={farmItems} commodities={commodityItems} record={{farmId:crop.farmId,commodityId:crop.commodityId,variety:crop.variety||"",stage:crop.stage,plantingDate:crop.plantingDate?.toISOString().slice(0,10)||"",expectedHarvestAt:crop.expectedHarvestAt?.toISOString().slice(0,10)||"",estimatedQuantity:crop.estimatedQuantity?.toString()||"",estimatedUnit:crop.estimatedUnit||"",notes:crop.notes||"",updatedAt:crop.updatedAt.toISOString()}}/></>}
   </PortalFrame>;
  }
