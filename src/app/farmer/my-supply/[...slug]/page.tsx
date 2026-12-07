@@ -3,7 +3,7 @@ import {notFound} from "next/navigation";
 import {PortalFrame,StateTag,EmptyState,requirePortal} from "@/components/agriculture/portal-frame";
 import {CropForm,SupplyForm,WithdrawSupplyForm} from "@/features/agriculture/forms";
 export const dynamic="force-dynamic";
-export default async function SupplyPath({params,searchParams}:{params:Promise<{slug:string[]}>;searchParams:Promise<{cropId?:string;edit?:string}>}){
+export default async function SupplyPath({params,searchParams}:{params:Promise<{slug:string[]}>;searchParams:Promise<{cropId?:string;edit?:string;stage?:string}>}){
  const slug=(await params).slug;
  const query=await searchParams;
  const [section,part,extra]=slug;
@@ -50,9 +50,21 @@ export default async function SupplyPath({params,searchParams}:{params:Promise<{
    <section className="agro-panel"><h2>Review timeline</h2>{supply.events.map(e=><p key={e.id} className="mt-2"><StateTag status={e.status}/> · {e.createdAt.toLocaleDateString("en-NG")}{e.note?` — ${e.note}`:""}</p>)}</section>
   </PortalFrame>;
  }
- if(isCrop){const crops=await db.farmerCrop.findMany({where:{farmerId:account.id},orderBy:{createdAt:"desc"},include:{commodity:true,farm:true}});
-  return <PortalFrame role="FARMER" name={account.fullName} route={base} title="My Crops" subtitle="Keep track of the crops you grow and update their progress as your harvest approaches."><div className="agro-toolbar"><Link className="action action-primary" href={`${base}/crops/new`}>Add Crop</Link></div>{crops.length?<div className="agro-data-list">{crops.map(c=><div className="agro-record" key={c.id}><div><h2>{c.commodity.name}{c.variety?` · ${c.variety}`:""}</h2><p>{c.farm.name} · {c.expectedHarvestAt?`Expected ${c.expectedHarvestAt.toLocaleDateString("en-NG")}`:"No harvest date"}</p></div><StateTag status={c.stage}/><Link href={`${base}/crops/${c.id}`}>Details</Link></div>)}</div>:<EmptyState title="No crops added yet" body="Add a crop to keep track of your farm activities and expected harvest." action="Add Crop" href={`${base}/crops/new`}/>}</PortalFrame>;
+ if(isCrop){
+ const crops=await db.farmerCrop.findMany({where:{farmerId:account.id},orderBy:{createdAt:"desc"},include:{commodity:true,farm:true}});
+ const stages=["PLANNED","GROWING","HARVESTED","INACTIVE"] as const;
+ const selected=stages.find(stage=>stage===query.stage);
+ const visible=selected?crops.filter(c=>c.stage===selected):crops;
+ const dateLabel=(date:Date|null)=>date?date.toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"Not recorded";
+ return <PortalFrame role="FARMER" name={account.fullName} route={base} title="My crops" subtitle="Manage planting records, crop progress and expected harvests.">
+ <div className="agro-toolbar"><Link className="action action-primary" href={`${base}/crops/new`}>Add crop</Link><Link className="action action-outline" href="/farmer/kyc">My farm</Link></div>
+ <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{stages.map(stage=><Link key={stage} href={`${base}/crops?stage=${stage}`} aria-current={selected===stage?"page":undefined} className="agro-panel block"><p className="capitalize">{stage.toLowerCase()}</p><strong className="text-3xl font-bold">{crops.filter(c=>c.stage===stage).length}</strong></Link>)}</div>
+ <div className="agro-toolbar"><h2 className="text-xl font-bold">{selected?selected.charAt(0)+selected.slice(1).toLowerCase():"All crops"}</h2>{selected&&<Link className="action action-outline" href={`${base}/crops`}>Show all crops</Link>}</div>
+ {visible.length?<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{visible.map(c=><section className="agro-panel" key={c.id}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{c.commodity.name}</h2><StateTag status={c.stage}/></div><p>{c.farm.name}{c.variety?` · ${c.variety}`:""}</p><dl className="grid grid-cols-2 gap-3 my-4"><div><dt className="text-sm opacity-70">Planted</dt><dd>{dateLabel(c.plantingDate)}</dd></div><div><dt className="text-sm opacity-70">Expected harvest</dt><dd>{dateLabel(c.expectedHarvestAt)}</dd></div><div className="col-span-2"><dt className="text-sm opacity-70">Estimated yield</dt><dd>{c.estimatedQuantity?`${c.estimatedQuantity.toString()} ${c.estimatedUnit||""}`:"Not recorded"}</dd></div></dl><Link className="action action-outline" href={`${base}/crops/${c.id}`}>View crop</Link></section>)}</div>:<EmptyState title={selected?"No crops in this stage":"No crops added yet"} body="Register crops to keep track of production and estimated harvests." action={selected?"Show all crops":"Add crop"} href={selected?`${base}/crops`:`${base}/crops/new`}/>}
+ <p className="agro-hint">Harvest estimates are planning records, not available stock. Declare actual produce separately.</p>
+ </PortalFrame>;
  }
+
  const status=section==="drafts"?["DRAFT"]:section==="review-status"?["PENDING_REVIEW","MORE_INFO_REQUIRED","REJECTED","APPROVED"]:undefined;
  const supplies=await db.supplyDeclaration.findMany({where:{farmerId:account.id,...(status?{status:{in:status as ("DRAFT"|"PENDING_REVIEW"|"MORE_INFO_REQUIRED"|"REJECTED"|"APPROVED")[]}}:{})},orderBy:{createdAt:"desc"},include:{commodity:true}});
  const title=section==="drafts"?"Supply Drafts":section==="review-status"?"Supply Review Status":"Available Supply";
