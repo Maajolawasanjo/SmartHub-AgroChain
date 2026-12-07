@@ -72,14 +72,14 @@ export function SupportMessageForm({caseId,canInternal}:{caseId:string;canIntern
  const router=useRouter();const[body,setBody]=useState(""),[internal,setInternal]=useState(false),
  [busy,setBusy]=useState(false),[error,setError]=useState("");
  const key=useRef<string|null>(null);
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy||!body.trim())return;setBusy(true);setError("");
   key.current??=crypto.randomUUID();
   try{await send("/api/support/cases/"+caseId+"/messages",{clientKey:key.current,body,internal});
    key.current=null;setBody("");router.refresh();
   }catch(e){setError(e instanceof Error?e.message:"Could not send message.");}finally{setBusy(false);}
  }
  return <form className="agro-panel agro-field" onSubmit={submit}><h2>{internal?"Add internal investigation note":"Reply to support"}</h2>
- <textarea minLength={1} maxLength={4000} required value={body} onChange={e=>{setBody(e.target.value);key.current=null;}}/>
+ <label htmlFor="support-reply-body">Message</label><textarea id="support-reply-body" minLength={1} maxLength={4000} required value={body} onChange={e=>{setBody(e.target.value);key.current=null;}}/>
  {canInternal&&<label><input type="checkbox" checked={internal} onChange={e=>{setInternal(e.target.checked);key.current=null;}}/> Internal staff-only note (never visible to case owner)</label>}
  <button className="agro-button" type="submit" disabled={busy||!body.trim()}>{busy?"Saving…":internal?"Record internal note":"Send reply"}</button>
  {error&&<p className="agro-error" role="alert">{error}</p>}</form>;
@@ -89,7 +89,7 @@ export function SupportStateActions({caseId,staff,owner,status,assigned,actorId}
 }){
  const router=useRouter();const[note,setNote]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const actions=staff?[
-  ...(!assigned||assigned===actorId?["claim"]:[]),
+  ...(status!=="CLOSED"&&(!assigned||assigned===actorId)?["claim"]:[]),
   ...(assigned===actorId&&status!=="CLOSED"?["resume","await_customer","resolve"]:[]),
   ...(status==="RESOLVED"?["close"]:[])
  ]:owner&&status==="RESOLVED"?["reopen"]:[];
