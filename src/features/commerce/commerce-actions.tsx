@@ -46,12 +46,12 @@ export function OpportunityResponseForm({matchId,canAccept=true,maximum}:{matchI
  async function respond(action:"INTERESTED"|"DECLINED"){
   if(busy)return;
   if(action==="INTERESTED"&&!canAccept)return;
-  if(action==="INTERESTED"&&!window.confirm("Confirm interest? SmartHub will review suitability. This is not an order."))return;
+  if(action==="INTERESTED"&&!window.confirm("Confirm interest? SmartHub Agrochain will review suitability. This is not an order."))return;
   setBusy(true);setError("");
   try{await post("/api/farmer/opportunities/"+matchId+"/respond",{action,note,...(action==="INTERESTED"&&quantity?{quantity}:{})});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Response failed.");}finally{setBusy(false);}
  }
- return <div className="agro-field">{!canAccept&&<p className="agro-hint">This supply is no longer approved. You can decline the invitation.</p>}{canAccept&&maximum&&<><label htmlFor={"counter-"+matchId}>Quantity you can supply (optional, up to {maximum})</label><input id={"counter-"+matchId} type="number" min="0.001" max={maximum} step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></>}<label>Optional note to SmartHub Operations</label><textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
+ return <div className="agro-field">{!canAccept&&<p className="agro-hint">This supply is no longer approved. You can decline the invitation.</p>}{canAccept&&maximum&&<><label htmlFor={"counter-"+matchId}>Quantity you can supply (optional, up to {maximum})</label><input id={"counter-"+matchId} type="number" min="0.001" max={maximum} step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></>}<label>Optional note to SmartHub Agrochain Operations</label><textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions">
   <button className="agro-button" type="button" disabled={busy||!canAccept} onClick={()=>void respond("INTERESTED")}>I am interested</button>
   <button className="action action-outline" type="button" disabled={busy} onClick={()=>void respond("DECLINED")}>Decline opportunity</button></div>{error&&<p role="alert" className="agro-error">{error}</p>}</div>;
 }
@@ -100,12 +100,12 @@ export function QuoteTransitions({id,version,status,role}:{id:string;version:num
 export function BuyerQuoteDecision({id,version,owner}:{id:string;version:number;owner:boolean}){
  const router=useRouter();const[busy,setBusy]=useState(false);const[error,setError]=useState("");const[note,setNote]=useState("");
  async function decide(decision:"accept"|"decline"){
-  if(busy||!window.confirm("Record your "+decision+" decision for this official SmartHub quotation? This will not create or pay for an order."))return;
+  if(busy||!window.confirm("Record your "+decision+" decision for this official SmartHub Agrochain quotation? This will not create or pay for an order."))return;
   setBusy(true);setError("");
   try{await post("/api/buyer/quotes/"+id+"/decision",{decision,expectedVersion:version,note});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Decision was not recorded.");}finally{setBusy(false);}
  }
- return <section className="buyer-panel"><h2>Quotation decision</h2><p>Acceptance records your decision. SmartHub will confirm the order separately.</p>
+ return <section className="buyer-panel"><h2>Quotation decision</h2><p>Acceptance records your decision. SmartHub Agrochain will confirm the order separately.</p>
  {owner?<><label htmlFor="buyer-quote-note">Optional decision note</label><textarea id="buyer-quote-note" value={note} maxLength={2000} onChange={e=>setNote(e.target.value)}/><div className="agro-actions"><button className="agro-button" disabled={busy} type="button" onClick={()=>void decide("accept")}>{busy?"Saving…":"Accept quotation"}</button><button className="action action-outline" disabled={busy} type="button" onClick={()=>void decide("decline")}>{busy?"Saving…":"Decline quotation"}</button></div></>:<p>Your organization's owner must make the formal decision.</p>}
  {error&&<p role="alert" className="agro-error">{error}</p>}</section>;
 }
