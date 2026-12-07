@@ -24,6 +24,6 @@ export default async function SourceLots({searchParams}:{searchParams:Promise<{p
  </section>
  {total>20&&<nav className="agro-toolbar" aria-label="Inventory pagination"><span>Page {page} / {Math.ceil(total/20)}</span>{page>1&&<Link href={"/operations/inventory?page="+(page-1)}>Previous</Link>}{page*20<total&&<Link href={"/operations/inventory?page="+(page+1)}>Next</Link>}</nav>}
  <section className="agro-panel"><h2>Approved supplies not yet registered (latest 15)</h2>{unregistered.length?unregistered.map(s=><div className="agro-record" key={s.id}><div><strong>{s.commodity.name}</strong><p>{s.farmer.fullName} · {s.quantity.toString()} {s.unit} declared · physical inspection must be revalidated</p></div><Link href={"/operations/supply/"+s.id}>Review evidence & register lot</Link></div>):<p>No unregistered approved declarations are currently shown.</p>}</section>
- <div className="agro-alert">Sourced physical lot availability reflects inspected quantities minus reserved and consumed balances. It does not prove SmartHub owns the produce, paid the farmer, or can dispatch it from a warehouse.</div>
+ <div className="agro-alert">Sourced physical lot availability reflects inspected quantities minus reserved and consumed balances. It does not prove SmartHub Agrochain owns the produce, paid the farmer, or can dispatch it from a warehouse.</div>
  </PortalFrame>;
 }

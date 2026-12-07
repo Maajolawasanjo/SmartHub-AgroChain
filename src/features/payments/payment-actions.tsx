@@ -12,7 +12,7 @@ async function post(path:string,payload:unknown){
 export function StartPayment({orderId,canPay}:{orderId:string;canPay:boolean}){
  const[busy,setBusy]=useState(false);const[error,setError]=useState("");
  async function start(){
-  if(busy||!canPay||!window.confirm("Proceed to secure Paystack checkout? Amount and order are verified by SmartHub on the server."))return;
+  if(busy||!canPay||!window.confirm("Proceed to secure Paystack checkout? Amount and order are verified by SmartHub Agrochain on the server."))return;
   setBusy(true);setError("");
   try{
    const result=await post("/api/buyer/payments/checkout",{orderId});
@@ -54,7 +54,7 @@ export function RefundRequestForm({obligationId}:{obligationId:string}){
   try{await post("/api/buyer/payments/refunds",{obligationId,reason});router.refresh();}
   catch(e){setError(e instanceof Error?e.message:"Unable to submit review request.");}finally{setBusy(false);}
  }
- return <form className="buyer-panel" onSubmit={send}><h2>Request a refund review</h2><p>This submits a case to SmartHub; it does not automatically refund a Paystack transaction. Refund eligibility, evidence and provider status must be reviewed separately.</p>
+ return <form className="buyer-panel" onSubmit={send}><h2>Request a refund review</h2><p>This submits a case to SmartHub Agrochain; it does not automatically refund a Paystack transaction. Refund eligibility, evidence and provider status must be reviewed separately.</p>
  <label htmlFor="refund-reason">Reason for requesting review *</label>
  <textarea id="refund-reason" required minLength={15} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Describe the issue and what resolution you are requesting."/>
  <button className="action action-outline" type="submit" disabled={busy||reason.trim().length<15}>{busy?"Submitting…":"Submit refund review request"}</button>

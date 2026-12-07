@@ -20,7 +20,7 @@ export default async function NewRequest({searchParams}:{searchParams:Promise<{c
   commodityId:selected?.id??"",commodityName:selected?.name??"",typeId:template?.typeId??(selected?.types.some(t=>t.id===params.typeId)?params.typeId!:""),specificationId:template?.specificationId??(selected?.specifications.some(s=>s.id===params.specificationId)?params.specificationId!:""),
   quantity:template?.quantity.toString()??quantity,unit:(template?.unit as typeof blankRequest.lines[number]["unit"])??unit,qualityNotes:template?.notes??""}]};
  const ready=buyerProfileCompletion(member?.organization??null).complete;
- return <DashboardFrame role="BUYER" name={account.fullName} title="Start a Buyer Request" description="Tell SmartHub what agricultural supply your business needs. Submission begins an assessment, not a purchase.">
+ return <DashboardFrame role="BUYER" name={account.fullName} title="Start a Buyer Request" description="Tell SmartHub Agrochain what agricultural supply your business needs. Submission begins an assessment, not a purchase.">
  <p className="buyer-back"><Link href="/dashboard/requests">← My requests</Link></p>
  {!member?<section className="buyer-note"><h2>Create your business profile first</h2><p>Save your business profile to start a draft. <Link href="/dashboard/settings">Set up your business</Link>.</p></section>:!["OWNER","EDITOR"].includes(member.role)?<section className="buyer-note">Your business membership permits viewing requests but not creating them.</section>:<SourcingRequestForm mode="create" initial={initial} commodities={commodities} destinations={destinations} profileReady={ready}/>}
  </DashboardFrame>;

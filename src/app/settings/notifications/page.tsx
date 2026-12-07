@@ -7,7 +7,7 @@ export const metadata={robots:{index:false,follow:false}};
 export default async function NotificationSettings(){
  const {account,db}=await requireWorkspaceAccount();
  const prefs=await db.notificationPreference.findUnique({where:{accountId:account.id}});
- return <DashboardFrame role={account.role} name={account.fullName} title="Notifications & Preferences" description="Choose which noncritical updates appear in your private SmartHub inbox.">
+ return <DashboardFrame role={account.role} name={account.fullName} title="Notifications & Preferences" description="Choose which noncritical updates appear in your private SmartHub Agrochain inbox.">
  <p><Link className="action action-outline" href="/inbox">← Back to inbox</Link></p>
  <NotificationPreferences initial={{procurement:prefs?.procurement??true,finance:prefs?.finance??true,
   logistics:prefs?.logistics??true,support:prefs?.support??true}}/>

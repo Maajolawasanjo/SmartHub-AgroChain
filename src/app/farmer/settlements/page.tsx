@@ -27,13 +27,13 @@ export default async function FarmerSettlementPage(){
  <p>Offered farmer unit price: <strong>₦{a.unitPriceNgn.toString()}</strong> per {a.orderLine.unit}</p>
  <p>Negotiated terms: {a.note} · Version {a.version}</p>
  <p>This is a farmer-supply price; it does not disclose buyer margins, customer revenue or a promised payout.</p></div><StateTag status={a.status}/>{a.status==="PROPOSED"&&<SupplierDecisionForm id={a.id} version={a.version}/>}</article>)
- :<EmptyState title="No supplier offers yet" body="SmartHub Operations must record a distinct commercial offer. Buyer quotation acceptance does not create a farmer payment entitlement."/>}</section>
+ :<EmptyState title="No supplier offers yet" body="SmartHub Agrochain Operations must record a distinct commercial offer. Buyer quotation acceptance does not create a farmer payment entitlement."/>}</section>
  <section className="agro-panel"><h2>Recorded supplier obligations</h2>
  {payables.length?payables.map(p=><article key={p.id} className="agro-record"><div><strong>{p.orderLine.description}</strong><p>Agreed, buyer-received quantity: {p.quantity.toString()} {p.orderLine.unit}</p><p>Obligation amount: {money(p.amountMinor)} {p.currency}</p>
  <p>Approval: {p.status.replaceAll("_"," ")} · Latest Paystack attempt: {p.attempts[0]?.status??"None"}</p>
  {p.attempts[0]&&<p>Transfer reference: {p.attempts[0].reference} · Provider-verified date: {p.attempts[0].verifiedAt?.toLocaleString("en-NG")??"Not verified"}</p>}
  </div><StateTag status={p.status}/></article>)
  :<EmptyState title="No payable recorded" body="A farmer-accepted price, fully buyer-confirmed delivery and independent approval are separate steps before any payment can be made."/>}</section>
- <div className="agro-alert">PENDING_APPROVAL and APPROVED are not paid funds. TRANSFER_PENDING is not paid funds. Only an independently Paystack-verified SETTLED record is displayed as settled. Contact SmartHub about any review-required transfer.</div>
+ <div className="agro-alert">PENDING_APPROVAL and APPROVED are not paid funds. TRANSFER_PENDING is not paid funds. Only an independently Paystack-verified SETTLED record is displayed as settled. Contact SmartHub Agrochain about any review-required transfer.</div>
  </PortalFrame>;
 }

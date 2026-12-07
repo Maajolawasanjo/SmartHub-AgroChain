@@ -5,15 +5,15 @@ import {PageIntroduction} from "@/components/public/page-introduction";
 import type {Metadata} from "next";
 import {PublicShell} from "@/components/public-shell";
 import {Eyebrow,EditorialCTA,managedSteps} from "@/components/public/editorial";
-export const metadata:Metadata={title:"How SmartHub Works | From Sourcing Request to Receipt",description:"Understand the actual managed procurement stages: buyer requirements, supply review, official quotation, provider-verified payment, physical delivery and separate farmer settlement."};
+export const metadata:Metadata={title:"How SmartHub Agrochain Works | From Sourcing Request to Receipt",description:"Understand the actual managed procurement stages: buyer requirements, supply review, official quotation, provider-verified payment, physical delivery and separate farmer settlement."};
 const gates=[
  {title:"Supply isn't assumed",copy:"Farm declarations, expected harvest and confirmed physical lots are recorded differently. Reviewed availability is considered for each buyer requirement."},
  {title:"Commercial terms require agreement",copy:"A proposed match becomes an official quotation only through the relevant workflow. Buyer acceptance and payment verification must not be inferred from a draft."},
  {title:"Delivery is not the same as receipt",copy:"Pickup and arrival events require operational evidence. The buyer confirms the quantities actually accepted; shortages and damage can trigger investigation."},
- {title:"Payment to SmartHub is not payment to a farmer",copy:"The buyer charge, approved supplier purchase terms and externally verified farmer payout are separately governed financial events."}
+ {title:"Payment to SmartHub Agrochain is not payment to a farmer",copy:"The buyer charge, approved supplier purchase terms and externally verified farmer payout are separately governed financial events."}
 ];
 export default function How(){return <PublicShell><div className="editorial-information editorial-info-how-it-works">
- <PageIntroduction variant={"process"} kicker={"How managed sourcing works"} first={"A clearer process."} second={"From farm to market."} description={"SmartHub coordinates buyer requirements, supply review, quotations, delivery and settlement."} primary={{"label":"Start a sourcing enquiry","href":"/contact?interest=buyer"}} secondary={{"label":"Explore the platform","href":"/product"}}/>
+ <PageIntroduction variant={"process"} kicker={"How managed sourcing works"} first={"A clearer process."} second={"From farm to market."} description={"SmartHub Agrochain coordinates buyer requirements, supply review, quotations, delivery and settlement."} primary={{"label":"Start a sourcing enquiry","href":"/contact?interest=buyer"}} secondary={{"label":"Explore the platform","href":"/product"}}/>
  <section className="container sh-how-journey" id="sourcing-journey"><div className="sh-how-centered"><Eyebrow>The end-to-end journey</Eyebrow><h2>From demand<br/><em>to delivery.</em></h2><p>Six connected stages, carrying requirements, approved decisions and evidence through the sourcing process.</p></div><OpenJourney steps={managedSteps}/></section>
  <section className="sh-how-roles"><div className="container"><div className="sh-how-head"><div><Eyebrow>The participants</Eyebrow><h2>Everyone<br/><em>has a role.</em></h2></div><p>Each participant contributes something different to the same agricultural value chain.</p></div><div className="sh-how-role-grid">{[
  ["Buyers","Define requirements, approve quoted terms and confirm goods received.","M4 7h16v14H4z M8 7V4h8v3"],
@@ -36,5 +36,5 @@ export default function How(){return <PublicShell><div className="editorial-info
  ].map(([title,copy,href,image,alt])=><Link key={href} href={href} className="sh-how-path"><Image src={"/site-images/"+encodeURIComponent(image)} alt={alt} fill sizes="(max-width:800px) 92vw, 32vw" style={{objectFit:"cover"}}/><div><h3>{title}</h3><p>{copy}</p></div><span className="sh-how-path-arrow" aria-hidden="true">↗</span></Link>)}</div></section>
  <EditorialCTA eyebrow="The next practical step" title="Start with a real requirement or real supply."
  description="We'll help you understand the relevant process without claiming a price, buyer or delivery outcome before it has been assessed."
- primary={{label:"Contact SmartHub",href:"/contact"}} secondary={{label:"Browse products",href:"/products"}}/>
+ primary={{label:"Contact SmartHub Agrochain",href:"/contact"}} secondary={{label:"Browse products",href:"/products"}}/>
  </div></PublicShell>}
