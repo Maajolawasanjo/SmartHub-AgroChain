@@ -160,7 +160,8 @@ export async function reviewSupply(id:string, input:unknown) {
     const changed=await tx.supplyDeclaration.updateMany({where:{id,status:"PENDING_REVIEW"},
       data:{status:next,reviewedById:account.id,reviewedAt:new Date(),feedback:value.note}});
     if(changed.count!==1)throw new PublicError(409,"This supply changed. Reload before deciding.");
-    await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:next,note:value.note}});
+    const event=await tx.supplyReviewEvent.create({data:{supplyId:id,actorId:account.id,status:next,note:value.note}});
+    await publishInboxEvent(tx,{eventKey:"supply:"+event.id,eventType:"SUPPLY_REVIEWED",actorId:account.id,subjectId:id,recipients:[{accountId:supply.farmerId,category:"PROCUREMENT",title:"Supply review updated",body:next.replaceAll("_"," ")+": "+value.note,actionPath:"/farmer/my-supply/available/"+id}]});
     await tx.auditEvent.create({data:{actorId:account.id,action:"SUPPLY_REVIEWED",subjectId:id,
       details:{decision:next,farmerId:supply.farmerId,inspectionVisitId:next==="APPROVED"?value.evidenceVisitId:null}}});
     return {id,status:next};
